@@ -1,0 +1,10 @@
+:root { color-scheme: light dark; font: 1rem/1.5 system-ui, sans-serif; }
+body { margin: 1.5rem auto; padding: 0 1rem; max-width: 80rem; }
+main { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr); gap: 2rem; }
+button { font: inherit; margin: .2rem; }
+label, textarea { display: block; }
+textarea { width: 100%; min-height: 20rem; box-sizing: border-box; font: .95rem/1.5 monospace; }
+nav ul { padding-left: 0; list-style: none; }
+pre { max-height: 12rem; overflow: auto; border: 1px solid; padding: .5rem; }
+h2, nav, #message { overflow-wrap: anywhere; }
+@media (max-width: 42rem) { main { grid-template-columns: 1fr; } }

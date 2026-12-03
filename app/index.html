@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoldDOS Studio — Project workspace</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/studio.css">
+  <script type="module" src="/ui.js"></script>
+</head>
+<body>
+  <header><h1>GoldDOS Studio</h1><p>Project: <strong id="project">Opening…</strong></p></header>
+  <main>
+    <nav aria-label="Project files">
+      <h2>Files</h2>
+      <p id="folder">/</p>
+      <button id="up" disabled>Parent folder</button>
+      <button id="rescan">Refresh list</button>
+      <ul id="files"></ul>
+    </nav>
+    <section aria-label="Document editor">
+      <h2 id="path">Select a text file</h2>
+      <p id="state" role="status"></p>
+      <label for="editor">Draft</label>
+      <textarea id="editor" spellcheck="false" disabled></textarea>
+      <button id="save" disabled>Save</button>
+      <button id="check" disabled>Check disk</button>
+      <button id="reload" disabled>Reload from disk</button>
+      <section id="comparison" hidden>
+        <h3>File changed on disk</h3>
+        <p>Compare the versions with your draft above. Keeping the draft does not write it.</p>
+        <h4>Originally opened</h4><pre id="original"></pre>
+        <h4>Now on disk</h4><pre id="external"></pre>
+        <button id="accept">Use this disk version as base; keep my draft</button>
+      </section>
+      <p id="message" role="alert"></p>
+    </section>
+  </main>
+</body>
+</html>
