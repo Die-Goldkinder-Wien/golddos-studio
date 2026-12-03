@@ -35,7 +35,7 @@ async function inDirectory(root, names, operation) {
   }
 }
 
-async function snapshot(dir, name, writing = false, limit = MAX_BYTES) {
+async function regular(dir, name, writing, limit, consume) {
   const flags = (writing ? F.O_RDWR : F.O_RDONLY) | F.O_NOFOLLOW | F.O_NONBLOCK;
   const path = at(dir, name);
   // Reject devices/FIFOs before open; check the opened object as well.
@@ -48,6 +48,15 @@ async function snapshot(dir, name, writing = false, limit = MAX_BYTES) {
       if (limit === MAX_BYTES) throw tooLarge();
       throw new Diagnostic('RESOURCE_LIMIT', 'Resource exceeds the development snapshot limit.', 413);
     }
+    const value = await consume(file, stat);
+    const end = await file.stat({ bigint: true });
+    if (end.ctimeNs !== stat.ctimeNs || end.size !== stat.size) throw conflict();
+    return value;
+  } finally { await file.close(); }
+}
+
+async function snapshot(dir, name, writing = false, limit = MAX_BYTES) {
+  return regular(dir, name, writing, limit, async (file, stat) => {
     const bytes = Buffer.alloc(Number(stat.size));
     let offset = 0;
     while (offset < bytes.length) {
@@ -55,10 +64,21 @@ async function snapshot(dir, name, writing = false, limit = MAX_BYTES) {
       if (!bytesRead) throw conflict();
       offset += bytesRead;
     }
-    const end = await file.stat({ bigint: true });
-    if (end.ctimeNs !== stat.ctimeNs || end.size !== stat.size) throw conflict();
     return { bytes, stat, revision: revision(bytes) };
-  } finally { await file.close(); }
+  });
+}
+
+const notes = '.golddos-asset-notes.json';
+const stamp = s => `${s.dev}:${s.ino}:${s.size}:${s.ctimeNs}`;
+async function createFile(dir, name, source, beforeInstall) {
+  const temp = at(dir, `.golddos-${randomUUID()}.tmp`);
+  const fd = await fs.open(temp, 'wx', 0o600);
+  try {
+    try { await fd.writeFile(source); await fd.sync(); } finally { await fd.close(); }
+    if (beforeInstall) await beforeInstall();
+    await fs.link(temp, at(dir, name)); // exclusive install; never truncate even on collisions
+  } finally { await fs.unlink(temp); }
+  await dir.sync();
 }
 
 export async function openWorkspace(directory) {
@@ -73,8 +93,8 @@ export async function openWorkspace(directory) {
     throw new Diagnostic('UNSUPPORTED_FS', 'A host with descriptor-relative directory access is required.');
   }
 
-  async function save(path, expected, text, beforeReplace) {
-    const names = parts(path), name = names.pop();
+  async function save(path, expected, text, beforeReplace, internal = false) {
+    const names = internal && path === notes ? [notes] : parts(path), name = names.pop();
     if (typeof expected !== 'string' || !/^[a-f0-9]{64}$/.test(expected)) {
       throw new Diagnostic('BASE_REQUIRED', 'Save requires the revision originally read.');
     }
@@ -124,6 +144,37 @@ export async function openWorkspace(directory) {
   let pending = Promise.resolve();
   return {
     name: basename(absolute),
+    rootPath: () => fs.realpath(at(root, '.')),
+    streamFile(path, limit, consume) {
+      const names = parts(path), name = names.pop();
+      return inDirectory(root, names, dir => regular(dir, name, false, limit,
+        (fd, stat) => consume(fd, stamp(stat))));
+    },
+    createMedia(path, source) {
+      const names = parts(path), name = names.pop();
+      return inDirectory(root, names, dir => createFile(dir, name, source, () => inDirectory(root,names,async live => {
+        const [a,b] = await Promise.all([dir.stat({bigint:true}),live.stat({bigint:true})]);
+        if (a.ino !== b.ino || a.dev !== b.dev) throw conflict();
+      }))).finally(() => source.destroy?.());
+    },
+    async notes() {
+      try {
+        const s = await snapshot(root, notes);
+        try {
+          const data = JSON.parse(decode(s.bytes).text);
+          if (!data || typeof data !== 'object' || Array.isArray(data) ||
+              Object.values(data).some(v => !v || typeof v !== 'object' || Array.isArray(v))) throw Error();
+          return { revision: s.revision, data };
+        } catch { throw new Diagnostic('NOTES_INVALID', `Repair ${notes}; existing review notes were preserved.`,422); }
+      } catch (e) { if (e.code === 'ENOENT') return { revision: null, data: {} }; throw e; }
+    },
+    async writeNotes(expected, data) {
+      const text = JSON.stringify(data, null, 2) + '\n';
+      if (expected !== null) return save(notes, expected, text, undefined, true);
+      const bytes = encode(text, { eol: '\n' });
+      try { await createFile(root, notes, bytes); }
+      catch (e) { if (e.code === 'EEXIST') throw conflict(); throw e; }
+    },
     async list(path = '') {
       return inDirectory(root, parts(path, true), async dir => {
         const entries = await fs.readdir(at(dir, '.'), { withFileTypes: true });

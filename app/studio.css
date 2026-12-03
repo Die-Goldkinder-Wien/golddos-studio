@@ -12,3 +12,5 @@ code { overflow-wrap: anywhere; }
 select { max-width: 100%; }
 #fields { display: flex; flex-wrap: wrap; gap: 1rem; margin: .5rem 0; }
 #fields input { width: 7em; margin-left: .5em; }
+#assetImage { max-width: 100%; max-height: 14rem; }
+#assetNotes { min-height: 4rem; }

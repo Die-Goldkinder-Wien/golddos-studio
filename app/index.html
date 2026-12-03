@@ -27,6 +27,10 @@
     <section aria-label="Document editor">
       <h2 id="path">Select a text file</h2>
       <p id="state" role="status"></p>
+      <fieldset id="generalFields" hidden><legend>Definition properties</legend>
+        <label>Field <select id="property"></select></label><span id="propertyInput"></span>
+        <button id="applyProperty">Apply property to draft</button>
+      </fieldset>
       <fieldset id="coordinates" hidden>
         <legend>Scene instance · reference-art units</legend>
         <p id="locationRef"></p>
@@ -45,6 +49,30 @@
         <h4>Originally opened</h4><pre id="original"></pre>
         <h4>Now on disk</h4><pre id="external"></pre>
         <button id="accept">Use this disk version as base; keep my draft</button>
+      </section>
+      <section id="production" hidden><h2>Assets and production</h2>
+        <label>Asset scope <select id="scope"></select></label>
+        <label>Search ID or name <input id="assetSearch" type="search"></label>
+        <label>Type <select id="assetType"></select></label>
+        <label>Requirement <select id="requirement"><option value="">All</option><option>required</option><option>optional</option><option>unreferenced</option></select></label>
+        <label>Availability <select id="availability"><option value="">All</option><option>available</option><option>missing</option><option>placeholder</option></select></label>
+        <label>Review filter <select id="productionFilter"></select></label>
+        <p id="assetCount"></p><label>Asset <select id="assetList"></select></label>
+        <fieldset id="assetDetail"><legend>Usage and assignment</legend>
+          <pre id="uses"></pre><label>Variant <select id="variant"></select></label>
+          <img id="assetImage" hidden alt="Assigned artwork"><span id="imageInfo"></span>
+          <label>Language for new variant (blank = neutral) <input id="variantLanguage"></label>
+          <label>Select replacement artwork <input id="importFile" type="file" accept="image/*"></label>
+          <button id="replaceAsset">Import into selected asset</button>
+          <label>Production name <input id="assetName" maxlength="200"></label>
+          <label>Review status <select id="reviewStatus"></select></label>
+          <label>Production notes <textarea id="assetNotes" maxlength="8000"></textarea></label>
+          <button id="saveNotes">Save production notes</button>
+          <p id="notesProblem" role="status"></p>
+        </fieldset>
+        <h2>Export saved revision</h2><p>Export directory: <span id="exportParent"></span></p>
+        <label>New release folder <input id="exportName"></label>
+        <button id="exportPackage">Validate and export content/</button><p id="exportResult" role="status"></p>
       </section>
       <p id="message" role="alert"></p>
       <pre id="validation" aria-live="polite"></pre>

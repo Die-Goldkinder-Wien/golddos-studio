@@ -1,6 +1,7 @@
 import { Draft } from './draft.js';
 import { Authoring, showReport, diagnosticText } from './authoring.js';
 import { Preview } from './preview.js';
+import { Production } from './production.js';
 
 const $ = id => document.getElementById(id);
 let folder = '', draft = null, busy = false;
@@ -11,6 +12,15 @@ if (location.hash) {
   history.replaceState(null, '', '/');
 }
 const authorization = `Bearer ${sessionStorage.getItem('workspace-access') ?? ''}`;
+const production = new Production({ api, token: authorization, run, draft:() => draft, changed:async info => {
+  await updateProject(info);
+  if (draft && !draft.dirty && draft.base.path === info.registryFile) draft.observe(await api('document',draft.base.path));
+  $('previewDiagnostic').textContent = 'New saved revision available. Refresh scene to apply.';
+} });
+async function updateProject(info) {
+  info.exportDirectory ??= authoring.info?.exportDirectory;
+  await authoring.selectProject(info); await production.load(info);
+}
 
 async function api(route, path = '', changes, method = 'PUT') {
   const response = await fetch(`/api/${route}?${new URLSearchParams({ path })}`, changes === undefined ? { headers: { authorization } } : {
@@ -25,6 +35,7 @@ function render() {
   $('path').textContent = draft?.base.path ?? 'Select a text file';
   $('state').textContent = draft ? `${draft.dirty ? 'Unsaved changes' : 'Saved'} · base ${draft.base.revision.slice(0, 12)}${draft.external ? ' · disk changed' : ''}` : '';
   const project = authoring.info;
+  for (const id of ['replaceAsset','applyProperty']) $(id).disabled = busy;
   $('save').disabled = busy || !draft?.dirty || !!draft.external || !!project?.readOnly;
   $('editor').readOnly = !!project?.readOnly;
   $('validate').disabled = busy || !draft || project?.mode !== 'project';
@@ -64,6 +75,7 @@ const canDiscard = () => !draft?.dirty || window.confirm('Discard unsaved change
 async function openFile(path) {
   if (canDiscard()) {
     draft = new Draft(await api('document', path));
+    production.follow(path);
     showReport(authoring.info?.report);
   }
 }
@@ -99,7 +111,7 @@ $('save').onclick = () => run(async () => {
     const saved = await api('document', draft.base.path, { revision: draft.base.revision, text: draft.text });
     draft = new Draft(saved);
     if (saved.project) {
-      await authoring.selectProject(saved.project);
+      await updateProject(saved.project);
       if (preview.running && preview.running !== saved.project.savedRevision) $('previewDiagnostic').textContent = 'New saved revision available. Refresh scene to apply.';
     }
     $('message').textContent = saved.warning ?? 'Saved to disk.';
@@ -120,7 +132,7 @@ $('check').onclick = () => run(check);
 async function inspectProject() {
   const project = await api('project');
   $('project').textContent = project.name;
-  await authoring.selectProject(project);
+  await updateProject(project);
 }
 $('rescan').onclick = () => run(async () => { await inspectProject(); await browse(folder); });
 $('up').onclick = () => run(() => browse(folder.split('/').slice(0, -1).join('/')));

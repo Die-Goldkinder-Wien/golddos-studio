@@ -10,7 +10,7 @@ if (process.argv.length !== 3) {
   try {
     const engine = process.env.GOLDDOS_ENGINE ? await loadEngine(process.env.GOLDDOS_ENGINE) : null;
     const workspace = await openWorkspace(process.argv[2]);
-    const server = await serve(workspace, engine);
+    const server = await serve(workspace, engine, { exportDirectory: process.env.GOLDDOS_EXPORT_DIR });
     console.log(`GoldDOS Studio · ${workspace.name}\n${server.url}\nPress Ctrl+C to close the workspace.`);
     const stop = async () => { await server.close(); await workspace.close(); };
     process.once('SIGINT', stop);
