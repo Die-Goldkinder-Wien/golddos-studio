@@ -1,10 +1,18 @@
-# GoldDOS Studio — M0 workspace
+# GoldDOS Studio — contract-backed editing and Engine preview
 
-Open an ordinary directory, browse its files and explicitly save edits to an existing text file. Opening a project creates nothing in it. There are no package dependencies, Engine schemas, Git or AI prerequisites.
+Studio edits ordinary local directories. With a trusted GoldDOS Engine installation it recognises runtime `manifest.json`, validates drafts using the installed Engine, and opens an isolated Engine preview. Opening a project creates nothing in the project. Git and AI are not required.
 
 ## Run
 
-From this checkout, with **Node.js 22+ on Linux**:
+From this checkout, with **Node.js 22+ on Linux**, select an unpacked, trusted [GoldDOS Engine](https://github.com/philippklinz/golddos-engine) release containing `web/` and `dev/`. M1 was tested with commit `3f037d87c084214c4ad15f58db3a6a755f034780` (schema set `1.0.0`, Engine API `1.0`, preview protocol `1`). For a first run, copy the Engine's `web/content/` to a separate editable directory:
+
+```sh
+export GOLDDOS_ENGINE="/path/to/engine-release"
+cp -R "$GOLDDOS_ENGINE/web/content" "/path/to/new Content Project"
+node local/start.js "/path/to/new Content Project"
+```
+
+No dependency installation is needed for authoring. Without an Engine, non-project directories still have the plain text workspace:
 
 ```sh
 node local/start.js "/path/to/Content Project"
@@ -15,6 +23,17 @@ Open the **full local URL** printed in the terminal. The directory argument is t
 1. Browse to a file and edit the draft. Only **Save** writes it. Closing the tab discards unsaved work.
 2. **Check disk**, returning to the tab, and saving detect external edits. A clean draft reloads; a dirty one keeps the original, disk and draft versions available for comparison.
 3. Use **Reload from disk** to discard the draft, or edit the draft, accept the displayed disk version as its new base, then **Save**. Accepting a base alone writes nothing. A missing file is not recreated silently.
+
+## Try the two-scene workflow
+
+1. Select `scene:a` under **Definitions**, then **Edit selected definition**. Choose the `switch` instance, enter X/Y, and **Apply coordinates to draft**. This changes only the scene instance. The reusable location, stable IDs and original source remain intact. Raw JSON editing is available alongside the fields.
+2. **Validate draft** runs the Engine's development preflight against an in-memory copy, including the unsaved edit. A diagnostic names its source file and JSON Pointer where the Engine supplies one. **Save** reruns validation and conflict checks before replacing the file. Unsupported required schemas/capabilities are inspection-only.
+3. Choose the chapter/scene/profile and **Open Engine preview**. The tab uses the Engine's original `dev/` entry point, runtime and renderer. A revision appears as running only after a correlated Engine reply.
+4. Save another change and choose **Refresh scene**. In protocol 1 a changed definition (even an object's X) can return `RESET_REQUIRED`. The old revision stays playable. Choose **Reset at entry profile** to activate the change. A localisation-only change can refresh in place. If the tab disappears, **Check preview status** or reopen it; a timeout reports the last *confirmed* revision.
+
+**Rescan saved project** incorporates changes from other editors. Published snapshots contain only files declared by the manifest and asset registry (including locales and alternative media). The host supplies the computed revision in the *published* manifest; the editable manifest is never rewritten by publication. Missing development media can yield an Engine placeholder warning. Authoring metadata is not copied.
+
+Snapshots are immutable for the service lifetime. M1 bounds them to 512 paths / 32 MiB per package, 16 MiB per media file, and 256 revisions / 128 MiB retained; hitting the limit refuses a new save before writing. Restart the host for a new session. Use one host per project. There is no production export in this milestone.
 
 ## Save guarantees and limits
 
@@ -30,4 +49,12 @@ Open the **full local URL** printed in the terminal. The directory argument is t
 node --test
 ```
 
-Tests use disposable ordinary directories, including conflicting writes, denied permissions, interrupted replacement, boundary checks, browser draft state and the loopback HTTP API.
+Integration tests also need the selected release and Playwright (test-only):
+
+```sh
+npm ci
+npx playwright install chromium
+npm run test:integration
+```
+
+`GOLDDOS_ENGINE` must be set for integration tests. They copy the release's actual two-scene fixture into disposable directories; they do not edit the installed Engine. Browser checks use two real tabs and inspect rendered pixels, active revisions, rejected refreshes, reset, disconnection and recovery. Set `PW_BROWSER=firefox` after installing Playwright's Firefox to run the same checks there.

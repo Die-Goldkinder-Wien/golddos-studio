@@ -3,11 +3,14 @@ import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { Diagnostic, diagnostic } from './diagnostics.js';
 import { MAX_BYTES } from './text.js';
+import { contentProject } from './content.js';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
   ['/ui.js', ['ui.js', 'text/javascript']],
   ['/draft.js', ['draft.js', 'text/javascript']],
+  ['/preview.js', ['preview.js', 'text/javascript']],
+  ['/authoring.js', ['authoring.js', 'text/javascript']],
   ['/studio.css', ['studio.css', 'text/css']]
 ]);
 const json = (res, status, value) => {
@@ -37,8 +40,17 @@ async function body(req) {
   } catch { throw new Diagnostic('BAD_REQUEST', 'Invalid JSON request.'); }
 }
 
-export async function serve(workspace) {
+const types = { js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml',
+  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif' };
+export async function serve(workspace, engine) {
   const token = randomBytes(32).toString('base64url');
+  const previewGrant = randomBytes(32).toString('base64url');
+  const project = engine && contentProject(workspace, engine);
+  let releaseRequired = false;
+  const missingRelease = async () => {
+    releaseRequired ||= (await workspace.list()).some(entry => entry.name === 'manifest.json');
+    return releaseRequired;
+  };
   const server = createServer(async (req, res) => {
     let path;
     res.setHeader('Cache-Control', 'no-store');
@@ -59,9 +71,37 @@ export async function serve(workspace) {
       }
       path = url.searchParams.get('path') ?? '';
       if (req.method === 'GET') {
-        if (route === '/api/project') return json(res, 200, { name: workspace.name });
+        if (route === '/api/project') {
+          if (!project) return json(res, 200, { name: workspace.name, ...(await missingRelease() && { mode: 'missing-engine', readOnly: true }) });
+          const info = await project.inspect();
+          res.setHeader('Set-Cookie', `gdpreview${server.address().port}=${previewGrant}; Path=/dev/; HttpOnly; SameSite=Strict`);
+          return json(res, 200, { name: workspace.name, ...info });
+        }
         if (route === '/api/files') return json(res, 200, await workspace.list(path));
         if (route === '/api/document') return json(res, 200, await workspace.read(path));
+        if (project && (route === '/dev/config.json' || route.startsWith('/dev/published/'))) {
+          if (!req.headers.cookie?.split(/;\s*/).includes(`gdpreview${server.address().port}=${previewGrant}`)) {
+            throw new Diagnostic('PREVIEW_ACCESS', 'Open preview from the authorised Studio workspace.', 403);
+          }
+          if (route === '/dev/config.json' && project.config()) return json(res, 200, { allowedOrigins: [origin], ...project.config() });
+          const [, id, file] = /^\/dev\/published\/([a-f0-9]{64})\/(.+)$/.exec(route) ?? [];
+          const bytes = project.resource(id, file);
+          if (!bytes) throw new Diagnostic('NOT_FOUND', 'No such published resource.', 404);
+          // Project bytes are data even if a manifest happens to name an HTML or JS file.
+          const mime = types[file.split('.').at(-1)];
+          res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'");
+          res.setHeader('Content-Type', mime === 'application/json' || mime?.startsWith('image/') ? mime : 'application/octet-stream');
+          return res.end(bytes);
+        }
+        const installed = engine?.staticFile(route);
+        if (installed) {
+          const bytes = await installed;
+          if (route === '/dev/') {
+            res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+          }
+          res.setHeader('Content-Type', route === '/dev/' ? 'text/html' : types[route.split('.').at(-1)]);
+          return res.end(bytes);
+        }
         if (assets.has(route)) {
           const [name, type] = assets.get(route);
           const bytes = await readFile(new URL(`../app/${name}`, import.meta.url));
@@ -69,13 +109,18 @@ export async function serve(workspace) {
           return res.end(bytes);
         }
       } else if (req.method === 'PUT' && route === '/api/document') {
+        if (!project && await missingRelease()) throw new Diagnostic('ENGINE_REQUIRED', 'Select a trusted Engine release to edit this Content Project.', 409);
         const { revision, text } = await body(req);
-        return json(res, 200, await workspace.save(path, revision, text));
+        return json(res, 200, await (project ?? workspace).save(path, revision, text));
+      } else if (project && req.method === 'POST' && route === '/api/validate') {
+        const { text } = await body(req);
+        return json(res, 200, await project.validate({ path, text }) ??
+          { status: 'pending', diagnostics: [], message: 'No runtime manifest in this directory.' });
       }
       throw new Diagnostic('NOT_FOUND', 'No such workspace operation.', 404);
     } catch (error) {
       const { code, message, status } = diagnostic(error);
-      json(res, status, { error: { code, message, path } });
+      json(res, status, { error: { code, message, path, ...(error.report && { report: error.report }) } });
     }
   });
   await new Promise((resolve, reject) => {

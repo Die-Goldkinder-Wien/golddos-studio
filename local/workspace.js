@@ -35,7 +35,7 @@ async function inDirectory(root, names, operation) {
   }
 }
 
-async function snapshot(dir, name, writing = false) {
+async function snapshot(dir, name, writing = false, limit = MAX_BYTES) {
   const flags = (writing ? F.O_RDWR : F.O_RDONLY) | F.O_NOFOLLOW | F.O_NONBLOCK;
   const path = at(dir, name);
   // Reject devices/FIFOs before open; check the opened object as well.
@@ -44,7 +44,10 @@ async function snapshot(dir, name, writing = false) {
   try {
     const stat = await file.stat({ bigint: true });
     if (!stat.isFile() || stat.nlink !== 1n) throw new Diagnostic('NOT_FILE', 'Linked and special files cannot be edited.', 403);
-    if (stat.size > MAX_BYTES) throw tooLarge();
+    if (stat.size > limit) {
+      if (limit === MAX_BYTES) throw tooLarge();
+      throw new Diagnostic('RESOURCE_LIMIT', 'Resource exceeds the development snapshot limit.', 413);
+    }
     const bytes = Buffer.alloc(Number(stat.size));
     let offset = 0;
     while (offset < bytes.length) {
@@ -70,7 +73,7 @@ export async function openWorkspace(directory) {
     throw new Diagnostic('UNSUPPORTED_FS', 'A host with descriptor-relative directory access is required.');
   }
 
-  async function save(path, expected, text) {
+  async function save(path, expected, text, beforeReplace) {
     const names = parts(path), name = names.pop();
     if (typeof expected !== 'string' || !/^[a-f0-9]{64}$/.test(expected)) {
       throw new Diagnostic('BASE_REQUIRED', 'Save requires the revision originally read.');
@@ -98,6 +101,7 @@ export async function openWorkspace(directory) {
           await inDirectory(root, names, async live => {
             const [a, b] = await Promise.all([dir.stat({ bigint: true }), live.stat({ bigint: true })]);
             if (a.ino !== b.ino || a.dev !== b.dev) throw conflict();
+            if (beforeReplace) await beforeReplace();
             const current = await snapshot(live, name, true);
             if (current.revision !== expected || current.stat.ino !== base.stat.ino || current.stat.ctimeNs !== base.stat.ctimeNs) throw conflict();
             await fs.rename(temp, at(live, name));
@@ -133,9 +137,13 @@ export async function openWorkspace(directory) {
       const data = await inDirectory(root, names, dir => snapshot(dir, name));
       return { path, revision: data.revision, text: decode(data.bytes).text };
     },
-    save(path, expected, text) {
+    async bytes(path, limit = MAX_BYTES) {
+      const names = parts(path), name = names.pop();
+      return (await inDirectory(root, names, dir => snapshot(dir, name, false, limit))).bytes;
+    },
+    save(path, expected, text, beforeReplace) {
       // Separate tabs must never both commit against the same obsolete base.
-      const result = pending.then(() => save(path, expected, text));
+      const result = pending.then(() => save(path, expected, text, beforeReplace));
       pending = result.catch(() => {});
       return result;
     },
