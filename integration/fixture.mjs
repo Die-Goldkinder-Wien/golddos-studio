@@ -1,4 +1,4 @@
-import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { openWorkspace } from '../local/workspace.js';
@@ -7,11 +7,20 @@ import { serve } from '../local/http.js';
 
 export async function conformance(t, { adventure = false, exportToSource = false } = {}) {
   const release = process.env.GOLDDOS_ENGINE;
-  if (!release) throw new Error('Set GOLDDOS_ENGINE to the official M0 installation before running integration tests.');
+  if (!release) throw new Error('Set GOLDDOS_ENGINE to the Engine installation before running integration tests.');
+  // Never discover fixtures in the production content directory. Older releases
+  // can opt in by explicitly pointing at their bundled reference packages.
+  const fixtures = process.env.GOLDDOS_TEST_FIXTURES ?? join(release, 'web', 'content-test');
+  const source = adventure ? join(fixtures, 'adventure') : fixtures;
+  const { packageId, schemaSet } = JSON.parse(await readFile(join(source, 'manifest.json'), 'utf8'));
+  const expectedId = adventure ? 'waystation' : 'conformance';
+  if (packageId !== expectedId || schemaSet !== (adventure ? '1.1.0' : '1.0.0')) {
+    throw new Error(`Expected the bundled ${expectedId} fixture at ${source}.`);
+  }
   const engine = await loadEngine(release);
   const root = await mkdtemp(join(tmpdir(), 'studio-conformance-'));
   const exportDirectory = exportToSource ? root : await mkdtemp(join(tmpdir(),'studio-export-'));
-  await cp(join(release, 'web/content',adventure ? 'adventure' : ''), root, { recursive: true });
+  await cp(source, root, { recursive: true });
   const workspace = await openWorkspace(root);
   const host = await serve(workspace, engine,{ exportDirectory });
   const { origin, hash } = new URL(host.url);

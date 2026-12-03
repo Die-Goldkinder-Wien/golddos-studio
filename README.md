@@ -4,13 +4,14 @@ Studio edits ordinary local directories. With a trusted GoldDOS Engine installat
 
 ## Run
 
-From this checkout, with **Node.js 22+ on Linux**, select an unpacked, trusted [GoldDOS Engine](https://github.com/philippklinz/golddos-engine) release containing `web/` and `dev/`. Studio M2 supports published schema sets `1.0.0` and `1.1.0`, Engine API `1.0`/`1.1` and preview protocol `1`. Tested Engine M1 commit: `6d2735543242222a1d8c95734c200bb3fb7be789`. Make a disposable copy of either its two-scene `web/content/` fixture or its newer `web/content/adventure/` fixture:
+From this checkout, with **Node.js 22+ on Linux**, select an unpacked, trusted [GoldDOS Engine](https://github.com/philippklinz/golddos-engine) release containing `web/` and `dev/`. Studio M2 supports published schema sets `1.0.0` and `1.1.0`, Engine API `1.0`/`1.1` and preview protocol `1`. Starting with Engine commit `1d34c5f`, the bundled M0 two-scene fixture is at `web/content-test/` and M1 Waystation is at `web/content-test/adventure/`. The production Engine still loads independently managed game content from `web/content/`.
 
 ```sh
 npm ci
 export GOLDDOS_ENGINE="/path/to/engine-release"
 export GOLDDOS_EXPORT_DIR="/path/to/existing/export-directory"
-cp -R "$GOLDDOS_ENGINE/web/content" "/path/to/new Content Project"
+# For Waystation, copy "$GOLDDOS_ENGINE/web/content-test/adventure" instead.
+cp -R "$GOLDDOS_ENGINE/web/content-test" "/path/to/new Content Project"
 node local/start.js "/path/to/new Content Project"
 ```
 
@@ -68,3 +69,5 @@ npm run test:integration
 ```
 
 Set `GOLDDOS_ENGINE` to Engine M1 for the complete suite. Tests copy both official fixtures into disposable directories. `PW_BROWSER=firefox` or `PW_BROWSER=webkit` selects the same browser workflows on those engines. They inspect rendered pixels, active revisions, rejected refreshes, reset, disconnection, asset replacement and the exported dialogue package running with Studio closed.
+
+The tests do not need a production `web/content/` directory. Only for a pre-migration Engine release with the original bundled fixtures (e.g. `6d27355`), run `GOLDDOS_TEST_FIXTURES="$GOLDDOS_ENGINE/web/content" npm run test:integration`.

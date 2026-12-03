@@ -72,7 +72,12 @@ test('Engine 1.1 authoring, shared image replacement, live refresh and standalon
   const dest=join(f.exportDirectory,'proof','content');
   assert.ok(!(await fs.readdir(dest)).includes('.golddos-asset-notes.json'));
   await page.close(); await preview.close(); await f.stop();
-  const production=await ctx.newPage(); await production.goto(await staticSite(t,dest));
+  const production=await ctx.newPage(), site=await staticSite(t,dest);
+  const [manifest]=await Promise.all([
+    production.waitForResponse(`${site}content/manifest.json`,{timeout:12000}),
+    production.goto(site)
+  ]);
+  assert.equal((await manifest.json()).revision,saved);
   await production.getByRole('heading',{name:'Wartehalle'}).waitFor();
   assert.deepEqual(await pixel(production),[238,85,221,255]);
   await production.getByRole('button',{name:'An der Auskunft fragen'}).click();
