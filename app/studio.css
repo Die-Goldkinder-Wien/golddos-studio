@@ -8,3 +8,7 @@ nav ul { padding-left: 0; list-style: none; }
 pre { max-height: 12rem; overflow: auto; border: 1px solid; padding: .5rem; }
 h2, nav, #message { overflow-wrap: anywhere; }
 @media (max-width: 42rem) { main { grid-template-columns: 1fr; } }
+code { overflow-wrap: anywhere; }
+select { max-width: 100%; }
+#fields { display: flex; flex-wrap: wrap; gap: 1rem; margin: .5rem 0; }
+#fields input { width: 7em; margin-left: .5em; }

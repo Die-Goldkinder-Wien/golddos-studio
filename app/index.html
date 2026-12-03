@@ -9,20 +9,33 @@
   <script type="module" src="/ui.js"></script>
 </head>
 <body>
-  <header><h1>GoldDOS Studio</h1><p>Project: <strong id="project">Opening…</strong></p></header>
+  <header><h1>GoldDOS Studio</h1><p>Project: <strong id="project">Opening…</strong></p><p id="contract"></p></header>
   <main>
     <nav aria-label="Project files">
+      <section id="authoring" hidden>
+        <h2>Definitions</h2>
+        <label>Registered definition or resource <select id="definitions"></select></label>
+        <button id="openDefinition">Edit selected definition</button>
+        <details><summary>Required capabilities</summary><p id="capabilities"></p></details>
+      </section>
       <h2>Files</h2>
       <p id="folder">/</p>
       <button id="up" disabled>Parent folder</button>
-      <button id="rescan">Refresh list</button>
+      <button id="rescan">Rescan saved project</button>
       <ul id="files"></ul>
     </nav>
     <section aria-label="Document editor">
       <h2 id="path">Select a text file</h2>
       <p id="state" role="status"></p>
+      <fieldset id="coordinates" hidden>
+        <legend>Scene instance · reference-art units</legend>
+        <p id="locationRef"></p>
+        <label>Local instance <select id="instance"></select></label>
+        <div id="fields"></div><button id="apply">Apply coordinates to draft</button>
+      </fieldset>
       <label for="editor">Draft</label>
       <textarea id="editor" spellcheck="false" disabled></textarea>
+      <button id="validate" disabled>Validate draft</button>
       <button id="save" disabled>Save</button>
       <button id="check" disabled>Check disk</button>
       <button id="reload" disabled>Reload from disk</button>
@@ -34,6 +47,17 @@
         <button id="accept">Use this disk version as base; keep my draft</button>
       </section>
       <p id="message" role="alert"></p>
+      <pre id="validation" aria-live="polite"></pre>
+      <section id="preview" hidden>
+        <h2>Engine preview</h2>
+        <p>Saved package: <code id="savedRevision"></code></p>
+        <p>Engine: <span id="previewState">closed</span> · <span id="runningLabel">running revision</span>: <code id="runningRevision">none</code></p>
+        <label>Entry context <select id="profile"></select></label>
+        <button id="launch">Open Engine preview</button><button id="enter">Enter selected scene</button>
+        <button id="refreshPreview">Refresh scene</button><button id="resetPreview">Reset at entry profile</button>
+        <button id="statusPreview">Check preview status</button>
+        <p id="previewDiagnostic" role="status"></p>
+      </section>
     </section>
   </main>
 </body>

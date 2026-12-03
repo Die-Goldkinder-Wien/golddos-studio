@@ -1,16 +1,20 @@
 import { Draft } from './draft.js';
+import { Authoring, showReport, diagnosticText } from './authoring.js';
+import { Preview } from './preview.js';
 
 const $ = id => document.getElementById(id);
 let folder = '', draft = null, busy = false;
+const authoring = new Authoring();
+const preview = new Preview(() => render());
 if (location.hash) {
   sessionStorage.setItem('workspace-access', location.hash.slice(1));
   history.replaceState(null, '', '/');
 }
 const authorization = `Bearer ${sessionStorage.getItem('workspace-access') ?? ''}`;
 
-async function api(route, path = '', changes) {
+async function api(route, path = '', changes, method = 'PUT') {
   const response = await fetch(`/api/${route}?${new URLSearchParams({ path })}`, changes === undefined ? { headers: { authorization } } : {
-    method: 'PUT', headers: { authorization, 'Content-Type': 'application/json' }, body: JSON.stringify(changes)
+    method, headers: { authorization, 'Content-Type': 'application/json' }, body: JSON.stringify(changes)
   });
   const data = await response.json();
   if (!response.ok) throw Object.assign(new Error(data.error.message), data.error);
@@ -20,7 +24,18 @@ async function api(route, path = '', changes) {
 function render() {
   $('path').textContent = draft?.base.path ?? 'Select a text file';
   $('state').textContent = draft ? `${draft.dirty ? 'Unsaved changes' : 'Saved'} · base ${draft.base.revision.slice(0, 12)}${draft.external ? ' · disk changed' : ''}` : '';
-  $('save').disabled = busy || !draft?.dirty || !!draft.external;
+  const project = authoring.info;
+  $('save').disabled = busy || !draft?.dirty || !!draft.external || !!project?.readOnly;
+  $('editor').readOnly = !!project?.readOnly;
+  $('validate').disabled = busy || !draft || project?.mode !== 'project';
+  $('openDefinition').disabled = busy || !$('definitions').value;
+  $('launch').disabled = busy || !project?.savedRevision || !$('profile').value;
+  $('enter').disabled = $('launch').disabled || !['active','idle'].includes(preview.state);
+  $('refreshPreview').disabled = $('resetPreview').disabled = busy || preview.state !== 'active' || !project?.savedRevision;
+  $('statusPreview').disabled = busy || !preview.channel;
+  $('previewState').textContent = [preview.state, preview.context?.chapter, preview.context?.scene].filter(Boolean).join(' · ');
+  $('runningRevision').textContent = preview.running ?? 'none';
+  $('runningLabel').textContent = preview.state === 'disconnected' ? 'last confirmed revision' : 'running revision';
   $('check').disabled = $('reload').disabled = $('editor').disabled = busy || !draft;
   $('accept').disabled = $('rescan').disabled = busy;
   $('up').disabled = busy || !folder;
@@ -30,6 +45,7 @@ function render() {
     $('original').textContent = draft.base.text;
     $('external').textContent = draft.external.text;
   }
+  authoring.form(draft, busy, editText);
 }
 
 async function run(action) {
@@ -40,12 +56,16 @@ async function run(action) {
   try { await action(); }
   catch (error) {
     $('message').textContent = `${error.code ?? 'CONNECTION_ERROR'}${error.path ? ` (${error.path})` : ''}: ${error.message}`;
+    if (error.report) showReport(error.report, 'Save candidate');
   } finally { busy = false; render(); }
 }
 
 const canDiscard = () => !draft?.dirty || window.confirm('Discard unsaved changes in this draft?');
 async function openFile(path) {
-  if (canDiscard()) draft = new Draft(await api('document', path));
+  if (canDiscard()) {
+    draft = new Draft(await api('document', path));
+    showReport(authoring.info?.report);
+  }
 }
 async function browse(path) {
   const entries = await api('files', path);
@@ -60,12 +80,28 @@ async function browse(path) {
     return item;
   }));
 }
-const check = async () => draft.observe(await api('document', draft.base.path));
-$('editor').oninput = event => { draft.text = event.target.value; render(); };
+const check = async () => {
+  const disk = await api('document', draft.base.path);
+  const changed = disk.revision !== (draft.external ?? draft.base).revision;
+  draft.observe(disk);
+  if (changed && authoring.info?.mode === 'project') await inspectProject();
+};
+const editText = text => {
+  draft.text = text;
+  if (authoring.info?.mode === 'project') $('validation').textContent = 'Draft not yet validated.';
+  render();
+};
+$('editor').oninput = event => editText(event.target.value);
+$('validate').onclick = () => run(async () => showReport(await api('validate', draft.base.path, { text: draft.text }, 'POST'), `Draft: ${draft.base.path}`));
+$('openDefinition').onclick = () => run(() => openFile($('definitions').value));
 $('save').onclick = () => run(async () => {
   try {
     const saved = await api('document', draft.base.path, { revision: draft.base.revision, text: draft.text });
     draft = new Draft(saved);
+    if (saved.project) {
+      await authoring.selectProject(saved.project);
+      if (preview.running && preview.running !== saved.project.savedRevision) $('previewDiagnostic').textContent = 'New saved revision available. Refresh scene to apply.';
+    }
     $('message').textContent = saved.warning ?? 'Saved to disk.';
   } catch (error) {
     if (error.code === 'CONFLICT') {
@@ -81,10 +117,38 @@ $('accept').onclick = () => {
 };
 $('reload').onclick = () => run(() => openFile(draft.base.path));
 $('check').onclick = () => run(check);
-$('rescan').onclick = () => run(() => browse(folder));
+async function inspectProject() {
+  const project = await api('project');
+  $('project').textContent = project.name;
+  await authoring.selectProject(project);
+}
+$('rescan').onclick = () => run(async () => { await inspectProject(); await browse(folder); });
 $('up').onclick = () => run(() => browse(folder.split('/').slice(0, -1).join('/')));
 window.addEventListener('focus', () => { if (draft) run(check); });
 window.addEventListener('beforeunload', event => {
   if (draft?.dirty) { event.preventDefault(); event.returnValue = ''; }
 });
-run(async () => { $('project').textContent = (await api('project')).name; await browse(''); });
+const ctx = () => JSON.parse($('profile').value);
+const previewAction = action => run(async () => {
+  try {
+    const reply = await action();
+    $('previewDiagnostic').textContent = `Engine acknowledged ${reply.operation} · ${reply.runningRevision ?? 'idle'}`;
+  } catch (e) {
+    $('previewDiagnostic').textContent = e.diagnostic ? diagnosticText(e.diagnostic) : e.message;
+  }
+});
+$('launch').onclick = () => previewAction(() => preview.open(authoring.info, ctx()));
+$('enter').onclick = () => previewAction(() => preview.change('selectContext', authoring.info.savedRevision, ctx()));
+$('refreshPreview').onclick = () => previewAction(() => preview.change('refresh', authoring.info.savedRevision));
+$('resetPreview').onclick = () => previewAction(() => preview.change('reset', authoring.info.savedRevision));
+$('statusPreview').onclick = () => previewAction(() => ['disconnected','incompatible'].includes(preview.state)
+  ? preview.connect(authoring.info) : preview.request('status', {}));
+// A closed tab cannot broadcast a reliable goodbye. Verify liveness without
+// issuing a mutation; the last confirmed revision survives a timeout.
+setInterval(async () => {
+  if (!busy && !preview.pending && preview.state === 'active') {
+    try { await preview.request('status', {}); } catch { /* state now shows disconnected */ }
+  }
+}, 5000);
+window.addEventListener('pagehide', () => preview.close(), { once: true });
+run(async () => { await inspectProject(); await browse(''); });

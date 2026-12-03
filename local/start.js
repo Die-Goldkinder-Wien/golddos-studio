@@ -1,14 +1,16 @@
 import { openWorkspace } from './workspace.js';
 import { serve } from './http.js';
 import { diagnostic } from './diagnostics.js';
+import { loadEngine } from './engine.js';
 
 if (process.argv.length !== 3) {
-  console.error('Usage: node local/start.js "/path/to/Content Project"');
+  console.error('Usage: [GOLDDOS_ENGINE=/path/to/engine-release] node local/start.js "/path/to/Content Project"');
   process.exitCode = 2;
 } else {
   try {
+    const engine = process.env.GOLDDOS_ENGINE ? await loadEngine(process.env.GOLDDOS_ENGINE) : null;
     const workspace = await openWorkspace(process.argv[2]);
-    const server = await serve(workspace);
+    const server = await serve(workspace, engine);
     console.log(`GoldDOS Studio · ${workspace.name}\n${server.url}\nPress Ctrl+C to close the workspace.`);
     const stop = async () => { await server.close(); await workspace.close(); };
     process.once('SIGINT', stop);
