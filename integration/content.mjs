@@ -97,7 +97,7 @@ test('a dependency changed during staging cancels the entire publication; loss o
   const value = { revision: base.revision, text: base.text.replace('"x": 600','"x": 280') };
   const open = fs.open;
   t.mock.method(fs, 'open', async (...args) => {
-    if (args[1] === 'wx') await writeFile(join(root, 'locales/de.json'), '{}');
+    if (args[1] === 'wx' && String(args[0]).endsWith('.tmp')) await writeFile(join(root, 'locales/de.json'), '{}');
     return open(...args);
   });
   assert.equal((await api('document', path, value)).status, 409);

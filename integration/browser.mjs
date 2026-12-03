@@ -11,6 +11,7 @@ test('Studio edits the conformance project and receives real Engine acknowledgem
   t.after(() => browser.close());
   const ctx = await browser.newContext({ viewport: { width: 1032, height: 900 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage(), errors = [];
+  page.setDefaultTimeout(12000);
   ctx.on('page', p => p.on('pageerror', e => errors.push(e.message)));
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(url);
@@ -89,6 +90,7 @@ test('unavailable preview, invalid draft and conflicting external edit leave the
   const browser = await ({ chromium, firefox, webkit }[process.env.PW_BROWSER ?? 'chromium']).launch();
   t.after(() => browser.close());
   const ctx = await browser.newContext(), page = await ctx.newPage();
+  page.setDefaultTimeout(12000);
   await ctx.route('**/dev/', route => route.fulfill({ status: 503, body: 'Preview offline' }));
   await page.goto(url);
   await page.locator('#launch').click();

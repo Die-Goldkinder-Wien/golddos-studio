@@ -2,11 +2,19 @@
   "name": "golddos-studio",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node local/start.js",
     "test": "node --test",
-    "test:integration": "node --test integration/content.mjs integration/browser.mjs"
+    "test:integration": "node --test integration/content.mjs integration/production.mjs integration/browser.mjs integration/production-browser.mjs"
   },
-  "devDependencies": { "playwright": "1.65.2" }
+  "devDependencies": {
+    "playwright": "1.65.2"
+  },
+  "dependencies": {
+    "saxes": "6.0.0",
+    "sharp": "0.34.5"
+  }
 }

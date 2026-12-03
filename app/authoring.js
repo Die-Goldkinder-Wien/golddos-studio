@@ -1,3 +1,4 @@
+import { definitionForm } from './definition-form.js';
 const $ = id => document.getElementById(id);
 function options(select, choices) {
   const previous = select.value;
@@ -14,6 +15,7 @@ export function showReport(report, source = 'Saved package') {
 export class Authoring {
   async selectProject(info) {
     this.info = info;
+    this.formDraft = this.last = undefined;
     const enabled = info.mode === 'project';
     $('authoring').hidden = $('preview').hidden = !enabled;
     $('contract').textContent = enabled
@@ -28,10 +30,25 @@ export class Authoring {
     options($('profile'), info.contexts.map(c => [JSON.stringify(c), `${c.chapter} / ${c.scene} (${c.profile})`]));
     showReport(info.report);
     this.parse ??= (await import('/web/engine/json.js')).parseDocument;
+    if (info.savedRevision && this.schemaVersion !== info.schemaSet) {
+      this.schema = await (await fetch(`/web/contracts/${info.schemaSet}/schema.json`)).json();
+      this.schemaVersion = info.schemaSet;
+    }
   }
   form(draft, busy, onEdit) {
     const section = $('coordinates');
     const info = this.info;
+    const generic = $('generalFields');
+    generic.disabled = busy || !!info?.readOnly;
+    if (this.schema && this.parse && !info?.readOnly && draft && info.definitions?.some(d => d.file === draft.base.path)) {
+      if (this.formDraft !== draft.text || this.formPath !== draft.base.path || generic.hidden) {
+        try {
+          definitionForm(draft,this.parse(draft.text,{file:draft.base.path}),info,this.schema,onEdit);
+          generic.hidden = false;
+        } catch { generic.hidden = true; }
+        this.formDraft = draft.text; this.formPath = draft.base.path;
+      }
+    } else generic.hidden = true;
     section.disabled = busy || !!info?.readOnly;
     if (!draft || !this.parse || !info?.definitions?.some(d => d.file === draft.base.path && d.ref.startsWith('scene:'))) {
       section.hidden = true; return;

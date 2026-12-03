@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { Diagnostic, diagnostic } from './diagnostics.js';
 import { MAX_BYTES } from './text.js';
 import { contentProject } from './content.js';
+import { stream } from './blobs.js';
+import { pipeline } from 'node:stream/promises';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
@@ -11,6 +13,8 @@ const assets = new Map([
   ['/draft.js', ['draft.js', 'text/javascript']],
   ['/preview.js', ['preview.js', 'text/javascript']],
   ['/authoring.js', ['authoring.js', 'text/javascript']],
+  ['/production.js', ['production.js', 'text/javascript']],
+  ['/definition-form.js', ['definition-form.js', 'text/javascript']],
   ['/studio.css', ['studio.css', 'text/css']]
 ]);
 const json = (res, status, value) => {
@@ -42,10 +46,10 @@ async function body(req) {
 
 const types = { js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml',
   png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif' };
-export async function serve(workspace, engine) {
+export async function serve(workspace, engine, { exportDirectory } = {}) {
   const token = randomBytes(32).toString('base64url');
   const previewGrant = randomBytes(32).toString('base64url');
-  const project = engine && contentProject(workspace, engine);
+  const project = engine && await contentProject(workspace, engine);
   let releaseRequired = false;
   const missingRelease = async () => {
     releaseRequired ||= (await workspace.list()).some(entry => entry.name === 'manifest.json');
@@ -55,7 +59,7 @@ export async function serve(workspace, engine) {
     let path;
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+    res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
     try {
       const host = `127.0.0.1:${server.address().port}`;
       const origin = `http://${host}`;
@@ -75,8 +79,9 @@ export async function serve(workspace, engine) {
           if (!project) return json(res, 200, { name: workspace.name, ...(await missingRelease() && { mode: 'missing-engine', readOnly: true }) });
           const info = await project.inspect();
           res.setHeader('Set-Cookie', `gdpreview${server.address().port}=${previewGrant}; Path=/dev/; HttpOnly; SameSite=Strict`);
-          return json(res, 200, { name: workspace.name, ...info });
+          return json(res, 200, { name: workspace.name, exportDirectory, ...info });
         }
+        if (project && route === '/api/asset-notes') return json(res,200,await project.notes());
         if (route === '/api/files') return json(res, 200, await workspace.list(path));
         if (route === '/api/document') return json(res, 200, await workspace.read(path));
         if (project && (route === '/dev/config.json' || route.startsWith('/dev/published/'))) {
@@ -91,7 +96,8 @@ export async function serve(workspace, engine) {
           const mime = types[file.split('.').at(-1)];
           res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'");
           res.setHeader('Content-Type', mime === 'application/json' || mime?.startsWith('image/') ? mime : 'application/octet-stream');
-          return res.end(bytes);
+          res.setHeader('Content-Length', bytes.size);
+          await pipeline(stream(bytes),res); return;
         }
         const installed = engine?.staticFile(route);
         if (installed) {
@@ -116,9 +122,20 @@ export async function serve(workspace, engine) {
         const { text } = await body(req);
         return json(res, 200, await project.validate({ path, text }) ??
           { status: 'pending', diagnostics: [], message: 'No runtime manifest in this directory.' });
+      } else if (project && req.method === 'PUT' && route === '/api/asset-file') {
+        if (req.headers['content-type'] !== 'application/octet-stream') throw new Diagnostic('BINARY_REQUIRED','Select a media file.',415);
+        return json(res,200,await project.replace({ id:url.searchParams.get('id'), revision:url.searchParams.get('revision'),
+          index:Number(url.searchParams.get('index') ?? NaN), language:url.searchParams.get('language') },req.iterator({ destroyOnReturn:false })));
+      } else if (project && req.method === 'PUT' && route === '/api/asset-notes') {
+        const {id,value,revision,projectRevision} = await body(req);
+        return json(res,200,await project.setNotes(id,value,revision,projectRevision));
+      } else if (project && req.method === 'POST' && route === '/api/export') {
+        const { revision,name } = await body(req);
+        return json(res,200,await project.export(revision,{ name, parent:exportDirectory }));
       }
       throw new Diagnostic('NOT_FOUND', 'No such workspace operation.', 404);
     } catch (error) {
+      if (res.destroyed || res.headersSent) return;
       const { code, message, status } = diagnostic(error);
       json(res, status, { error: { code, message, path, ...(error.report && { report: error.report }) } });
     }
@@ -129,6 +146,10 @@ export async function serve(workspace, engine) {
   });
   return {
     url: `http://127.0.0.1:${server.address().port}/#${token}`,
-    close: () => new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
+    close: async () => {
+      const stopped = new Promise((resolve,reject) => server.close(e => e ? reject(e) : resolve()));
+      server.closeAllConnections();
+      await stopped; await project?.close();
+    }
   };
 }
