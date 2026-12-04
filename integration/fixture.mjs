@@ -5,7 +5,7 @@ import { openWorkspace } from '../local/workspace.js';
 import { loadEngine } from '../local/engine.js';
 import { serve } from '../local/http.js';
 
-export async function conformance(t, { adventure = false, exportToSource = false } = {}) {
+export async function conformance(t, { adventure = false, exportToSource = false, network } = {}) {
   const release = process.env.GOLDDOS_ENGINE;
   if (!release) throw new Error('Set GOLDDOS_ENGINE to the Engine installation before running integration tests.');
   // Never discover fixtures in the production content directory. Older releases
@@ -22,7 +22,7 @@ export async function conformance(t, { adventure = false, exportToSource = false
   const exportDirectory = exportToSource ? root : await mkdtemp(join(tmpdir(),'studio-export-'));
   await cp(source, root, { recursive: true });
   const workspace = await openWorkspace(root);
-  const host = await serve(workspace, engine,{ exportDirectory });
+  const host = await serve(workspace, engine,{ exportDirectory, ...network });
   const { origin, hash } = new URL(host.url);
   const auth = { authorization: `Bearer ${hash.slice(1)}`, origin };
   let cookie;

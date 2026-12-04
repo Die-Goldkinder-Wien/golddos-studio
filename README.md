@@ -21,7 +21,22 @@ node local/start.js "/path/to/new Content Project"
 node local/start.js "/path/to/Content Project"
 ```
 
-Open the **full local URL** printed in the terminal. The directory argument is the access grant: select another project by stopping the service with Ctrl+C and starting it with another directory. The service listens only on `127.0.0.1`; its per-launch access key stays in the opening tab. Project files are delivered as JSON text, never served as HTML or scripts.
+Open the **full launch URL** printed in the terminal, including the `#` access key. Select another project by stopping the service with Ctrl+C and starting it with another directory.
+
+### Local or LAN access
+
+`GOLDDOS_HOST` selects the local IP address or hostname to bind. It defaults to `127.0.0.1` (this machine only). `GOLDDOS_PORT` selects the TCP port; leaving it unset or specifying `0` lets the OS pick a free port. Startup reports the actual listening address, port and a browser link.
+
+```sh
+# Local, fixed port
+GOLDDOS_HOST=127.0.0.1 GOLDDOS_PORT=3000 node local/start.js "/path/to/Content Project"
+# LAN, all IPv4 interfaces (or use the server's own LAN IP for just that interface)
+GOLDDOS_HOST=0.0.0.0 GOLDDOS_PORT=3000 node local/start.js "/path/to/Content Project"
+```
+
+In LAN mode, share the launch link privately with the team. Clients use the server's reachable IP or machine hostname, for example `http://192.168.1.20:3000/#<access-key>`. `0.0.0.0` is the bind address; it is not the address to send to teammates. For a DNS alias, bind using that hostname. Keep Studio and its preview on the same origin.
+
+Plain HTTP works directly on a trusted LAN; HTTPS or a reverse proxy is optional. Anyone with the launch key can edit the selected project, and HTTP does not encrypt that key in transit.
 
 1. Browse to a file and edit the draft. Only **Save** writes it. Closing the tab discards unsaved work.
 2. **Check disk**, returning to the tab, and saving detect external edits. A clean draft reloads; a dirty one keeps the original, disk and draft versions available for comparison.

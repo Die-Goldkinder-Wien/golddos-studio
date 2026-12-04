@@ -6,12 +6,14 @@ import { MAX_BYTES } from './text.js';
 import { contentProject } from './content.js';
 import { stream } from './blobs.js';
 import { pipeline } from 'node:stream/promises';
+import { endpoints, listenOptions } from './network.js';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
   ['/ui.js', ['ui.js', 'text/javascript']],
   ['/draft.js', ['draft.js', 'text/javascript']],
   ['/preview.js', ['preview.js', 'text/javascript']],
+  ['/http-uuid.js', ['http-uuid.js', 'text/javascript']],
   ['/authoring.js', ['authoring.js', 'text/javascript']],
   ['/production.js', ['production.js', 'text/javascript']],
   ['/definition-form.js', ['definition-form.js', 'text/javascript']],
@@ -46,7 +48,8 @@ async function body(req) {
 
 const types = { js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml',
   png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif' };
-export async function serve(workspace, engine, { exportDirectory } = {}) {
+export async function serve(workspace, engine, { exportDirectory, host, port } = {}) {
+  const listen = listenOptions({ host, port });
   const token = randomBytes(32).toString('base64url');
   const previewGrant = randomBytes(32).toString('base64url');
   const project = engine && await contentProject(workspace, engine);
@@ -55,17 +58,17 @@ export async function serve(workspace, engine, { exportDirectory } = {}) {
     releaseRequired ||= (await workspace.list()).some(entry => entry.name === 'manifest.json');
     return releaseRequired;
   };
+  let endpoint;
   const server = createServer(async (req, res) => {
     let path;
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
     try {
-      const host = `127.0.0.1:${server.address().port}`;
-      const origin = `http://${host}`;
-      if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== origin) ||
+      const origin = endpoint.requestOrigin(req.headers.host);
+      if (!origin || (req.headers.origin !== undefined && req.headers.origin !== origin) ||
           req.headers['sec-fetch-site'] === 'cross-site' || (req.method !== 'GET' && req.headers.origin !== origin)) {
-        throw new Diagnostic('ORIGIN_DENIED', 'Use the local Studio origin.', 403);
+        throw new Diagnostic('ORIGIN_DENIED', 'Use the Studio host and port from the launch link.', 403);
       }
       const url = new URL(req.url, origin);
       if (url.origin !== origin) throw new Diagnostic('BAD_REQUEST', 'Expected a local URL.');
@@ -104,8 +107,12 @@ export async function serve(workspace, engine, { exportDirectory } = {}) {
           const bytes = await installed;
           if (route === '/dev/') {
             res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+            // The installed Engine bridge also calls crypto.randomUUID(). Load
+            // the HTTP fallback in this separate tab before its entry module.
+            res.setHeader('Content-Type', 'text/html');
+            return res.end(bytes.toString('utf8').replace('</head>', '<script src="/http-uuid.js"></script></head>'));
           }
-          res.setHeader('Content-Type', route === '/dev/' ? 'text/html' : types[route.split('.').at(-1)]);
+          res.setHeader('Content-Type', types[route.split('.').at(-1)]);
           return res.end(bytes);
         }
         if (assets.has(route)) {
@@ -140,12 +147,19 @@ export async function serve(workspace, engine, { exportDirectory } = {}) {
       json(res, status, { error: { code, message, path, ...(error.report && { report: error.report }) } });
     }
   });
-  await new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
-  });
+  try {
+    await new Promise((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(listen, resolve);
+    });
+  } catch (e) {
+    await project?.close();
+    throw new Diagnostic('LISTEN_FAILED', `Cannot listen on ${listen.host} port ${listen.port} (${e.code}).`);
+  }
+  endpoint = endpoints(listen.host, server.address());
   return {
-    url: `http://127.0.0.1:${server.address().port}/#${token}`,
+    binding: endpoint.binding,
+    url: `${endpoint.origin}/#${token}`,
     close: async () => {
       const stopped = new Promise((resolve,reject) => server.close(e => e ? reject(e) : resolve()));
       server.closeAllConnections();

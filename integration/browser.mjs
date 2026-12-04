@@ -6,7 +6,8 @@ import { chromium, firefox, webkit } from 'playwright';
 import { conformance } from './fixture.mjs';
 
 test('Studio edits the conformance project and receives real Engine acknowledgements in a separate tab', async t => {
-  const { root, url } = await conformance(t);
+  // Set the same options as the CLI to exercise a real, non-secure LAN origin.
+  const { root, url } = await conformance(t, { network: { host: process.env.GOLDDOS_HOST, port: process.env.GOLDDOS_PORT } });
   const browser = await ({ chromium, firefox, webkit }[process.env.PW_BROWSER ?? 'chromium']).launch();
   t.after(() => browser.close());
   const ctx = await browser.newContext({ viewport: { width: 1032, height: 900 }, deviceScaleFactor: 1 });

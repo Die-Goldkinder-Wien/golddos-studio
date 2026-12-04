@@ -1,4 +1,6 @@
 // Protocol 1 client. No Engine state is inferred from commands or HTTP writes.
+import './http-uuid.js';
+
 export class Preview {
   constructor(onChange) {
     this.onChange = onChange;
