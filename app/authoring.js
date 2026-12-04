@@ -9,8 +9,21 @@ export function diagnosticText(d) {
   return `${d.code}${d.file ? ` · ${d.file}` : ''}${d.pointer ? `#${d.pointer}` : ''}: ${d.message}`;
 }
 export function showReport(report, source = 'Saved package') {
-  $('validation').textContent = report ? [`${source} · ${report.profile ?? 'development'}: ${report.status}`,
-    ...report.diagnostics.map(diagnosticText)].join('\n') : '';
+  const draw=()=>{
+    const q=$('diagnosticSearch').value.toLowerCase(), sev=$('severity').value;
+    const rows=report?.diagnostics.filter(d=>(!sev||d.severity===sev) && `${diagnosticText(d)} ${d.category} ${d.ref} ${d.language??''}`.toLowerCase().includes(q))??[];
+    $('validation').replaceChildren();
+    if (!report)return;
+    $('validation').append(`${source} · ${report.profile??'development'}: ${report.status} · ${rows.length} messages\n`);
+    for(const d of rows){
+      const b=document.createElement(d.file?'button':'span');b.textContent=`${d.language??''} ${diagnosticText(d)}`;
+      if(d.file)b.onclick=()=>window.dispatchEvent(new CustomEvent('studio-diagnostic',{detail:d}));
+      $('validation').append(b,'\n');
+    }
+  };
+  $('diagnosticSearch').oninput=$('severity').oninput=draw;
+  $('reportJSON').onclick=async()=>{if(report)(await import('./production.js')).download('validation.json',report);};
+  draw();
 }
 export class Authoring {
   async selectProject(info) {
@@ -19,7 +32,7 @@ export class Authoring {
     const enabled = info.mode === 'project';
     $('authoring').hidden = $('preview').hidden = !enabled;
     $('contract').textContent = enabled
-      ? `${info.packageId ?? 'Content project'} · required schema ${info.requiredSchema ?? '?'} · installed ${info.schemaSet} · Engine API ${info.engineApi.major}.${info.engineApi.minor}`
+      ? `${info.packageId ?? 'Content project'} · schema ${info.requiredSchema ?? '?'} · Engine API ${info.engineApi ? `${info.engineApi.major}.${info.engineApi.minor}` : 'not verified'}`
       : info.mode === 'missing-engine' ? 'Content manifest found · open read-only until GOLDDOS_ENGINE is configured'
       : info.mode === 'directory' ? 'Ordinary directory · no runtime manifest' : 'Workspace only · no Engine release selected';
     $('savedRevision').textContent = info.savedRevision ?? 'unavailable';
@@ -27,13 +40,26 @@ export class Authoring {
     const capabilities = Object.entries(info.requires?.capabilities ?? {}).map(([id, v]) => `${id} v${v}`).join(', ');
     $('capabilities').textContent = capabilities;
     options($('definitions'), [...info.definitions.map(d => [d.file, `${d.ref} — ${d.file}`]), ...(info.related ?? []).map(f => [f, f])]);
+    const jump=ref=>{
+      const b=document.createElement('button');b.textContent=ref;b.onclick=()=>{
+        $('definitions').value=info.candidate.manifest.definitions[ref];$('openDefinition').click();
+      };return b;
+    };
+    $('chapterTree').replaceChildren(...(info.navigation??[]).map(({chapter,scenes})=>{
+      const branch=document.createElement('details'),head=document.createElement('summary');head.textContent=chapter;
+      branch.append(head,jump(chapter));
+      for(const {scene,location,entities} of scenes){const row=document.createElement('div');row.append(jump(scene),jump(location),...entities.map(jump));branch.append(row);}
+      return branch;
+    }));
     options($('profile'), info.contexts.map(c => [JSON.stringify(c), `${c.chapter} / ${c.scene} (${c.profile})`]));
+    options($('validationScope'),[['','Whole package'],...info.definitions.filter(d=>/^(chapter|scene):/.test(d.ref)).map(d=>[d.ref,d.ref])]);
     showReport(info.report);
     this.parse ??= (await import('/web/engine/json.js')).parseDocument;
     if (info.savedRevision && this.schemaVersion !== info.schemaSet) {
       this.schema = await (await fetch(`/web/contracts/${info.schemaSet}/schema.json`)).json();
       this.schemaVersion = info.schemaSet;
     }
+    if(this.schemaVersion===info.schemaSet)info.runtimeStatuses=this.schema.$defs.assets?.additionalProperties?.properties?.production?.properties?.status?.enum??[];
   }
   form(draft, busy, onEdit) {
     const section = $('coordinates');

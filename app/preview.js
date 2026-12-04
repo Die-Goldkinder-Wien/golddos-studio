@@ -10,15 +10,19 @@ export class Preview {
   }
   update(state) { this.state = state; this.onChange(); }
   async open(project, context) {
+    this.pair(crypto.randomUUID());
+    window.open(`/dev/#session=${this.session}`, '_blank', 'noopener,noreferrer');
+    await this.connect(project);
+    return this.change('selectContext', project.savedRevision, context);
+  }
+  pair(session) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(session)) throw Error('Enter the session ID from the preview URL.');
     this.close();
-    this.session = crypto.randomUUID();
+    this.session = session;
     this.channel = new BroadcastChannel(`golddos.preview.v1.${this.session}`);
     this.channel.onmessage = event => this.receive(event);
     this.running = this.context = this.instance = null;
     this.update('connecting');
-    window.open(`/dev/#session=${this.session}`, '_blank', 'noopener,noreferrer');
-    await this.connect(project);
-    return this.change('selectContext', project.savedRevision, context);
   }
   async connect(project) {
     const r = await this.request('hello', {});

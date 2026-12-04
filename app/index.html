@@ -14,9 +14,11 @@
     <nav aria-label="Project files">
       <section id="authoring" hidden>
         <h2>Definitions</h2>
+        <div id="chapterTree"></div>
         <label>Registered definition or resource <select id="definitions"></select></label>
         <button id="openDefinition">Edit selected definition</button>
-        <details><summary>Required capabilities</summary><p id="capabilities"></p></details>
+        <button id="backDefinition">Back to previous definition</button>
+      <details><summary>Required capabilities</summary><p id="capabilities"></p></details>
       </section>
       <h2>Files</h2>
       <p id="folder">/</p>
@@ -40,6 +42,9 @@
       <label for="editor">Draft</label>
       <textarea id="editor" spellcheck="false" disabled></textarea>
       <button id="validate" disabled>Validate draft</button>
+      <label>Validation profile <select id="validationProfile"><option>development</option><option>prototype</option><option>production</option></select></label>
+      <label>Validation scope <select id="validationScope"><option value="">Whole package</option></select></label>
+      <label><input id="liveChecks" type="checkbox" checked> Check draft while editing</label>
       <button id="save" disabled>Save</button>
       <button id="check" disabled>Check disk</button>
       <button id="reload" disabled>Reload from disk</button>
@@ -55,27 +60,75 @@
         <label>Search ID or name <input id="assetSearch" type="search"></label>
         <label>Type <select id="assetType"></select></label>
         <label>Requirement <select id="requirement"><option value="">All</option><option>required</option><option>optional</option><option>unreferenced</option></select></label>
-        <label>Availability <select id="availability"><option value="">All</option><option>available</option><option>missing</option><option>placeholder</option></select></label>
+        <label>Availability <select id="availability"><option value="">All</option><option>available</option><option>missing</option><option>placeholder</option><option>invalid</option></select></label>
         <label>Review filter <select id="productionFilter"></select></label>
+        <label>Sort / group by <select id="assetSort"><option>id</option><option>type</option><option>availability</option><option>requirement</option></select></label>
+        <label><input id="sharedOnly" type="checkbox"> Shared across scenes</label>
+        <button id="previousAssets">Previous 50</button><button id="nextAssets">Next 50</button>
+        <button id="downloadAssets">Download manifest JSON</button><button id="downloadList">Download production list</button>
         <p id="assetCount"></p><label>Asset <select id="assetList"></select></label>
         <fieldset id="assetDetail"><legend>Usage and assignment</legend>
           <pre id="uses"></pre><label>Variant <select id="variant"></select></label>
-          <img id="assetImage" hidden alt="Assigned artwork"><span id="imageInfo"></span>
+          <img id="assetImage" hidden alt="Assigned artwork"><audio controls hidden id="assetAudio"></audio>
+          <span hidden id="fontSample">Aa Bb Cc · 0123456789 · ÄÖÜ</span><span id="imageInfo"></span>
+          <div id="modelTools" hidden><canvas id="modelCanvas" width="300" height="200"></canvas>
+            <label>Rotation <input id="yaw" type="range" min="-180" max="180" value="0"></label>
+            <label>Zoom <input id="zoom" type="range" min=".5" max="2" step=".1" value="1"></label></div>
+          <div id="animationTools" hidden><select id="clips"></select><button id="playClip">Inspect clip frames</button><span id="frameNumber"></span><div id="frameParts"></div></div>
           <label>Language for new variant (blank = neutral) <input id="variantLanguage"></label>
-          <label>Select replacement artwork <input id="importFile" type="file" accept="image/*"></label>
+          <label hidden id="repairCategoryLabel">Register missing asset as <select id="repairCategory"><option>image</option><option>audio</option><option>model</option><option>font</option></select></label>
+          <label>Select replacement resource <input id="importFile" type="file"></label>
           <button id="replaceAsset">Import into selected asset</button>
+          <button id="queueAsset">Queue assignment</button><pre id="batchList"></pre>
+          <button id="applyBatch">Save reviewed batch</button><button id="clearBatch">Discard batch</button>
           <label>Production name <input id="assetName" maxlength="200"></label>
+          <label id="runtimeControl" hidden>Engine registry delivery status <select id="runtimeStatus"></select><button id="setRuntimeStatus">Save runtime status</button></label>
           <label>Review status <select id="reviewStatus"></select></label>
           <label>Production notes <textarea id="assetNotes" maxlength="8000"></textarea></label>
           <button id="saveNotes">Save production notes</button>
+          <details><summary>Bulk review status</summary><select multiple id="bulkAssets"></select><button id="bulkNotes">Apply selected review status</button></details>
           <p id="notesProblem" role="status"></p>
         </fieldset>
         <h2>Export saved revision</h2><p>Export directory: <span id="exportParent"></span></p>
         <label>New release folder <input id="exportName"></label>
         <button id="exportPackage">Validate and export content/</button><p id="exportResult" role="status"></p>
+        <a id="openRelease" hidden target="_blank" rel="noopener">Verify exported game in production mode</a>
       </section>
       <p id="message" role="alert"></p>
+      <label>Search diagnostics (category, ID, file, language) <input id="diagnosticSearch"></label>
+      <label>Severity <select id="severity"><option value="">All</option><option>error</option><option>warning</option><option>information</option></select></label>
+      <button id="reportJSON">Download validation report</button>
       <pre id="validation" aria-live="polite"></pre>
+      <details><summary>Prototype review and production readiness</summary>
+        <p>Review applies to the selected validation scope and saved revision.</p>
+        <select id="reviewStage"><option>Draft</option><option>Playable prototype</option><option>Functionally approved</option><option>Asset production</option><option>Editorially approved</option></select>
+        <label>Review notes <input id="reviewComment"></label><button id="recordReview">Record human assessment</button>
+        <button id="checkReadiness">Show readiness</button><output id="readiness"></output>
+        <p>Optional release gates for this project:</p>
+        <label><input type="checkbox" id="requireEditorial"> Require editorial approval for this revision</label>
+        <label><input type="checkbox" id="requireArt"> Require approved mandatory asset assignments</label>
+        <label><input type="checkbox" id="requireTests"> Require recorded passing functional scenarios</label>
+        <button id="savePolicy">Save project release policy</button>
+        <details><summary>Repeatable gameplay scenarios (saved editorial metadata)</summary>
+          <label>Scenario list <textarea id="scenarioDefs"></textarea></label>
+          <button id="readScenarios">Load scenarios</button><button id="saveScenarios">Save test definitions</button>
+          <button id="playScenarios">Run in separate Engine tab</button></details>
+      </details>
+      <details><summary>External proposals, file operations and recovery</summary>
+        <p>Review and validate targeted changes before accepting. A null base creates a file. See README for the proposal format.</p>
+        <button id="projectContext">Download authoring context</button>
+        <label>New project-relative path <input id="newPath"></label>
+        <label>Initial text for a new file <textarea id="newText"></textarea></label>
+        <button id="newFile">Prepare creation</button><button id="moveFile">Prepare move of open file</button><button id="deleteFile">Prepare deletion of open file</button>
+        <label>Load proposal JSON <input type="file" id="proposalFile"></label>
+        <label>Editable proposal <textarea id="proposal"></textarea></label>
+        <button id="reviewProposal">Compare and validate</button><pre id="proposalReview"></pre>
+        <label>Target installed schema version <input id="targetSchema" placeholder="1.8.0"></label>
+        <button id="migrateSchema">Review compatible schema migration</button>
+        <button id="acceptProposal" disabled>Accept reviewed changes</button>
+        <button id="history">List saved changes</button><select id="revisions"></select><button id="restore">Review reversal</button>
+        <button id="gitStatus">Optional Git status</button><pre id="gitInfo"></pre>
+      </details>
       <section id="preview" hidden>
         <h2>Engine preview</h2>
         <p>Saved package: <code id="savedRevision"></code></p>
@@ -84,6 +137,9 @@
         <button id="launch">Open Engine preview</button><button id="enter">Enter selected scene</button>
         <button id="refreshPreview">Refresh scene</button><button id="resetPreview">Reset at entry profile</button>
         <button id="statusPreview">Check preview status</button>
+        <details><summary>Attach an existing preview tab</summary><label>Session UUID from its URL <input id="previewSession"></label><button id="attachPreview">Connect</button></details>
+        <label><input id="autoRefresh" type="checkbox" checked> Notify and refresh active preview after saving</label>
+        <button id="inspectPreview">Inspect live state and events</button><pre id="inspection"></pre>
         <p id="previewDiagnostic" role="status"></p>
       </section>
     </section>
