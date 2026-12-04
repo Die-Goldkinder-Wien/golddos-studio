@@ -11,7 +11,7 @@ export class Preview {
   update(state) { this.state = state; this.onChange(); }
   async open(project, context) {
     this.pair(crypto.randomUUID());
-    window.open(`/dev/#session=${this.session}`, '_blank', 'noopener,noreferrer');
+    window.open(`./dev/#session=${this.session}`, '_blank', 'noopener,noreferrer');
     await this.connect(project);
     return this.change('selectContext', project.savedRevision, context);
   }

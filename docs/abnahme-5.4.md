@@ -16,6 +16,8 @@ Quelle: **GoldDOS - SDK.pdf**, Druckseiten 215–267. Engine-Vertrag: **ec55d6be
 
 Die drei Browserskripte B/W/A wurden unter Linux mit **Firefox, Chromium und WebKitGTK MiniBrowser** ausgeführt. Zusätzlicher Starttest: `tests/startup.py` prüft `--create`, die HTTP-URL auf dem LAN-Interface ohne Zugangskey und einen gestreamten 35-MiB-Upload. Die **89 nummerierten Unterabschnitte** wurden mit dem Inhaltsverzeichnis des SDK-PDF abgeglichen; das ist eine Vollständigkeitsprüfung der Zuordnung, kein pauschales „89 bestanden“.
 
+**Webserver-Installation:** Mit `STUDIO_TEST_HOST=apache` liefen B/W unter Firefox und A unter Chromium über **Apache 2.4 + mod_php 8.4**. Nur die in der README genannten Webdateien wurden nach `/studio/` kopiert. Geprüft: Einrichtungshinweis ohne Konfiguration, Einstieg per Verzeichnis-URL, Bearbeiten/Validieren, Konflikt, Asset-Zuordnung, separater Engine-Tab, Szenarien und Start des exportierten Spiels über den Produktionslink. Der Test verwendet weder Rewrite-Regeln noch den PHP-CLI-Starter. Kein separater Nachweis für Nginx/FPM oder einen TLS-Proxy.
+
 ## 5.4.1 – Trennung und Verträge
 
 | Unterabschnitt | Status | Umsetzung und Grenze |

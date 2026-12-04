@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urljoin
 from browser import ENGINE, STUDIO, workspace
 from driver import browser,js
 
@@ -38,9 +39,9 @@ def main():
                 """)
                 assert r['disabled'] and r['draft']==out['draft'] and r['disk']==file.read_text()
                 print('PASS: schema form → validate → save through UI; stale external edit keeps both versions.')
-                cmd('/url',{'url':url+'automation.html'})
+                cmd('/url',{'url':urljoin(cmd('/url'),'automation.html')})
                 r=js(cmd,"""
-                  const w=await import('/workflow.js'), p=await w.inspect(),base=await w.api('document','scenes/b.json');
+                  const w=await import('./workflow.js'), p=await w.inspect(),base=await w.api('document','scenes/b.json');
                   const proposal=await w.prepare([{path:'scenes/b.json',base:base.revision,text:base.text+'\\n'},{path:'notes/design.txt',base:null,text:'new note'}]);
                   if((await w.api('fingerprint','notes/design.txt')).revision!==null)throw Error('Proposal already applied');
                   await w.accept(proposal);const c=await w.api('revert','',{id:proposal.ticket});await w.accept(c);

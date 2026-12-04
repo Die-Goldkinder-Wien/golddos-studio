@@ -1,6 +1,6 @@
 // PHP stages exact bytes; the actual Engine preflights them in the author's browser.
 export async function api(route, path = '', changes) {
-  const res = await fetch(`/api/${route}?${new URLSearchParams({path})}`, changes === undefined ? {} :
+  const res = await fetch(`./api/${route}?${new URLSearchParams({path})}`, changes === undefined ? {} :
     {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(changes)});
   const data = await res.json();
   if (!res.ok) throw Object.assign(new Error(data.error.message),data.error);
@@ -9,10 +9,11 @@ export async function api(route, path = '', changes) {
 const jsonAt = async (url,file) => {
   const res = await fetch(url);
   if (!res.ok) throw Object.assign(Error(`Missing ${file}`),{diagnostic:{code:'LOAD.UNAVAILABLE',file,pointer:'',severity:'error',message:`Missing ${file}`}});
-  const {parseDocument} = await import('/web/engine/json.js');
+  const {parseDocument} = await import('./web/engine/json.js');
   return parseDocument(await res.text(),{file,pointer:''});
 };
-const rootOf = c => new URL(c.published?`/dev/published/${c.revision}/`:`/candidate/${c.ticket}/`,location.href);
+export const publishedRoot = revision => new URL(`./dev/published/${revision}/`,import.meta.url);
+const rootOf = c => c.published?publishedRoot(c.revision):new URL(`./candidate/${c.ticket}/`,import.meta.url);
 const chapters=new Map();
 const fingerprint=(c,file)=>file==='manifest.json'?c.originalManifest:c.files[file]??null;
 // Cache the actual reads of a fresh Engine package per chapter/language. This
@@ -20,7 +21,7 @@ const fingerprint=(c,file)=>file==='manifest.json'?c.originalManifest:c.files[fi
 async function chapterEvidence(c,chapter,language) {
   const key=JSON.stringify([c.manifest.packageId,chapter,language]), prev=chapters.get(key);
   if(prev&&[...prev.reads].every(([f,h])=>fingerprint(c,f)===h))return prev.result;
-  const root=rootOf(c),reads=new Map(),{openPackage}=await import('/web/engine/content.js');
+  const root=rootOf(c),reads=new Map(),{openPackage}=await import('./web/engine/content.js');
   const pkg=await openPackage(root,{mode:'development',language,fetcher:(url,opt)=>{
     const f=decodeURIComponent(url.pathname.slice(root.pathname.length));reads.set(f,fingerprint(c,f));return fetch(url,opt);
   }});
@@ -42,9 +43,9 @@ export async function validate(c, profile='development', scope='') {
   if (!c.project) return {scope:'workspace',profile,status:'pending',diagnostics:[]};
   const report={scope:scope || 'package',profile,status:'passed',diagnostics:[],revision:c.revision,languages:[]};
   try {
-    if (!c.engine) throw Error('Configure GOLDDOS_ENGINE to validate this project.');
-    const root=rootOf(c), {loadContracts}=await import('/web/contracts/validate.js');
-    const {openPackage,validatePackage}=await import('/web/engine/content.js');
+    if (!c.engine) throw Error('Configure the Engine path to validate this project.');
+    const root=rootOf(c), {loadContracts}=await import('./web/contracts/validate.js');
+    const {openPackage,validatePackage}=await import('./web/engine/content.js');
     const m=await jsonAt(new URL('manifest.json?source',root),'manifest.json');
     const sourcePath=p=>new URL(p.split('/').map(encodeURIComponent).join('/'),root);
     const where={file:'manifest.json',pointer:'/schemaSet'};
@@ -92,9 +93,9 @@ export async function validate(c, profile='development', scope='') {
   return report;
 }
 export async function mediaCheck(blob,path,category,where,limit) {
-  const {checkAsset}=await import('/web/engine/asset-check.js');
+  const {checkAsset}=await import('./web/engine/asset-check.js');
   await checkAsset(blob,path,category,where,limit);
-  if (category==='model') (await import('/web/engine/glb.js')).checkGlb(await blob.arrayBuffer(),where);
+  if (category==='model') (await import('./web/engine/glb.js')).checkGlb(await blob.arrayBuffer(),where);
   if (category==='image') {
     if(path.toLowerCase().endsWith('.svg')){
       const doc=new DOMParser().parseFromString(await blob.text(),'image/svg+xml');
@@ -112,9 +113,9 @@ export const prepare=(edits=[],expected)=>api('prepare','',{edits,expected});
 // If Engine preflight fails, expose only provable direct references for repair.
 // The full manifest still comes exclusively from pkg.assetRequirements().
 async function repairInventory(info,c) {
-  const m=c.manifest,root=rootOf(c),{loadContracts}=await import('/web/contracts/validate.js');
+  const m=c.manifest,root=rootOf(c),{loadContracts}=await import('./web/contracts/validate.js');
   const contracts=await loadContracts(m.schemaSet);contracts.check('manifest',m);contracts.compatible(m);
-  const schema=await(await fetch(`/web/contracts/${m.schemaSet}/schema.json`)).json(), registry=await jsonAt(new URL(m.assetRegistry,root),m.assetRegistry);
+  const schema=await(await fetch(`./web/contracts/${m.schemaSet}/schema.json`)).json(), registry=await jsonAt(new URL(m.assetRegistry,root),m.assetRegistry);
   contracts.check('assets',registry);
   const rows=new Map(),docs=[];
   for(const [id,a] of Object.entries(registry)){
@@ -155,7 +156,7 @@ export async function inspect(verified) {
   const info={...base,mode:'project',definitions:[],contexts:[],assets:[],spatialFields:['x','y']};
   if (!base.engine) return {...info,mode:'missing-engine',readOnly:true};
   try {
-    info.schemaSets=(await import('/web/contracts/validate.js')).schemaSets;
+    info.schemaSets=(await import('./web/contracts/validate.js')).schemaSets;
     const c=await prepare(), m=c.manifest, root=rootOf(c);
     Object.assign(info,{candidate:c,packageId:m.packageId,requiredSchema:m.schemaSet,schemaSet:m.schemaSet,requires:m.requires,
       registryFile:m.assetRegistry,definitions:Object.entries(m.definitions).map(([ref,file])=>({ref,file})),
@@ -167,7 +168,7 @@ export async function inspect(verified) {
       if(!info.readOnly)try{await repairInventory(info,c);}catch{/* primary Engine diagnostic remains authoritative */}
       return info;
     }
-    const {openPackage}=await import('/web/engine/content.js');
+    const {openPackage}=await import('./web/engine/content.js');
     const pkg=await openPackage(root,{mode:'development'});
     const game=await pkg.definition(m.entryGame);
     if (game.hud?.stylesheet) info.related.push(game.hud.stylesheet);
@@ -199,7 +200,7 @@ export async function inspect(verified) {
 }
 export async function checkDraft(draft,project,profile='development',scope='') {
   if (draft && project.mode==='project' && (draft.base.path.endsWith('.json') || project.definitions.some(d=>d.file===draft.base.path))) {
-    try { (await import('/web/engine/json.js')).parseDocument(draft.text,{file:draft.base.path,pointer:''}); }
+    try { (await import('./web/engine/json.js')).parseDocument(draft.text,{file:draft.base.path,pointer:''}); }
     catch(e) { throw blocker({profile,status:'failed',diagnostics:[e.diagnostic]}); }
   }
   const c=await prepare(draft?[{path:draft.base.path,base:draft.base.revision,text:draft.text}]:[]);
@@ -216,7 +217,7 @@ export async function liveDraft(draft,project) {
   const ref=project.definitions.find(d=>d.file===file)?.ref;
   if(!project.savedRevision||!ref)return {...report,status:'pending',diagnostics:[{code:'FULL_CHECK_PENDING',severity:'information',file,message:'Use Validate draft for package preflight.'}]};
   try{
-    const root=rootOf(project.candidate), {openPackage}=await import('/web/engine/content.js');
+    const root=rootOf(project.candidate), {openPackage}=await import('./web/engine/content.js');
     const pkg=await openPackage(root,{mode:'development',fetcher:(url,opts)=>url.href===new URL(file,root).href?new Response(draft.text):fetch(url,opts)});
     await pkg.definition(ref);
     if(ref.startsWith('scene:'))for(const chapterRef of pkg.game.chapters){
@@ -239,7 +240,7 @@ export async function saveDraft(draft,project) {
     // definition identities/bytes are identical. Reuse unaffected chapter evidence.
     report={profile:'development',scope:ref,status:'passed',revision:candidate.revision,diagnostics:[]};
     try {
-      const {openPackage}=await import('/web/engine/content.js');
+      const {openPackage}=await import('./web/engine/content.js');
       for(const language of Object.keys(candidate.manifest.locales.files)){
         const pkg=await openPackage(rootOf(candidate),{mode:'development',language});await pkg.definition(ref);
         for(const chapter of pkg.game.chapters){const e=await chapterEvidence(candidate,chapter,language);
@@ -260,7 +261,7 @@ export async function assignFiles(info, assignments) {
     targets.add(`${id}/${index}`);
     const ext=file.name.split('.').pop().toLowerCase();
     await mediaCheck(file,file.name,a.category,{file:file.name,ref:id},info.candidate.manifest.budgets?.assetBytes);
-    const res=await fetch('/api/upload',{method:'POST',body:file}); const uploaded=await res.json();
+    const res=await fetch('./api/upload',{method:'POST',body:file}); const uploaded=await res.json();
     if (!res.ok) throw Error(uploaded.error.message);
     const path=info.registryFile.split('/').slice(0,-1).concat(`art-${uploaded.hash}.${ext}`).join('/');
     if (!paths.has(path)) {
@@ -285,8 +286,8 @@ export async function exportSaved(info,name) {
     if(missing.length)throw Error(`Missing artwork approvals: ${missing.map(a=>a.id).join(', ')}`);
   }
   const result=await api('export','',{revision:info.savedRevision,name});
-  const {validatePackage}=await import('/web/engine/content.js');
-  const root=new URL(result.preview+'content/',location.origin),verified=[];
+  const {validatePackage}=await import('./web/engine/content.js');
+  const root=new URL(result.preview+'content/',import.meta.url),verified=[];
   for (const language of Object.keys(info.candidate.manifest.locales.files)) {
     const r=await validatePackage(root,{mode:'production',language,expectedRevision:result.contentRevision});
     if(r.status!=='passed')throw blocker({...r,diagnostics:[...r.diagnostics,{code:'EXPORT_NOT_VERIFIED',severity:'error',

@@ -3,6 +3,8 @@ import json
 import shutil
 import tempfile
 from pathlib import Path
+from urllib.parse import urljoin
+from urllib.request import urlopen
 from browser import ENGINE, workspace
 from driver import browser, js
 
@@ -11,9 +13,10 @@ def main():
     with tempfile.TemporaryDirectory(prefix='studio-php-assets-') as td,tempfile.TemporaryFile() as logs,browser() as cmd:
         tmp=Path(td); root=tmp/'source';shutil.copytree(ENGINE/'web/content-test/workshop',root)
         with workspace(root,tmp,logs) as url:
-            cmd('/url',{'url':url+'automation.html'})
+            with urlopen(url,timeout=10) as entry: automation=urljoin(entry.geturl(),'automation.html')
+            cmd('/url',{'url':automation})
             check=js(cmd,"""
-              const w=await import('/workflow.js'),p=await w.inspect(),a=p.assets.find(a=>a.id==='asset:lamps');
+              const w=await import('./workflow.js'),p=await w.inspect(),a=p.assets.find(a=>a.id==='asset:lamps');
               if (!a.uses.some(u=>u.animation)||!p.assets.some(a=>a.type==='audio')||!p.assets.some(a=>a.type==='model'))throw Error('Missing Engine dependencies');
               const file=new File(['<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="red"/></svg>'],'red.svg',{type:'image/svg+xml'});
               const first={id:'asset:front',index:0,file},second={id:'asset:back',index:0,file};
@@ -31,11 +34,11 @@ def main():
             print('PASS: Engine animation/model/audio manifest, batch rejection, two stable IDs share one blob, stale replacement conflict.')
             reg=root/'assets/registry.json'; original=json.loads(reg.read_text())
             gone=root/'assets/workshop.svg';gone.unlink()
-            check=js(cmd,"const w=await import('/workflow.js'),p=await w.inspect();return {resolution:p.assets.find(a=>a.id==='asset:room').availability,production:(await w.validate(p.candidate,'production')).status};")
+            check=js(cmd,"const w=await import('./workflow.js'),p=await w.inspect();return {resolution:p.assets.find(a=>a.id==='asset:room').availability,production:(await w.validate(p.candidate,'production')).status};")
             assert check=={'resolution':'placeholder','production':'failed'},check
             del original['asset:room'];reg.write_text(json.dumps(original))
             check=js(cmd,"""
-              const w=await import('/workflow.js'),p=await w.inspect(),a=p.assets.find(x=>x.id==='asset:room');
+              const w=await import('./workflow.js'),p=await w.inspect(),a=p.assets.find(x=>x.id==='asset:room');
               if(p.savedRevision||a?.type!=='unregistered')throw Error('Unregistered requirement not identified');
               const repair=new File(['<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><circle r="3"/></svg>'],'repair.svg',{type:'image/svg+xml'});
               const fixed=await w.assignFiles(p,[{id:a.id,index:0,category:'image',file:repair}]);return fixed.report.status;
@@ -52,7 +55,7 @@ def main():
               const wait=async f=>{const end=Date.now()+15000;while(!f()){if(Date.now()>end)throw Error(document.body.innerText);await new Promise(r=>setTimeout(r,40));}};
               await wait(()=>!!el('assetList').value&&!el('replaceAsset').disabled);el('assetList').value='asset:room';el('assetList').dispatchEvent(new Event('change'));
               if(el('runtimeStatus').value!=='review')throw Error('Missing Engine status');
-              const w=await import('/workflow.js'),before=await w.inspect(),prod=await w.validate(before.candidate,'production');
+              const w=await import('./workflow.js'),before=await w.inspect(),prod=await w.validate(before.candidate,'production');
               el('runtimeStatus').value='final';el('setRuntimeStatus').click();await wait(()=>el('message').textContent==='Engine delivery status saved.');
               const after=await w.inspect();return {before:prod.status,after:(await w.validate(after.candidate,'production')).status};
             """)

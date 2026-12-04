@@ -2,7 +2,29 @@
 
 Ein PHP-Dateidienst und ein Browser-Editor für lokale GoldDOS Content Projects. **Kein Build, kein npm, kein Composer, kein Login.** Der Browser lädt die Originalschemas, den Validator und die Vorschau aus dem separat installierten Engine-Checkout. PHP benötigt keinen Browser im Hintergrund.
 
-## Start im Teamnetz
+## Auf einem vorhandenen PHP-Webserver installieren
+
+1. **Studio hochladen.** Aus dem [ZIP des PHP-Branches `feature/php-studio`](https://github.com/philippklinz/golddos-studio/archive/refs/heads/feature/php-studio.zip) nur `index.php`, `studio.config.example.php` und die beiden Ordner `app/` und `php/` nach z. B. `/var/www/html/studio/` kopieren. `main` enthält noch die Node-Version.
+2. **Pfade einmal eintragen.** Neben `index.php` die Vorlage als `studio.config.php` speichern. Beispiel mit aktiviertem Export:
+   ```php
+   <?php
+   return [
+       'project' => '/srv/golddos/mein-spiel',     // bearbeitbare Kopie mit manifest.json
+       'engine'  => '/srv/golddos/golddos-engine', // enthält web/ und dev/
+       'export'  => '/srv/golddos/exports',        // optional; vorher anlegen
+   ];
+   ```
+   Das sind **lokale Verzeichnisse auf dem Webserver**. Projekt, Cache und Export außerhalb des DocumentRoot ablegen. Der PHP-Benutzer (z. B. der Benutzer des FPM-Pools) braucht Leserechte für Studio und Engine. Im Projekt muss er Dateien lesen, schreiben und im jeweiligen Verzeichnis ersetzen können. Am einfachsten gehört ihm die Arbeitskopie: Beim Ersetzen erhält Studio Eigentümer, Gruppe und Modus der bestehenden Datei. Cache und Export müssen für ihn schreibbar sein. Ohne `cache` nutzt Studio das PHP-Temp-Verzeichnis; für dauerhaften Verlauf kannst du z. B. `'cache' => '/var/cache/golddos-studio'` setzen.
+3. **`http://DEIN-SERVER/studio/` öffnen.** Es gibt keinen Startbefehl und keinen zusätzlichen Port. Der bestehende Webserver führt PHP aus; Editor, Validator und Engine-Vorschau laufen im Browser. Die Adresse leitet nach `/studio/index.php/` weiter. Bei Updates die lokale `studio.config.php` behalten.
+
+**Webserver-Voraussetzung:** PHP 8.2+ auf Linux mit `index.php` als Verzeichnisindex und Unterstützung für Pfade **hinter** dem Skriptnamen (`PATH_INFO`). Mit Apache 2.4 + mod_php 8.4 ohne `.htaccess` oder `mod_rewrite` getestet. Für diese Betriebsart wird `pcntl` nicht benötigt.
+
+- Funktionstest: `/studio/index.php/api/project` liefert JSON mit dem Projektnamen. Gibt der **Webserver** hier 404 aus, muss er `/studio/index.php/...` an dieselbe `index.php` weitergeben (Apache: `AcceptPathInfo`; bei Nginx/PHP-FPM den Skriptpfad vom `PATH_INFO` trennen). Erscheint „GoldDOS Studio einrichten“, funktioniert das Routing bereits; die Meldung nennt das Konfigurationsproblem.
+- Falls `open_basedir` aktiv ist, müssen die konfigurierten Daten- und Temp-Pfade erlaubt sein. Für große Assets die Request-Body-Grenze im Webserver/Proxy und `post_max_size` in der **Web-PHP**-Konfiguration passend setzen (z. B. `258M` für das Studio-Limit von 256 MiB). Bei HTTPS hinter einem Reverse Proxy muss PHP den öffentlichen Host und das HTTPS-Schema kennen, damit Studio und Vorschau dieselbe Origin verwenden.
+
+Der Editor ist für das interne Teamnetz gedacht: Wer die URL erreicht, kann das Projekt bearbeiten. Das fertige Spiel wird separat als statischer Export bereitgestellt.
+
+## Alternativ: CLI-Start im Teamnetz
 
 PHP CLI 8.2+ mit `pcntl`, JSON und Hash auf Linux; getestet mit PHP 8.4.27. Moderne Desktop-Browser reichen für den Editor. In diesem Checkout:
 
@@ -18,7 +40,7 @@ Die normale URL `http://SERVER-IP:8000/` reicht für alle Teammitglieder. `GOLDD
 php studio.php --create "/pfad/zu/neuem-projekt"
 ```
 
-Studio arbeitet ohne Git oder Internet. Die LAN-Instanz vertraut ihren Nutzern und den API-Clients: Wer die Adresse erreicht, kann das ausgewählte Projekt bearbeiten. Der Browser prüft Spielinhalte; PHP prüft Pfade, Dateistände und Transaktionen. Es gibt keine zweite, serverseitige Gameplay-Prüfung. Das ist der vereinbarte Betriebsmodus für das interne Netz.
+Studio arbeitet ohne Git oder Internet. Der Browser prüft Spielinhalte; PHP prüft Pfade, Dateistände und Transaktionen.
 
 ## Autorentour
 
@@ -32,7 +54,7 @@ Studio arbeitet ohne Git oder Internet. Die LAN-Instanz vertraut ihren Nutzern u
 
 ## Vorschläge und Rücknahme
 
-Manuelle und externe Autoren (einschließlich KI-Werkzeuge) können dasselbe Format verwenden. „Download authoring context“ liefert aktuelle IDs, Version, Fähigkeiten, Felder/Schema-URL und Asset-Anforderungen. `GET /api/document?path=…` liefert Text und dessen Basis-Hash. Beispiel für eine neue Definition; die zum selben Vorgang gehörende Manifeständerung muss ebenfalls im Vorschlag stehen:
+Manuelle und externe Autoren (einschließlich KI-Werkzeuge) können dasselbe Format verwenden. „Download authoring context“ liefert aktuelle IDs, Version, Fähigkeiten, Felder/Schema-URL und Asset-Anforderungen. `GET ./api/document?path=…` (relativ zur Editor-URL, z. B. `/studio/index.php/api/document?path=…`) liefert Text und dessen Basis-Hash. Beispiel für eine neue Definition; die zum selben Vorgang gehörende Manifeständerung muss ebenfalls im Vorschlag stehen:
 
 ```json
 {"changes":[{"path":"speakers/new.json","base":null,"text":"{\"kind\":\"speaker\",\"id\":\"new\",\"name\":\"name.new\"}\n"}]}
@@ -42,7 +64,7 @@ Manuelle und externe Autoren (einschließlich KI-Werkzeuge) können dasselbe For
 
 ## Speicher und Grenzen
 
-Ein lokales Dateisystem mit atomarem `rename` und `flock` wird vorausgesetzt. Alle PHP-Clients desselben Projekts verwenden denselben Projektlock und Hash-Cache. Der Cache liegt außerhalb des Projekts unter `GOLDDOS_CACHE` (sonst im PHP-Temp-Verzeichnis); Blobs sind nach SHA-256 dedupliziert. 256 MiB pro Ressource, 1 GiB pro Paket, 8192 Paketpfade, 2 GiB eindeutige Cache-Bytes, maximal 512 aktuelle Entwurfstickets, 4 MiB pro Textdefinition. Gespeicherte Revisionen und Undo-Belege überleben Server-Neustarts. Cache nur bei gestopptem Dienst bereinigen; dadurch verfallen Verlauf und Vorschau-URLs, nicht die Quelldateien. Normale Backups bleiben sinnvoll.
+Ein lokales Dateisystem mit atomarem `rename` und `flock` wird vorausgesetzt. Alle Instanzen, die dasselbe Projekt bearbeiten, müssen denselben Engine-Pfad und Cache verwenden (gemeinsamer Projektlock). Der Cache liegt außerhalb des Projekts unter `cache` in der Webkonfiguration bzw. `GOLDDOS_CACHE` beim CLI-Start (sonst im PHP-Temp-Verzeichnis); Blobs sind nach SHA-256 dedupliziert. 256 MiB pro Ressource, 1 GiB pro Paket, 8192 Paketpfade, 2 GiB eindeutige Cache-Bytes, maximal 512 aktuelle Entwurfstickets, 4 MiB pro Textdefinition. Gespeicherte Revisionen und Undo-Belege bleiben erhalten, solange der Cache besteht. Cache nur bei gestopptem Dienst bereinigen; dadurch verfallen Verlauf und Vorschau-URLs, nicht die Quelldateien. Normale Backups bleiben sinnvoll.
 
 Saves erhalten BOM, Zeilenenden, Besitzer/Gruppe und normale Modusbits. Eine Mehrdateiänderung wird protokolliert und bei Fehler oder unterbrochener Arbeit zurückgenommen. Hat ein externes Programm inzwischen weitergeschrieben, hält die Wiederherstellung an, statt dessen Arbeit zu ersetzen. Unabhängige Editoren nehmen nicht an `flock` teil: Die sehr kurze Lücke zwischen Vergleich und POSIX-Umbenennung bleibt. Keine Zusage für Netzlaufwerke, spezielle ACLs oder Stromausfallsicherheit des Datenträgers.
 
@@ -61,12 +83,16 @@ python3 tests/assets.py
 
 Nur die optionalen Browser-/CI-Tests benötigen Python 3 (Standardbibliothek) und einen nativen WebDriver. Standard: Firefox/`geckodriver` (`GECKODRIVER`). Alternativ `STUDIO_BROWSER=chromium` mit `CHROMEDRIVER`, optional `CHROME_BINARY`, oder `STUDIO_BROWSER=webkit` mit `WEBKITDRIVER`/WebKitGTK MiniBrowser. Die Tests arbeiten mit temporären Kopien; keine Schreibvorgänge am Engine-Checkout. Browser und Driver werden nicht mit Studio gestartet.
 
+`STUDIO_TEST_HOST=apache python3 tests/browser.py` testet die kopierte Webinstallation unter `/studio/` statt des CLI-Starters. Dieselbe Auswahl funktioniert für `tests/workflows.py` und `tests/assets.py`. Dieser optionale Testhost nutzt als normaler Benutzer ein separates Apache mit mod_php im Debian-Modulpfad und einem freien Loopback-Port.
+
 Für eine laufende Studio-Instanz, ohne Öffnen des Editors:
 
 ```sh
 python3 tests/ci.py http://localhost:8000 --profile prototype --scope scene:a
 python3 tests/ci.py http://localhost:8000 --profile production --scenarios --export rc-1
 ```
+
+Bei der Webinstallation stattdessen die normale Studio-URL übergeben, z. B. `http://DEIN-SERVER/studio/`.
 
 JSON auf stdout; Exit `0` bestanden, `1` fehlgeschlagen bzw. unbestätigt, `2` Bedien-/Infrastrukturfehler. Auch hier läuft der Validator **im Browser des CI-Clients**, nicht als Dienst auf dem PHP-Server. Eine Szenariodatei in „Prototype review“ ist eine Liste wie:
 

@@ -33,7 +33,7 @@ export class Authoring {
     $('authoring').hidden = $('preview').hidden = !enabled;
     $('contract').textContent = enabled
       ? `${info.packageId ?? 'Content project'} · schema ${info.requiredSchema ?? '?'} · Engine API ${info.engineApi ? `${info.engineApi.major}.${info.engineApi.minor}` : 'not verified'}`
-      : info.mode === 'missing-engine' ? 'Content manifest found · open read-only until GOLDDOS_ENGINE is configured'
+      : info.mode === 'missing-engine' ? 'Content manifest found · open read-only until the Engine path is configured'
       : info.mode === 'directory' ? 'Ordinary directory · no runtime manifest' : 'Workspace only · no Engine release selected';
     $('savedRevision').textContent = info.savedRevision ?? 'unavailable';
     if (!enabled) return;
@@ -54,9 +54,9 @@ export class Authoring {
     options($('profile'), info.contexts.map(c => [JSON.stringify(c), `${c.chapter} / ${c.scene} (${c.profile})`]));
     options($('validationScope'),[['','Whole package'],...info.definitions.filter(d=>/^(chapter|scene):/.test(d.ref)).map(d=>[d.ref,d.ref])]);
     showReport(info.report);
-    this.parse ??= (await import('/web/engine/json.js')).parseDocument;
+    this.parse ??= (await import('./web/engine/json.js')).parseDocument;
     if (info.savedRevision && this.schemaVersion !== info.schemaSet) {
-      this.schema = await (await fetch(`/web/contracts/${info.schemaSet}/schema.json`)).json();
+      this.schema = await (await fetch(`./web/contracts/${info.schemaSet}/schema.json`)).json();
       this.schemaVersion = info.schemaSet;
     }
     if(this.schemaVersion===info.schemaSet)info.runtimeStatuses=this.schema.$defs.assets?.additionalProperties?.properties?.production?.properties?.status?.enum??[];

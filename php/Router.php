@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace Studio;
 require_once __DIR__.'/Project.php';
 
+if (!isset($studioRoute) && PHP_SAPI !== 'cli-server') { http_response_code(404); exit; }
 ini_set('display_errors','0');
 set_error_handler(static function(int $level,string $message) {
     if (error_reporting() & $level) throw new \ErrorException($message,0,$level);
@@ -31,19 +32,43 @@ function body(): array {
     catch (\JsonException) { throw new Problem('BAD_JSON','Invalid request JSON.'); }
     demand(is_array($v),'BAD_JSON','Expected a JSON request.'); return $v;
 }
+function settings(bool $hosted): array {
+    if (!$hosted) return [
+        'project'=>getenv('GOLDDOS_PROJECT'), 'engine'=>getenv('GOLDDOS_ENGINE'),
+        'export'=>getenv('GOLDDOS_EXPORT_DIR') ?: null, 'cache'=>getenv('GOLDDOS_CACHE') ?: null,
+    ];
+    $file=dirname(__DIR__).'/studio.config.php';
+    demand(is_readable($file),'CONFIG','studio.config.example.php als studio.config.php neben index.php speichern und die Pfade eintragen.',503);
+    $config=require $file;
+    demand(is_array($config),'CONFIG','studio.config.php muss ein Array mit Dateisystempfaden zurückgeben.',503);
+    foreach (['project','engine','export','cache'] as $key) {
+        demand(!isset($config[$key]) || (is_string($config[$key]) && str_starts_with($config[$key],'/')),
+            'CONFIG',"studio.config.php: Für „{$key}“ einen absoluten Dateisystempfad angeben.",503);
+    }
+    return $config;
+}
 
 try {
     header('Cache-Control: no-store'); header('X-Content-Type-Options: nosniff');
-    $route=rawurldecode(parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH));
+    $route=$studioRoute ?? rawurldecode(parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH));
     $method=$_SERVER['REQUEST_METHOD'];
-    demand((bool)getenv('GOLDDOS_PROJECT'),'NO_PROJECT','Set GOLDDOS_PROJECT or start with php studio.php PROJECT.');
-    $w=new Workspace(getenv('GOLDDOS_PROJECT'));
-    $engine=realpath(getenv('GOLDDOS_ENGINE') ?: '/nonexistent') ?: '';
-    $cache=absoluteTarget((getenv('GOLDDOS_CACHE') ?: sys_get_temp_dir().'/golddos-php').'/'.hash('sha256',$w->root.'|'.$engine));
+    $config=settings(isset($studioRoute));
+    demand(!empty($config['project']),'NO_PROJECT','Content-Projekt fehlt: Projektpfad in studio.config.php eintragen oder php studio.php PROJECT verwenden.');
+    $w=new Workspace($config['project']);
+    $enginePath=$config['engine'] ?? null;
+    $engine=$enginePath ? realpath($enginePath) : '';
+    demand(!$enginePath || ($engine && is_file("$engine/web/contracts/validate.js") && is_file("$engine/dev/index.html")),
+        'ENGINE_PATH','Der Engine-Pfad muss auf eine lesbare Installation mit web/ und dev/ zeigen.');
+    $cache=absoluteTarget(($config['cache'] ?? sys_get_temp_dir().'/golddos-php').'/'.hash('sha256',$w->root.'|'.$engine));
+    $exportDir=$config['export'] ?? null;
+    if (isset($studioRoute) && !empty($_SERVER['DOCUMENT_ROOT']) && ($public=realpath($_SERVER['DOCUMENT_ROOT']))) {
+        demand(!within($w->root,$public) && !within($public,$w->root) && !within($cache,$public) && (!$exportDir || !within(absoluteTarget($exportDir),$public)),
+            'CONFIG','Projekt, Cache und Export außerhalb des DocumentRoot ablegen. Studio liefert diese Daten über index.php aus.',503);
+    }
     demand(!within($w->root,dirname(__DIR__)) && !within(dirname(__DIR__),$w->root) && (!$engine || (!within($w->root,$engine) && !within($engine,$w->root))),
         'SOURCE_OVERLAP','Select an editable project separate from the Studio and Engine installations.');
     demand(!within($cache,$w->root) && !within($cache,dirname(__DIR__)) && (!$engine || !within($cache,$engine)),'CACHE_PATH','Use a separate workspace cache.');
-    $s=new Store($cache); $p=new Project($w,$s,$engine,getenv('GOLDDOS_EXPORT_DIR') ?: null);
+    $s=new Store($cache); $p=new Project($w,$s,$engine,$exportDir);
     $path=$_GET['path']??'';
     if ($method==='GET') {
         if ($engine && preg_match('~^/release-test/([a-zA-Z0-9][a-zA-Z0-9_-]{0,79})/(.*)$~D',$route,$m)) {
@@ -89,11 +114,12 @@ try {
         if ($route==='/dev/config.json') {
             demand(is_file("$cache/active.json"),'NO_PREVIEW','No saved preview revision.',404);
             $active=json_decode(file_get_contents("$cache/active.json"),true);
-            respond($active+['allowedOrigins'=>[(empty($_SERVER['HTTPS'])?'http':'https').'://'.$_SERVER['HTTP_HOST']]]);
+            $https=!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS'])!=='off';
+            respond($active+['allowedOrigins'=>[($https?'https':'http').'://'.$_SERVER['HTTP_HOST']]]);
         }
         if ($route==='/dev/' && $engine) {
             header('Content-Type: text/html; charset=utf-8');
-            echo str_replace('</head>','<script src="/http-uuid.js"></script></head>',file_get_contents("$engine/dev/index.html")); exit;
+            echo str_replace('</head>','<script src="../http-uuid.js"></script></head>',file_get_contents("$engine/dev/index.html")); exit;
         }
         if ($engine && preg_match('~^/(web/(?:engine|contracts|vendor)/.+|dev/(?:bridge\.js|preview\.js|contracts/preview-v1\.json))$~D',$route,$m)) {
             Workspace::relative($m[1]); $f=realpath("$engine/{$m[1]}");
@@ -116,7 +142,7 @@ try {
                 return $p->prepare($b['edits']??[]);
             }
             if ($route==='/api/commit') return $p->commit($b['ticket'],$b['revision']);
-            if ($route==='/api/export') return $p->export($b['revision'],$b['name'])+['preview'=>'/release-test/'.$b['name'].'/'];
+            if ($route==='/api/export') return $p->export($b['revision'],$b['name'])+['preview'=>'./release-test/'.$b['name'].'/'];
             if ($route==='/api/revert') {
                 $r=$s->record('history',$b['id']); $edits=[];
                 foreach ($r['changes'] as [$path,$before,$after]) $edits[]=['path'=>$path,'base'=>$after]+($before===null?['delete'=>true]:['blob'=>$before]);
@@ -135,5 +161,12 @@ try {
     throw new Problem('NOT_FOUND','Unknown Studio operation.',404);
 } catch (\Throwable $e) {
     http_response_code($e instanceof Problem?$e->status:500);
+    if (isset($studioRoute) && $studioRoute === '/') {
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!doctype html><html lang="de"><meta charset="utf-8"><title>GoldDOS Studio</title><h1>GoldDOS Studio einrichten</h1><p>',
+            htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+            '</p><p>Pfade und Dateirechte auf dem Server prüfen, danach diese Seite neu laden.</p></html>';
+        exit;
+    }
     respond(['error'=>['code'=>$e instanceof Problem?$e->id:'IO_ERROR','message'=>$e->getMessage(),'path'=>$e instanceof Problem?$e->file:'']]);
 }

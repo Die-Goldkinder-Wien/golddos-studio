@@ -1,4 +1,4 @@
-import { assignFiles, exportSaved, prepare, accept, inspect } from './workflow.js';
+import { assignFiles, exportSaved, prepare, accept, inspect, publishedRoot } from './workflow.js';
 import { inspectMedia } from './media.js';
 const $ = id => document.getElementById(id);
 const statuses = ['unreviewed','in production','ready for review','approved'];
@@ -79,7 +79,7 @@ export class Production {
     for(const a of info.assets)for(const u of a.uses)if(u.source)contexts.add(u.source);
     options('scope',[['','Whole project'],...[...contexts].map(id=>[id,id])]);
     options('assetType',[['','Any type'],...Array.from(new Set(info.assets.map(r => r.type)),v=>[v,v])]);
-    $('exportParent').textContent = info.exportDirectory ?? 'Set GOLDDOS_EXPORT_DIR when starting Studio.';
+    $('exportParent').textContent = info.exportDirectory ?? 'Configure an export directory to enable production export.';
     $('exportPackage').disabled = !info.exportDirectory || !info.savedRevision;
     $('saveNotes').disabled = !info.savedRevision || !!notesProblem;
     this.list();
@@ -137,7 +137,7 @@ export class Production {
     $('variantLanguage').disabled = !!v; $('variantLanguage').value = v?.language ?? '';
     const img = $('assetImage');
     inspectMedia(this.info,row,v).catch(e=>{$('imageInfo').textContent=e.message;});
-    const url=v?.available&&this.info.savedRevision?`/dev/published/${this.info.savedRevision}/${v.path}`:'';
+    const url=v?.available&&this.info.savedRevision?new URL(v.path,publishedRoot(this.info.savedRevision)).href:'';
     const audio=$('assetAudio');audio.pause();audio.removeAttribute('src');audio.hidden=true;
     const sample=$('fontSample');sample.hidden=true;
     if(url && row.type==='audio'){audio.src=url;audio.hidden=false;}

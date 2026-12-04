@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import time
 import urllib.request
+from urllib.parse import urljoin
 from contextlib import contextmanager
 from pathlib import Path
 from driver import browser, js
@@ -16,6 +17,11 @@ ENGINE=Path(os.environ['GOLDDOS_ENGINE']).resolve()
 
 @contextmanager
 def workspace(root, tmp, log):
+    if os.environ.get('STUDIO_TEST_HOST')=='apache':
+        from apache_host import apache_workspace
+        with apache_workspace(STUDIO,ENGINE,root,tmp,log) as url:
+            yield url
+        return
     env={**os.environ,'GOLDDOS_HOST':'127.0.0.1','GOLDDOS_PORT':'0','GOLDDOS_CACHE':str(tmp/'cache'),'GOLDDOS_EXPORT_DIR':str(tmp/'out')}
     (tmp/'out').mkdir(exist_ok=True)
     with subprocess.Popen(['php',str(STUDIO/'studio.php'),str(root)],env=env,stdout=subprocess.PIPE,stderr=log,text=True) as proc:
@@ -31,6 +37,11 @@ def workspace(root, tmp, log):
         finally: proc.terminate();proc.wait(timeout=8)
 
 
+def assert_game_started(cmd):
+    result=js(cmd,"const until=Date.now()+10000;while(!document.querySelector('#game button')&&Date.now()<until)await new Promise(r=>setTimeout(r,50));return {buttons:document.querySelectorAll('#game button').length,feedback:document.querySelector('#feedback').textContent};")
+    assert result['buttons'] and not result['feedback'],result
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix='studio-php-browser-') as td, tempfile.TemporaryFile() as log, browser() as cmd:
         tmp=Path(td); root=tmp/'source'
@@ -39,7 +50,7 @@ def main():
             cmd('/url',{'url':url})
             js(cmd,"await new Promise((ok,no)=>{const ready=()=>document.querySelector('#savedRevision')?.textContent.length===64;if(ready())return ok();const ob=new MutationObserver(()=>{if(ready()){ob.disconnect();ok()}});ob.observe(document.body,{subtree:true,childList:true,attributes:true});setTimeout(()=>{ob.disconnect();no(Error(document.body.innerText))},12000)});return true;")
             proof=js(cmd,"""
-              const {api,inspect,checkDraft,saveDraft}=await import('/workflow.js'),{Draft}=await import('/draft.js'),p=await inspect();
+              const {api,inspect,checkDraft,saveDraft}=await import('./workflow.js'),{Draft}=await import('./draft.js'),p=await inspect();
               const d=new Draft(await api('document','scenes/a.json')); const before=d.base.text;d.text=before.replace('location:shared','location:absent');
               const {report}=await checkDraft(d,p);let rejected=false;try{await saveDraft(d,p)}catch(e){rejected=e.report?.status==='failed'}
               if(!rejected || (await api('document',d.base.path)).text!==before)throw Error('Invalid save mutated source');
@@ -63,7 +74,7 @@ def main():
             session=js(cmd,"return new URLSearchParams(location.hash.slice(1)).get('session')")
             cmd('/window',{'handle':origin_handle})
             combo=js(cmd,"""
-              const w=await import('/workflow.js'); const info=await w.inspect(),{Preview}=await import('/preview.js');
+              const w=await import('./workflow.js'); const info=await w.inspect(),{Preview}=await import('./preview.js');
               const p=new Preview(()=>{});p.pair(arguments[0]);window.probeController=p;
               const active=await p.connect(info);
               const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500"><rect width="1000" height="500" fill="#ee55dd"/></svg>';
@@ -97,12 +108,14 @@ def main():
                     (root/'game.json').write_text(json.dumps(g))
                     m['notices']=['NOTICE.txt'];(root/'NOTICE.txt').write_text('Demo notice')
                 (root/'manifest.json').write_text(json.dumps(m))
-                result=js(cmd,"const w=await import('/workflow.js'),p=await w.inspect();return {status:p.report,version:p.schemaSet,revision:p.savedRevision};")
+                result=js(cmd,"const w=await import('./workflow.js'),p=await w.inspect();return {status:p.report,version:p.schemaSet,revision:p.savedRevision};")
                 assert result['status']['status']=='passed' and result['revision'],result
-            exp=js(cmd,"const w=await import('/workflow.js');return await w.exportSaved(await w.inspect(),'theme');")
+            exp=js(cmd,"const w=await import('./workflow.js');return await w.exportSaved(await w.inspect(),'theme');")
             assert all((Path(exp['destination'])/f).exists() for f in ('theme.css','NOTICE.txt'))
             assert (Path(exp['destination'])/'manifest.json').read_bytes()==(root/'manifest.json').read_bytes()
-            print('PASS: nine schema sets 1.0–1.8 with real browser validation, 1.8 stylesheet and notice included in exported package.')
+            cmd('/url',{'url':urljoin(cmd('/url'),exp['preview'])})
+            assert_game_started(cmd)
+            print('PASS: nine schema sets 1.0–1.8, 1.8 stylesheet and notice exported, game starts at the release verification URL.')
         # Serve exported bytes with the actual production runtime, independently of Studio.
         site=tmp/'static';site.mkdir()
         for f in ('engine','contracts','vendor','index.html'): (site/f).symlink_to(ENGINE/'web'/f)
@@ -116,15 +129,14 @@ def main():
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
         try:
             cmd('/url',{'url':f'http://127.0.0.1:{server.server_port}/'})
-            r=js(cmd,"const until=Date.now()+10000;while(!document.querySelector('#game button')&&Date.now()<until)await new Promise(r=>setTimeout(r,50));return {buttons:document.querySelectorAll('#game button').length,feedback:document.querySelector('#feedback').textContent};")
-            assert r['buttons'] and not r['feedback'],r
+            assert_game_started(cmd)
             print('PASS: exported 1.8 package starts in production with Studio stopped.')
         finally: server.shutdown(); server.server_close()
         for sample in ['adventure','workshop','probeauftrag','sternwarte']:
             folder=tmp/sample;folder.mkdir();shutil.copytree(ENGINE/'web/content-test'/sample,folder/'src')
             with workspace(folder/'src',folder,log) as url:
                 cmd('/url',{'url':url})
-                p=js(cmd,"const w=await import('/workflow.js'),p=await w.inspect();return {r:p.report,id:p.savedRevision,assets:p.assets?.length,contexts:p.contexts?.length};")
+                p=js(cmd,"const w=await import('./workflow.js'),p=await w.inspect();return {r:p.report,id:p.savedRevision,assets:p.assets?.length,contexts:p.contexts?.length};")
                 assert p['id'] and p['assets'] and p['contexts'],p
                 print('PASS: official',sample,'fixture; chapter handoff and scene contexts.')
 

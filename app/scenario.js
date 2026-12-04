@@ -1,6 +1,6 @@
-import {api} from './workflow.js';
-import {createEngine} from '/web/engine/runtime.js';
-import {createPresentation} from '/web/engine/render.js';
+import {api,publishedRoot} from './workflow.js';
+import {createEngine} from './web/engine/runtime.js';
+import {createPresentation} from './web/engine/render.js';
 
 async function until(f) {
   const end=performance.now()+8000;
@@ -12,7 +12,7 @@ export async function runScenarios(revision) {
   const {data}=await api('metadata'),cases=data.$scenarios??[];
   if (!Array.isArray(cases)||!cases.length) throw Error('No scenarios declared.');
   const game=document.getElementById('game'), feedback=document.getElementById('feedback');
-  const report={revision,status:'passed',scenarios:[]}, root=new URL(`/dev/published/${revision}/`,location.href);
+  const report={revision,status:'passed',scenarios:[]}, root=publishedRoot(revision);
   const engine=createEngine({mode:'development',presentation:createPresentation(game,feedback)});
   for (const spec of cases) {
     let step=0;

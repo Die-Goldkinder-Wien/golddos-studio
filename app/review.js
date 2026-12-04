@@ -54,7 +54,7 @@ export function reviewPanel({run,refresh,project,draft}) {
   $('proposal').oninput=reset;
   $('migrateSchema').onclick=()=>run(async()=>{
     const m=await api('document','manifest.json'), source=JSON.parse(m.text);
-    const {loadContracts,schemaSets}=await import('/web/contracts/validate.js'),target=$('targetSchema').value.trim();
+    const {loadContracts,schemaSets}=await import('./web/contracts/validate.js'),target=$('targetSchema').value.trim();
     if(!schemaSets.includes(target))throw Error(`Installed schema sets: ${schemaSets.join(', ')}`);
     const {catalogue}=await loadContracts(target);
     source.schemaSet=target;source.requires={...source.requires,major:catalogue.engineApi.major,minMinor:catalogue.engineApi.minor};
@@ -79,7 +79,7 @@ export function reviewPanel({run,refresh,project,draft}) {
     const c=await api('revert','',{id:$('revisions').value});await review(c.changes,c);
   });
   $('projectContext').onclick=()=>download('authoring-context.json',{revision:project().savedRevision??null,manifest:project().candidate?.manifest,
-    definitions:project().definitions,capabilities:project().capabilities,assets:project().assets,schema:`${location.origin}/web/contracts/${project().schemaSet}/schema.json`});
+    definitions:project().definitions,capabilities:project().capabilities,assets:project().assets,schema:new URL(`./web/contracts/${project().schemaSet}/schema.json`,import.meta.url).href});
   $('recordReview').onclick=()=>run(async()=>{
     const info=project();if (!info.savedRevision) throw Error('A valid saved revision is required.');
     const m=await api('metadata'), scope=$('validationScope').value||'project';
@@ -108,7 +108,7 @@ export function reviewPanel({run,refresh,project,draft}) {
     await api('metadata','',{revision:m.revision,data:{...m.data,$scenarios:list,$tests:null}});
     scenarioBase=JSON.stringify(list);
   });
-  $('playScenarios').onclick=()=>{const r=project()?.savedRevision;if(r)window.open(`/scenario.html?revision=${r}`,'_blank','noopener');};
+  $('playScenarios').onclick=()=>{const r=project()?.savedRevision;if(r)window.open(`./scenario.html?revision=${r}`,'_blank','noopener');};
   $('savePolicy').onclick=()=>run(async()=>{
     const m=await api('metadata');await api('metadata','',{revision:m.revision,data:{...m.data,$policy:{editorial:$('requireEditorial').checked,art:$('requireArt').checked,tests:$('requireTests').checked}}});await readiness();
   });
