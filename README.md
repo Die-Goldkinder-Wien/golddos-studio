@@ -4,7 +4,7 @@ Ein PHP-Dateidienst und ein Browser-Editor für lokale GoldDOS Content Projects.
 
 ## Auf einem vorhandenen PHP-Webserver installieren
 
-1. **Studio hochladen.** Aus dem [ZIP des PHP-Branches `feature/php-studio`](https://github.com/philippklinz/golddos-studio/archive/refs/heads/feature/php-studio.zip) nur `index.php`, `studio.config.example.php` und die beiden Ordner `app/` und `php/` nach z. B. `/var/www/html/studio/` kopieren. `main` enthält noch die Node-Version.
+1. **Studio hochladen.** Aus dem [Studio-ZIP von `main`](https://github.com/philippklinz/golddos-studio/archive/refs/heads/main.zip) nur `index.php`, `studio.config.example.php` und die beiden Ordner `app/` und `php/` nach z. B. `/var/www/html/studio/` kopieren.
 2. **Pfade einmal eintragen.** Neben `index.php` die Vorlage als `studio.config.php` speichern. Beispiel mit aktiviertem Export:
    ```php
    <?php
