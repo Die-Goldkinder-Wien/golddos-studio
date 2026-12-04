@@ -42,19 +42,21 @@ php studio.php --create "/pfad/zu/neuem-projekt"
 
 Studio arbeitet ohne Git oder Internet. Der Browser prüft Spielinhalte; PHP prüft Pfade, Dateistände und Transaktionen.
 
-## Autorentour
+## Die ersten fünf Minuten
 
-1. **Definitions** zeigt die manifestierten Inhalte. Wähle eine Szene, bearbeite eine Instanz oder öffne die wiederverwendbare Definition. Formular und Rohtext bearbeiten denselben Entwurf. Neue Strukturen können direkt als JSON erstellt werden.
-2. **Validate draft** ruft die unveränderten Engine-Module im aktuellen Tab auf. Auswahl: Entwicklung, Prototyp oder Produktion; Szene, Kapitel oder Paket. Such-/Schweregradfilter, Dateipfad, JSON Pointer und Download ermöglichen Diagnose und Übergabe. Die laufende Definitionsprüfung arbeitet mit einem Entwurfs-Overlay.
-3. **Save** prüft den Kandidaten und schreibt erst danach. Konflikte zeigen Basis, Platte und Entwurf. „Use this disk version as base“ allein schreibt nichts. Änderungen außerhalb des Editors erkennt Studio bei Fokus, „Check disk“, Rescan und vor dem Speichern.
-4. **Open Engine preview** öffnet die tatsächliche Engine im zweiten Tab. Kapitel, Szene, Profil, Quittung der laufenden Revision, Reset, Reconnect und Live-Inspektion verwenden Preview-Protokoll 1. Änderungen können einen expliziten Reset erfordern. Die eigenständige Vorschau ist auch per LAN-URL auf anderen Geräten erreichbar; Steuerung per BroadcastChannel funktioniert nur innerhalb desselben Browser-/Origin-Kontexts.
-5. **Assets and production** verwendet `pkg.assetRequirements(chapter)`, einschließlich Animationen, Ebenen, interaktiver Ansichten und GUI-Ressourcen. Jeder ID-Eintrag hat alle Einsatzorte. Bei ungültigem Projekt ist eine als *teilweise* markierte Liste direkt erkennbarer Referenzen zur Reparatur verfügbar. Filter, Suche, Sortierung, Seiten zu 50 Einträgen, JSON- und Textübergabe sind verfügbar. Import und Batch-Zuordnungen benötigen eine konkrete Datei und eine Ziel-ID. Medien werden zuerst geprüft/gestaged; bestätigte Zuordnungen bilden eine Transaktion. Alte Dateien und logische IDs bleiben erhalten.
-6. **Production readiness** trennt Struktur, technische Verfügbarkeit, funktionale Szenarien und menschliche Beurteilung. Notizen, Zustimmung, Prototypstatus und projektbezogene Release-Gates stehen in `.golddos-studio.json`, außerhalb des Laufzeitpakets. Bestehende `.golddos-asset-notes.json` wird beim ersten Öffnen gelesen. Nach Änderungen gelten alte Prüfbelege nicht als Freigabe der neuen Revision. Falls das gewählte Schema ein Registry-Feld `production.status` anbietet, wird dieses **separat und explizit** über „Save runtime status“ bearbeitet (z. B. `review` → `final`).
-7. **Validate and export** prüft den festen gespeicherten Stand im Browser für alle deklarierten Sprachen und Varianten. Die PHP-Ausgabe enthält ausschließlich die registrierten Dateien einschließlich HUD-Stylesheet und Lizenzhinweisen. Vorschauen erhalten eine Inhalts-Hashrevision; der **Produktionsexport bewahrt die vom Projekt deklarierte Manifestrevision** für die Engine-Spielstandkompatibilität. Hashliste, Quellenrevision und Versionsdaten stehen im herunterladbaren Bericht. `<Ausgabe>/<neuer Name>/content/` neben die kompatible statische Engine legen. Der Link „Verify exported game“ öffnet den tatsächlichen Export im Produktionsmodus. Es wird nichts deployt.
+1. **Szenen:** Ein gültiges Spiel öffnet mit seiner ersten Szene. Wähle eine Figur im Bild oder in der Objektliste darunter. Rechts erscheinen ihre Position und ihre Medien. Ziehe die Figur im Bild oder ändere die Koordinaten. Die Szenenfläche ist ein statisches Layout mit Kulisse und Grundbildern; Bewegung, Spielregeln und Interaktionen siehst du über **Szene spielen**.
+2. **Ein Bild austauschen:** Klicke bei der Figur auf das gewünschte Bild. Studio wechselt direkt zu diesem Medium. Wähle die neue Datei, vergleiche die Vorschauen und klicke **Zuordnung speichern**. Bei gemeinsam genutzten Medien gilt die Zuordnung für alle Einsatzorte. Die Mediensammlung bietet außerdem Suche, Filter, Varianten, Freigaben und Sammelbearbeitung.
+3. **Texte:** Wähle links eine Sprache. Suche den Wortlaut oder grenze die Liste auf eine Szene ein. Bearbeite die Zeile und klicke oben **Speichern** (⌘S / Strg+S). Die anderen Sprachdateien bleiben erhalten.
+4. **Spielen:** Wähle die Szene und klicke **Szene spielen**. Die echte Engine öffnet den gespeicherten Stand in einem zweiten Tab, sofern im Projekt ein passendes Einstiegsprofil existiert. Die Verbindung findest du unter **Ansicht → Vorschau verwalten**.
+5. **Export:** **Projekt → Spiel exportieren** prüft den gespeicherten Stand und schreibt in einen neuen Ordner. **Exportiertes Spiel öffnen** startet dieses Paket im Produktionsmodus. Hashliste und Versionsdaten sind separat als Bericht abrufbar.
+
+Der Status neben **Speichern** zeigt Änderungen am offenen Entwurf an. **Bearbeiten → Rückgängig** nimmt eine Entwurfsänderung zurück. Für bereits gespeicherte Änderungen gibt es den geprüften Umkehrvorschlag im Verlauf. Wenn jemand dieselbe Datei geändert hat, bleibt der Entwurf erhalten; **Versionen vergleichen** öffnet beide Fassungen. Die Eigenschaften lassen sich über das Symbol neben dem Arbeitsbereichstitel ein- und ausblenden.
+
+**Werkzeuge:** Unter **Projekt → Projektdateien** sind Rohtext, Schemafelder und Dateiaktionen erreichbar. **Projekt → Prüfbericht** zeigt Diagnosen, Produktionsfreigaben und Szenarioprüfungen; die Belege stehen in `.golddos-studio.json`. Über **Bearbeiten → Gespeicherte Änderungen** lassen sich auch externe Vorschläge vergleichen. Ordner ohne Manifest und fehlerhafte Projekte öffnen in den Werkzeugen.
 
 ## Vorschläge und Rücknahme
 
-Manuelle und externe Autoren (einschließlich KI-Werkzeuge) können dasselbe Format verwenden. „Download authoring context“ liefert aktuelle IDs, Version, Fähigkeiten, Felder/Schema-URL und Asset-Anforderungen. `GET ./api/document?path=…` (relativ zur Editor-URL, z. B. `/studio/index.php/api/document?path=…`) liefert Text und dessen Basis-Hash. Beispiel für eine neue Definition; die zum selben Vorgang gehörende Manifeständerung muss ebenfalls im Vorschlag stehen:
+Manuelle und externe Autoren (einschließlich KI-Werkzeuge) können dasselbe Format verwenden. „Projektkontext herunterladen“ liefert aktuelle IDs, Version, Fähigkeiten, Schema-URL und Asset-Anforderungen. `GET ./api/document?path=…` (relativ zur Editor-URL, z. B. `/studio/index.php/api/document?path=…`) liefert Text und dessen Basis-Hash. Beispiel für eine neue Definition; die zum selben Vorgang gehörende Manifeständerung muss ebenfalls im Vorschlag stehen:
 
 ```json
 {"changes":[{"path":"speakers/new.json","base":null,"text":"{\"kind\":\"speaker\",\"id\":\"new\",\"name\":\"name.new\"}\n"}]}
@@ -79,6 +81,7 @@ python3 tests/startup.py
 python3 tests/browser.py
 python3 tests/workflows.py
 python3 tests/assets.py
+python3 tests/design.py
 ```
 
 Nur die optionalen Browser-/CI-Tests benötigen Python 3 (Standardbibliothek) und einen nativen WebDriver. Standard: Firefox/`geckodriver` (`GECKODRIVER`). Alternativ `STUDIO_BROWSER=chromium` mit `CHROMEDRIVER`, optional `CHROME_BINARY`, oder `STUDIO_BROWSER=webkit` mit `WEBKITDRIVER`/WebKitGTK MiniBrowser. Die Tests arbeiten mit temporären Kopien; keine Schreibvorgänge am Engine-Checkout. Browser und Driver werden nicht mit Studio gestartet.
@@ -94,7 +97,7 @@ python3 tests/ci.py http://localhost:8000 --profile production --scenarios --exp
 
 Bei der Webinstallation stattdessen die normale Studio-URL übergeben, z. B. `http://DEIN-SERVER/studio/`.
 
-JSON auf stdout; Exit `0` bestanden, `1` fehlgeschlagen bzw. unbestätigt, `2` Bedien-/Infrastrukturfehler. Auch hier läuft der Validator **im Browser des CI-Clients**, nicht als Dienst auf dem PHP-Server. Eine Szenariodatei in „Prototype review“ ist eine Liste wie:
+JSON auf stdout; Exit `0` bestanden, `1` fehlgeschlagen bzw. unbestätigt, `2` Bedien-/Infrastrukturfehler. Auch hier läuft der Validator **im Browser des CI-Clients**, nicht als Dienst auf dem PHP-Server. Unter „Prüfbericht → Automatische Spielszenarien“ lässt sich eine Liste wie diese hinterlegen:
 
 ```json
 [{"name":"Exit opens","chapter":"chapter:one","profile":"profile:fresh","scene":"scene:a","steps":[{"click":"Schalter betätigen"},{"click":"Nach Raum B"},{"pointer":"/context/scene","equals":"scene:b"}]}]

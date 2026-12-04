@@ -65,7 +65,7 @@ def main():
             def click(selector):
                 element=cmd('/element',{'using':'css selector','value':selector})['element-6066-11e4-a52e-4f735466cecf']
                 cmd('/element/'+element+'/click',{})
-            click('#rescan')
+            click('.menus details:first-child summary');click('#rescan')
             js(cmd,"const end=Date.now()+10000;while(document.querySelector('#savedRevision').textContent!==arguments[0]||document.querySelector('#launch').disabled){if(Date.now()>end)throw Error(document.body.innerText);await new Promise(r=>setTimeout(r,40));}return true;",proof['p'])
             click('#launch')
             js(cmd,"const end=Date.now()+12000;while(document.querySelector('#runningRevision').textContent!==arguments[0]){if(Date.now()>end)throw Error(document.querySelector('#previewDiagnostic').textContent);await new Promise(r=>setTimeout(r,40));}return true;",proof['p'])

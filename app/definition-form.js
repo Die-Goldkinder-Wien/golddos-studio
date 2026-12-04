@@ -45,7 +45,7 @@ export function definitionForm(draft, doc, info, schema, onEdit) {
     const f = fields[picker.selectedIndex];
     if (!f) return;
     const input = document.createElement(f.choices || f.spec.type === 'boolean' ? 'select' : 'input');
-    input.setAttribute('aria-label','Property value');
+    input.setAttribute('aria-label','Wert der Eigenschaft');
     if (input.tagName === 'SELECT') {
       for (const v of f.choices ?? ['true','false']) input.add(new Option(String(v),String(v)));
     } else if (['integer','number'].includes(f.spec.type)) {

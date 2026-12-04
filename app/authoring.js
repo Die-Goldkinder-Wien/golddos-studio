@@ -1,4 +1,5 @@
 import { definitionForm } from './definition-form.js';
+import {labelOf,pretty} from './display.js';
 const $ = id => document.getElementById(id);
 function options(select, choices) {
   const previous = select.value;
@@ -8,13 +9,13 @@ function options(select, choices) {
 export function diagnosticText(d) {
   return `${d.code}${d.file ? ` · ${d.file}` : ''}${d.pointer ? `#${d.pointer}` : ''}: ${d.message}`;
 }
-export function showReport(report, source = 'Saved package') {
+export function showReport(report, source = 'Gespeichertes Projekt') {
   const draw=()=>{
     const q=$('diagnosticSearch').value.toLowerCase(), sev=$('severity').value;
     const rows=report?.diagnostics.filter(d=>(!sev||d.severity===sev) && `${diagnosticText(d)} ${d.category} ${d.ref} ${d.language??''}`.toLowerCase().includes(q))??[];
     $('validation').replaceChildren();
     if (!report)return;
-    $('validation').append(`${source} · ${report.profile??'development'}: ${report.status} · ${rows.length} messages\n`);
+    $('validation').append(`${source} · ${labelOf(report.profile??'development')}: ${labelOf(report.status)} · ${rows.length} Meldungen\n`);
     for(const d of rows){
       const b=document.createElement(d.file?'button':'span');b.textContent=`${d.language??''} ${diagnosticText(d)}`;
       if(d.file)b.onclick=()=>window.dispatchEvent(new CustomEvent('studio-diagnostic',{detail:d}));
@@ -32,10 +33,10 @@ export class Authoring {
     const enabled = info.mode === 'project';
     $('authoring').hidden = $('preview').hidden = !enabled;
     $('contract').textContent = enabled
-      ? `${info.packageId ?? 'Content project'} · schema ${info.requiredSchema ?? '?'} · Engine API ${info.engineApi ? `${info.engineApi.major}.${info.engineApi.minor}` : 'not verified'}`
-      : info.mode === 'missing-engine' ? 'Content manifest found · open read-only until the Engine path is configured'
-      : info.mode === 'directory' ? 'Ordinary directory · no runtime manifest' : 'Workspace only · no Engine release selected';
-    $('savedRevision').textContent = info.savedRevision ?? 'unavailable';
+      ? `${info.packageId ?? 'Projekt'} · Schema ${info.requiredSchema ?? '?'} · Engine API ${info.engineApi ? `${info.engineApi.major}.${info.engineApi.minor}` : 'nicht geprüft'}`
+      : info.mode === 'missing-engine' ? 'Projekt schreibgeschützt: Bitte den Engine-Pfad einrichten.'
+      : info.mode === 'directory' ? 'Dateiordner ohne Spielmanifest.' : 'Keine Engine ausgewählt.';
+    $('savedRevision').textContent = info.savedRevision ?? 'nicht verfügbar';
     if (!enabled) return;
     const capabilities = Object.entries(info.requires?.capabilities ?? {}).map(([id, v]) => `${id} v${v}`).join(', ');
     $('capabilities').textContent = capabilities;
@@ -52,14 +53,14 @@ export class Authoring {
       return branch;
     }));
     options($('profile'), info.contexts.map(c => [JSON.stringify(c), `${c.chapter} / ${c.scene} (${c.profile})`]));
-    options($('validationScope'),[['','Whole package'],...info.definitions.filter(d=>/^(chapter|scene):/.test(d.ref)).map(d=>[d.ref,d.ref])]);
+    options($('validationScope'),[['','Gesamtes Projekt'],...info.definitions.filter(d=>/^(chapter|scene):/.test(d.ref)).map(d=>[d.ref,d.ref])]);
     showReport(info.report);
     this.parse ??= (await import('./web/engine/json.js')).parseDocument;
     if (info.savedRevision && this.schemaVersion !== info.schemaSet) {
       this.schema = await (await fetch(`./web/contracts/${info.schemaSet}/schema.json`)).json();
       this.schemaVersion = info.schemaSet;
     }
-    if(this.schemaVersion===info.schemaSet)info.runtimeStatuses=this.schema.$defs.assets?.additionalProperties?.properties?.production?.properties?.status?.enum??[];
+    if(this.schema&&this.schemaVersion===info.schemaSet)info.runtimeStatuses=this.schema.$defs.assets?.additionalProperties?.properties?.production?.properties?.status?.enum??[];
   }
   form(draft, busy, onEdit) {
     const section = $('coordinates');
@@ -88,7 +89,7 @@ export class Authoring {
       section.hidden = true; return;
     }
     section.hidden = false;
-    $('locationRef').textContent = `Reusable location: ${scene.location}`;
+    $('locationRef').textContent = `Schauplatz: ${pretty(scene.location)}`;
     options($('instance'), scene.objects.map((o, i) => [String(i), o.id]));
     const fields = info.spatialFields;
     const refresh = () => {

@@ -53,10 +53,13 @@ def main():
             state=js(cmd,"""
               const el=id=>document.getElementById(id);
               const wait=async f=>{const end=Date.now()+15000;while(!f()){if(Date.now()>end)throw Error(document.body.innerText);await new Promise(r=>setTimeout(r,40));}};
-              await wait(()=>!!el('assetList').value&&!el('replaceAsset').disabled);el('assetList').value='asset:room';el('assetList').dispatchEvent(new Event('change'));
+              await wait(()=>el('savedRevision').textContent.length===64&&!el('launch').disabled);
+              document.querySelector('.spaces [data-view=media]').click();
+              await wait(()=>!el('mediaPage').hidden);
+              document.querySelector('[data-asset="asset:room"]').click();
               if(el('runtimeStatus').value!=='review')throw Error('Missing Engine status');
               const w=await import('./workflow.js'),before=await w.inspect(),prod=await w.validate(before.candidate,'production');
-              el('runtimeStatus').value='final';el('setRuntimeStatus').click();await wait(()=>el('message').textContent==='Engine delivery status saved.');
+              el('runtimeStatus').value='final';el('setRuntimeStatus').click();await wait(()=>el('message').textContent==='Lieferstatus gespeichert.');
               const after=await w.inspect();return {before:prod.status,after:(await w.validate(after.candidate,'production')).status};
             """)
             assert state=={'before':'failed','after':'passed'},state

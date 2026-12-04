@@ -21,12 +21,14 @@ def main():
                 out=js(cmd,"""
                   const el=id=>document.getElementById(id);
                   const until=async f=>{const end=Date.now()+15000;while(!f()){if(Date.now()>end)throw Error(document.body.innerText);await new Promise(r=>setTimeout(r,40));}};
-                  await until(()=>!!el('definitions').value&&!el('openDefinition').disabled);
-                  el('definitions').value='scenes/a.json';el('openDefinition').click();await until(()=>el('editor').value.includes('"switch"')&&!el('editor').disabled);
-                  const x=el('fields').querySelector('[name=x]');x.value=405;el('apply').click();el('validate').click();
-                  await until(()=>el('validation').textContent.includes('passed')&&!el('save').disabled);
-                  el('save').click();await until(()=>el('message').textContent==='Saved to disk.');
-                  const txt=el('editor').value.replace('"x": 405','"x": 406');el('editor').value=txt;el('editor').dispatchEvent(new Event('input'));
+                  await until(()=>document.querySelector('#board [data-object=switch]')&&!el('launch').disabled);
+                  if(el('editor').getClientRects().length || el('pageTitle').textContent!=='Raum A')throw Error('Expected the actual scene, not the source file');
+                  document.querySelector('#board [data-object=switch]').click();
+                  const x=el('posX');x.value=405;x.dispatchEvent(new Event('input'));
+                  el('undoEdit').click();if(Number(x.value)!==600)throw Error('Undo did not restore position');
+                  el('redoEdit').click();if(Number(x.value)!==405)throw Error('Redo did not restore edit');
+                  el('save').click();await until(()=>el('message').textContent==='In der Arbeitskopie gespeichert.');
+                  x.value=406;x.dispatchEvent(new Event('input'));
                   return {scope:el('scope').value,draft:el('editor').value};
                 """)
                 file=root/'scenes/a.json';disk=file.read_text();assert json.loads(disk)['objects'][0]['x']==405
@@ -34,11 +36,12 @@ def main():
                 file.write_text(disk+'\n')
                 r=js(cmd,"""
                   const el=id=>document.getElementById(id);el('save').click();
-                  const end=Date.now()+10000;while(!el('message').textContent.startsWith('CONFLICT')){if(Date.now()>end)throw Error(el('message').textContent);await new Promise(r=>setTimeout(r,40));}
+                  const end=Date.now()+10000;while(el('conflictBar').hidden){if(Date.now()>end)throw Error(el('message').textContent);await new Promise(r=>setTimeout(r,40));}
+                  document.querySelector('#conflictBar button').click();
                   return {draft:el('editor').value,disk:el('external').textContent,disabled:el('save').disabled};
                 """)
                 assert r['disabled'] and r['draft']==out['draft'] and r['disk']==file.read_text()
-                print('PASS: schema form → validate → save through UI; stale external edit keeps both versions.')
+                print('PASS: visual scene → select object → position/undo/redo → save; stale external edit keeps both versions.')
                 cmd('/url',{'url':urljoin(cmd('/url'),'automation.html')})
                 r=js(cmd,"""
                   const w=await import('./workflow.js'), p=await w.inspect(),base=await w.api('document','scenes/b.json');
