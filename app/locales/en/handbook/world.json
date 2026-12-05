@@ -1,0 +1,54 @@
+{
+  "title": "Build a game world",
+  "question": "Do I need a new scene or just a different entrance?",
+  "intro": "Think first of a place, then of a visit. The place can stay the same even if you meet someone different the next time. In GoldDOS the place is a [location](location); you design the playable visit as a [scene](scene).",
+  "walk": {
+    "title": "One room, two visits",
+    "steps": [
+      "A picture shows a reading room with two doors. It becomes the background of the [location](location). The painted doors do not lead anywhere yet.",
+      "On the first visit there is a letter on the table. In the [scene](scene) you make the letter readable and give the left-hand door an [exit](exit).",
+      "For an entirely different encounter later, a second scene can use the same setting. Simply arriving through the other door only calls for a different [entry point](entrance)."
+    ]
+  },
+  "topics": {
+    "game": {
+      "title": "Game",
+      "aliases": ["Adventure"],
+      "body": "A game connects all its [chapters](chapter) into one adventure. It decides which chapter opens first, what the [game menu](menu) looks like and which belongings or memories carry over between chapters.",
+      "example": "Two chapters can have different places and tasks but share a title screen and a tool earned earlier in the game."
+    },
+    "chapter": {
+      "title": "Chapter",
+      "body": "A chapter is a playable part of the story with at least one scene and a chosen starting point. It can have its own [objectives](goal), [puzzles](puzzle) and [inventory](inventory). You can make a chapter available to players or allow direct entry only while developing it.",
+      "example": "“Arrival” starts in a lobby. “Departure” starts by the water. Both can also use the same market as a location."
+    },
+    "location": {
+      "title": "Location",
+      "aliases": ["Place", "Setting"],
+      "body": "A location describes the space where things can happen: its size, background image and [image layers](layer). The scene decides who is present and what the player can do.",
+      "example": "Use the reading room three times and a change to its background picture appears on all three visits. The letter can still sit on the table on just one of them."
+    },
+    "scene": {
+      "title": "Scene",
+      "aliases": ["Visit"],
+      "body": "A scene combines one [location](location) with particular [appearances](appearance), opportunities for action and events on entry. Two chapters can share the same scene. In that case, editing it changes it in both.",
+      "example": "For a completely different visit, create a separate scene at the same location. If an opened drawer simply needs to stay open, a [memory](memory) in the same scene is often enough."
+    },
+    "starting-situation": {
+      "title": "Starting situation",
+      "aliases": ["Entry profile", "Starting scene"],
+      "body": "A starting situation says which scene opens a chapter and what is true at that point. It can provide items, set switches and supply objectives as prerequisites. Starting with something is different from earning it through play.",
+      "example": "To try the passage beyond a door, start in front of it with the key. You need not find the key on every test run. A [saved game](save), by contrast, records what actually happened."
+    },
+    "entrance": {
+      "title": "Entry point",
+      "aliases": ["Entrance"],
+      "body": "An entry point sets the starting camera position in the destination scene and can position individual appearances there. A [starting situation](starting-situation) or an [exit](exit) can choose this entrance.",
+      "example": "Two doors lead into the same long hall. Arriving through the side door should start the camera at the right. You do not need a copy of the hall."
+    }
+  },
+  "check": {
+    "question": "Two chapters take place in the same room. Someone should stand at the window only on the second visit. What would you share?",
+    "answer": "Share the [location](location) and give the second visit its own [scene](scene). The setting stays shared, but the new appearance belongs only to that visit."
+  }
+}

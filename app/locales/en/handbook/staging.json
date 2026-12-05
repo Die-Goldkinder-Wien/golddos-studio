@@ -1,0 +1,73 @@
+{
+  "title": "Stage pictures, movement and sound",
+  "question": "What do players see and hear, in which order, and for how long?",
+  "intro": "A movement can tell a story only if players can see it. Plan where they are looking first, then the movement, then how they will recognise its meaning – even with the sound off.",
+  "walk": {
+    "title": "A lamp gives a signal",
+    "steps": [
+      "Turn the [camera](camera) towards the lamp first. It might otherwise be off screen in a narrow window.",
+      "Make the lamp [flash](animation) and play a [click](sound) at the same time. If the light outlasts the click, the next step waits until the last flash.",
+      "If the signal opens a route, set the relevant [memory switch](memory) afterwards. The bright image shows the signal; the remembered change actually makes the route usable."
+    ]
+  },
+  "topics": {
+    "media": {
+      "title": "Media",
+      "aliases": ["Image", "Artwork", "Font"],
+      "body": "Pictures, sounds, fonts and three-dimensional models supply a game's material. A single asset can be used in several places. It can have versions for different [game languages](translation).",
+      "example": "Two scenes use the same sign. Replacing its artwork changes the picture in both places. If only one sign should be rusty, give it a separate image assignment."
+    },
+    "layer": {
+      "title": "Image layer",
+      "aliases": ["Background", "Foreground", "Scenery layer"],
+      "body": "A background sets the stage for a [location](location). Additional layers arrange details towards the front or back of the composition. Layers can move by different amounts as the view pans, suggesting distance. A layer can also carry a repeating movement.",
+      "example": "A nearby window frame passes faster than distant rooftops. This does not in itself turn the frame into an [interactive object](object)."
+    },
+    "animation": {
+      "title": "Animation",
+      "aliases": ["Movement", "Frame"],
+      "body": "An animation shows pictures in a chosen order, each for a chosen duration. A picture can be cut from a larger sheet or assembled from overlapping parts. The same movement can be used in several [appearances](appearance).",
+      "example": "Three drawings show a hand lowered, halfway up and raised. Holding the last drawing a little longer makes the greeting feel deliberate without adding a frame."
+    },
+    "pose": {
+      "title": "Pose and movement state",
+      "aliases": ["Speaking pose", "Idle pose"],
+      "body": "An appearance can have named movements such as standing, waving and speaking. One is its starting state. An event can play a cycle and return, hold its final frame or choose a continuously repeating movement.",
+      "example": "Connect the [speaker](speaker) with the speaking pose. While that character delivers a line, they can move differently from when they are listening."
+    },
+    "camera": {
+      "title": "Camera and framing",
+      "aliases": ["Focus", "Camera pan"],
+      "body": "The camera determines which part of a large scene is visible. A sequence can turn towards a target instantly or over a chosen duration. This changes the view of the scene, not the position of the target.",
+      "example": "Before a coin glints on the far right, draw the eye there. An [entry point](entrance) can also set the framing on arrival."
+    },
+    "timing": {
+      "title": "Order, delays and simultaneous cues",
+      "aliases": ["Wait", "Together", "Timing"],
+      "body": "An [event](event) carries out its steps in order. A delay gives a moment room to breathe. Independent camera moves, animations, visual effects and sounds can start together. For finite cues, the next step waits for their actual completion.",
+      "example": "First pan to the clock. Then move its hands and play its chime together. Only then show the message. An ongoing background loop does not hold up the rest of the story."
+    },
+    "visual-effect": {
+      "title": "Visual effect",
+      "aliases": ["Spark", "Fade"],
+      "body": "A visual effect briefly draws attention to a target, for instance with a sparkle or fade. It can guide the eye but does not change ownership or give the object a new action.",
+      "example": "A glint emphasises the newly opened chest. To keep it open when the player returns, you also need a [memory](memory)."
+    },
+    "sound": {
+      "title": "Sound",
+      "aliases": ["Sound cue", "Audio"],
+      "body": "A sound is an audible cue with a chosen volume. Play it as a step of its own or alongside a visible movement. An important clue should remain understandable when players cannot hear it.",
+      "example": "A click fits a bolt sliding home. Show its new position too, or display the [message](message) “The bolt is in place”."
+    },
+    "model": {
+      "title": "Three-dimensional model",
+      "aliases": ["3D model", "Fallback image"],
+      "body": "An object can appear as a three-dimensional model. A [detail view](inspection) lets the player turn it and look more closely. An accompanying picture stands in when the device cannot display the model.",
+      "example": "If a mark on the back is crucial, make it discoverable through an image or readable text too. Solving the puzzle should depend on observation, not on the device."
+    }
+  },
+  "check": {
+    "question": "Players hear the sound but the important movement is off screen. Would a longer delay alone help?",
+    "answer": "No. Turn the [camera](camera) towards the target first. Then start the movement and sound [together](timing). The order, rather than the length of the pause, solves the problem here."
+  }
+}

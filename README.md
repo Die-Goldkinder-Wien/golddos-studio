@@ -46,9 +46,19 @@ Studio arbeitet ohne Git oder Internet. Der Browser prüft Spielinhalte; PHP pr�
 
 Oben in der Kopfzeile öffnest du das Dropdown mit der aktuellen Sprache, z. B. **Deutsch**, und wählst die gewünschte Studio-Sprache. Studio merkt sich die Auswahl in einem Cookie dieses Browsers. Unter **Texte** wählst du unabhängig davon die **Spielsprache**. So kannst du mit deutschen Menüs einen englischen Dialog bearbeiten – auch ein ungespeicherter Entwurf bleibt beim Umschalten geöffnet.
 
-**English:** Open the language dropdown in the header and choose **English**. Under **Texts**, select the game language you want to edit. For a walkthrough in English, open **Help → How to use Studio**.
+**English:** Open the language dropdown in the header and choose **English**. Under **Texts**, select the game language you want to edit. **Help → How to use Studio** is the quick guide to the editor. **Help → Game elements** opens the handbook in its own tab. Start with chapter 1 or look up a term such as *hotspot* in the A–Z index. No configured game is needed.
 
 Die Übersetzungen liegen in [`app/locales/de/`](app/locales/de/) und [`app/locales/en/`](app/locales/en/), jeweils nach Arbeitsbereich sortiert. **JSON ändern und die Seite neu laden genügt.** Ein Beispiel und die Dateiübersicht stehen [direkt bei den Sprachdateien](app/locales/README.md).
+
+## Hilfe → Spielbausteine
+
+Das Handbuch erklärt die Bausteine eines GoldDOS-Spiels, auch bevor das erste Projekt eingerichtet ist:
+
+- **Zum Einstieg:** Mit Kapitel 1 beginnen. Am Beispiel eines Raums mit zwei Türen lernst du, was ein Schauplatz ist, was zur Szene gehört und warum eine gemalte Tür noch kein Ausgang ist. Sieben weitere Kapitel führen von den Figuren und ihren Handlungen bis zum Spielmenü.
+- **Für eine konkrete Frage:** Suche nach einem Stichwort oder öffne **Begriffe A–Z**. „Charakter“ führt zu **Figur**, „Hotspot“ zu **Anklickbare Fläche**. Verweise im Text springen zur jeweiligen Erklärung; über die Zurück-Taste des Browsers kommst du zur vorherigen Lesestelle.
+- **Im Team teilen:** Die Adresse einer Erklärung lässt sich weitergeben, z. B. `/studio/index.php/handbook?chapter=world#scene`. Sie öffnet das Thema in der persönlichen Studio-Sprache. Das Handbuch selbst erreichst du unter `/studio/index.php/handbook`, beim CLI-Start unter `/handbook`.
+
+Die Hilfe öffnet in einem eigenen Tab; der Entwurf bleibt im Bearbeitungstab liegen. Bei einem eingerichteten Spiel führen Links aus dem Handbuch direkt in die passenden Studio-Arbeitsbereiche. Das Handbuch beschreibt die Möglichkeiten von GoldDOS 1.9, auch dort, wo es noch kein eigenes Formular gibt.
 
 ## Darstellung
 
@@ -71,9 +81,9 @@ Der Status neben **Speichern** zeigt Änderungen am offenen Entwurf an. **Bearbe
 ## Ein zweiter Besuch am selben Ort
 
 1. **Schauplätze:** Hier stehen die gemeinsamen Kulissen. Ändere bei Bedarf den Anzeigenamen, wähle das Hintergrundbild und bearbeite Abmessungen oder Bildebenen. „Verwendet in“ zeigt die Szene und das Kapitel jedes Einsatzortes.
-2. **Figuren:** Für eine vorhandene Figur wie Sissi: im Intro auf die Figur klicken → **Als Figur übernehmen**. Grundbild, Maße und Animationen werden zur wiederverwendbaren Vorlage. Die bisherige Aktion, Position und die Kennung für laufende Ereignisse bleiben beim ursprünglichen Auftritt. Neue Vorlagen gibt es unter **Figuren → Figur anlegen** (mit Engine-Schemas, die `entity` unterstützen, ab 1.5).
+2. **Figuren:** Neue Vorlagen gibt es unter **Figuren → Figur anlegen** (ab Engine-Schema 1.5). Steht die Figur bereits in einer Szene, klicke dort auf sie → **Als Figur übernehmen**. Grundbild, Maße und Animationen werden zur wiederverwendbaren Vorlage. Die bisherige Aktion, Position und die Kennung für laufende Ereignisse bleiben beim ursprünglichen Auftritt.
 3. **Kapitel & Szenen → Kapitel anlegen:** Gib Kapitel- und Szenennamen an und wähle denselben Schauplatz. Studio legt den Spieleinstieg mit an. Weitere Szenen kommen über **Szene hinzufügen** dazu. **Vorhandene Szene mitverwenden** verknüpft dagegen auch die Figuren und Ereignisse: Änderungen an der Szene wirken dann in beiden Kapiteln. **Zuordnung lösen** entfernt nur den Verweis und die zugehörigen Kapiteleinstiege. Die Engine prüft verbliebene Ausgänge.
-4. In der neuen Szene **Figur platzieren** → Sissi wählen. **Beim Anklicken … → Eigenen Dialog schreiben** erzeugt ein eigenes Gespräch für diesen Auftritt; jede Zeile ist ein Gesprächsschritt. Stattdessen kannst du einen bestehenden, auch verzweigten Dialog, ein Ereignis, einen Szenenwechsel oder die Vorlagenaktion wählen. **Szene bearbeiten** ordnet Ereignisse z. B. für Erstbesuch und Wiedersehen zu.
+4. In der neuen Szene **Figur platzieren** → die Figur aus Schritt 2 wählen. **Beim Anklicken … → Eigenen Dialog schreiben** erzeugt ein eigenes Gespräch für diesen Auftritt; jede Zeile ist ein Gesprächsschritt. Stattdessen kannst du einen bestehenden, auch verzweigten Dialog, ein Ereignis, einen Szenenwechsel oder die Vorlagenaktion wählen. **Szene bearbeiten** ordnet Ereignisse z. B. für Erstbesuch und Wiedersehen zu.
 5. Unter **Kapitel bearbeiten** wählst du Startszene, Einstiegskapitel des Spiels, Folgekapitel und Startwerte. **Szene spielen** probiert den gewählten Kapiteleinstieg aus. Übersetzungen lassen sich im Formular oder später unter **Texte** ergänzen. Fehlende Pflichtübersetzungen verhindern den Produktionsexport nach den Regeln des Projektschemas.
 
 Neue Laufzeitdefinitionen landen unter `story/<Art>/` im Content Project. `_studio/story-names.json` enthält ausschließlich Editor-Anzeigenamen und Sprechrollen-Zuordnungen. Jede Formularaktion wird als zusammengehörige Änderung geprüft und im Verlauf gespeichert. Wie die Module aufgebaut sind, beschreibt [Story-Autorenwerkzeuge](docs/story-authoring.md).
@@ -102,6 +112,7 @@ Vertragsbasis: `golddos-engine/main` bei `ec55d6beb926d765c71ad9f975cef0e63afb3b
 export GOLDDOS_ENGINE="/pfad/zur/engine"
 php tests/storage.php
 php tests/locales.php
+php tests/handbook.php  # Inhalte, Themenadressen und Querverweise aller Sprachen; ohne Engine
 python3 tests/startup.py
 python3 tests/browser.py
 python3 tests/workflows.py
@@ -109,11 +120,12 @@ python3 tests/assets.py
 python3 tests/design.py
 python3 tests/story.py  # benötigt eine Engine mit Schema 1.9
 python3 tests/languages.py  # Studio-Sprache wechseln, Spieltext-Entwurf behalten (Schema 1.9)
+python3 tests/handbook.py   # Lesewege, Sprachwechsel, Studio-Links und offener Entwurf
 ```
 
 Nur die optionalen Browser-/CI-Tests benötigen Python 3 (Standardbibliothek) und einen nativen WebDriver. Standard: Firefox/`geckodriver` (`GECKODRIVER`). Alternativ `STUDIO_BROWSER=chromium` mit `CHROMEDRIVER`, optional `CHROME_BINARY`, oder `STUDIO_BROWSER=webkit` mit `WEBKITDRIVER`/WebKitGTK MiniBrowser. Die Tests arbeiten mit temporären Kopien; keine Schreibvorgänge am Engine-Checkout. Browser und Driver werden nicht mit Studio gestartet.
 
-`STUDIO_TEST_HOST=apache python3 tests/browser.py` testet die kopierte Webinstallation unter `/studio/` statt des CLI-Starters. Dieselbe Auswahl funktioniert für `tests/workflows.py` und `tests/assets.py`. Dieser optionale Testhost nutzt als normaler Benutzer ein separates Apache mit mod_php im Debian-Modulpfad und einem freien Loopback-Port.
+`STUDIO_TEST_HOST=apache python3 tests/browser.py` testet die kopierte Webinstallation unter `/studio/` statt des CLI-Starters. Dieselbe Auswahl funktioniert u. a. für `tests/handbook.py`, `tests/workflows.py` und `tests/assets.py`. Dieser optionale Testhost nutzt als normaler Benutzer ein separates Apache mit mod_php im Debian-Modulpfad und einem freien Loopback-Port.
 
 Für eine laufende Studio-Instanz, ohne Öffnen des Editors:
 

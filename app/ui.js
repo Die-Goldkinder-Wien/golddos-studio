@@ -289,4 +289,9 @@ window.addEventListener('studio-diagnostic',event=>run(async()=>{
   const choice=[...$('property').options].find(o=>o.text===pointer);
   if(choice){$('property').value=choice.value;$('property').dispatchEvent(new Event('change'));$('property').focus();}
 }));
-run(async () => { await inspectProject(); await browse(''); });
+run(async () => {
+  await inspectProject(); await browse('');
+  const view=new URL(location.href).searchParams.get('workspace');
+  if(bench.info?.savedRevision && ['chapters','scenes','places','figures','media','texts'].includes(view))
+    await bench.switchTo(view);
+});

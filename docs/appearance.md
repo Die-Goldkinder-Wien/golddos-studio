@@ -9,6 +9,7 @@ Grundlage ist der **GoldDOS Visual Style Guide** (Modern Objectivity). Die Oberf
 | Kopfzeile, Navigation, Inspektor, responsive Aufteilung | `app/styles/shell.css` |
 | Szenenfläche, Medien, Texte, Dateiansicht | `app/styles/workspace.css` |
 | Story-Bibliothek und Formulare | `app/styles/story.css` |
+| Handbuch: Lesespalte, Beispiele, Inhaltsverzeichnisse und Suche | `app/styles/handbook.css` |
 
 Die Farbpaare in `light-dark(hell, dunkel)` halten beide Fassungen einer Rolle beieinander. Kleine Schrift auf hellen Flächen verwendet einen dunkleren Goldton; auf goldenen Schaltflächen steht dunkle Schrift. Das jeweils zur Fläche passende **Studio-SVG** erscheint unbeschnitten und ohne Farbfilter. Die Dateien in `app/brand/` sind Originale; `app/fragments/brand.html` wird an allen Studio-Einstiegspunkten verwendet.
 

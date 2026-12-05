@@ -1,0 +1,73 @@
+{
+  "title": "Dinge benutzen und Rätsel lösen",
+  "question": "Wie wird aus einem Fund ein Besitz, aus zwei Dingen ein Werkzeug und aus einer Idee eine Lösung?",
+  "intro": "Stell dir ein loses Foto und einen leeren Rahmen vor. Das Foto im Regal ist etwas anderes als das Foto in der Tasche. Und selbst wenn du beides besitzt, weiß das Spiel erst durch eine passende Regel, was beim Zusammensetzen passieren soll.",
+  "walk": {
+    "title": "Vom Fundstück zum eingerahmten Bild",
+    "steps": [
+      "Das Foto im Regal ist ein [Sammelobjekt](collectible). Seine Aktion gibt dir das Foto ins [Inventar](inventory).",
+      "Eine [Kombination](combination) verbindet Foto und Rahmen. Du bestimmst ausdrücklich, welche Teile verbraucht werden und ob das fertige Bild hinzukommt.",
+      "Das Bild am Haken aufzuhängen ist [Benutzen an einem Ziel](using). Erst wenn die [Lösungsbedingung](puzzle) erfüllt ist, folgt die vorgesehene Reaktion."
+    ]
+  },
+  "topics": {
+    "item": {
+      "title": "Inventargegenstand",
+      "aliases": ["Mitnehmbarer Gegenstand"],
+      "body": "Ein Inventargegenstand beschreibt eine Art von Besitz: Name, Beschreibung, Eigenschaften und gegebenenfalls eine Handlung beim Untersuchen. Er bestimmt auch, ob man ihn weitergeben oder entfernen darf und wie viele Exemplare zulässig sind.",
+      "example": "Ein Schlüssel kann beschrieben werden, ohne dass gerade einer in der Tasche liegt. Erst eine [Startsituation](starting-situation) oder eine Handlung gibt dem Spieler ein Exemplar."
+    },
+    "item-state": {
+      "title": "Zustand eines Gegenstands",
+      "aliases": ["Gegenstandszustand"],
+      "body": "Ein Gegenstand kann seinen Zustand wechseln, während er im Besitz bleibt. Eine [Bedingung](condition) kann neben der Art des Gegenstands auch seinen Zustand prüfen.",
+      "example": "„Leere Flasche“ und „gefüllte Flasche“ können dasselbe Stück sein. Das Füllen ändert ihren Zustand; es muss dafür keine zweite Flasche entstehen."
+    },
+    "inventory": {
+      "title": "Inventar und Besitz",
+      "aliases": ["Gepäck", "Besitzer", "Menge"],
+      "body": "Im Inventar steht, welche [Gegenstände](item) vorhanden sind, wem sie gehören und wie viele es davon gibt. Neben dem Spieler können etwa eine Truhe oder eine andere Person Dinge halten. Eine volle Truhe nimmt nichts mehr auf. Manche Dinge gehören zu einem einzigen Kapitel, andere begleiten den Spieler durch mehrere Kapitel.",
+      "example": "Ein Schlüssel in der Truhe ist im Spiel vorhanden, aber noch nicht beim Spieler. Beim Übergeben wechselt der Besitzer; beim Verbrauchen sinkt die Menge."
+    },
+    "using": {
+      "title": "Gegenstand an einem Ziel benutzen",
+      "aliases": ["Benutzen", "Übergeben"],
+      "body": "Hier trifft ein mitgeführter Gegenstand auf etwas in der Szene. Wählt der Spieler im Inventar ein Stück aus, kann er dort sehen, was sich damit am aktuellen Ort tun lässt. Dafür braucht das Ziel eine passende [Handlung](verbs). Du entscheidest, ob das Stück dabei den Besitzer wechselt, verbraucht wird oder in der Tasche bleibt.",
+      "example": "„Schlüssel am Schloss benutzen“ kann die Tür entriegeln, ohne dass der Schlüssel verschwindet. „Brief überreichen“ soll dagegen tatsächlich den Besitzer wechseln lassen."
+    },
+    "combination": {
+      "title": "Kombination",
+      "aliases": ["Rezept", "Kombinieren"],
+      "body": "Bei einer Kombination wählt der Spieler zwei Dinge im Inventar. Eine passende Regel bestimmt das Ergebnis und mögliche Voraussetzungen. Die Auswahl der beiden Zutaten allein verbraucht sie noch nicht.",
+      "example": "Foto und Rahmen ergeben ein gerahmtes Bild. Beide Teile liegen schon in der Tasche. Anders als beim [Benutzen an einem Ziel](using) brauchst du dafür keinen passenden Haken, Tisch oder anderen Gegenstand in der Szene."
+    },
+    "inspection": {
+      "title": "Detailansicht",
+      "aliases": ["Nahansicht", "Untersuchen"],
+      "body": "Eine Detailansicht unterbricht die Bedienung der Szene und gibt einem Gegenstand oder Bedienfeld Platz. Sie kann Text, ein Bild oder ein drehbares [Modell](model) zeigen. Nach dem Schließen ist man wieder bei der Begegnung, aus der sie geöffnet wurde.",
+      "example": "Ein Buch auf dem Tisch öffnet sich groß genug zum Lesen. Für das Umblättern brauchst du weder einen neuen Schauplatz noch einen Ausgang."
+    },
+    "detail-page": {
+      "title": "Detailseite und Eingabe",
+      "aliases": ["Bedienfeld", "Texteingabe"],
+      "body": "Eine [Detailansicht](inspection) kann mehrere Seiten haben. Schaltflächen oder markierte Stellen führen weiter oder lösen Handlungen aus. Ein Eingabefeld kann vorgesehene Antworten einer Folgeseite zuordnen und für andere Antworten einen neuen Versuch anbieten.",
+      "example": "Eine Tafel fragt nach einem Wort. Die richtige Antwort öffnet die nächste Seite. Beim erneuten Öffnen kann eine Ansicht am Anfang oder auf der zuletzt behaltenen Seite beginnen."
+    },
+    "puzzle": {
+      "title": "Rätsel",
+      "aliases": ["Lösung", "Lösungsbedingung"],
+      "body": "Ein Rätsel verbindet eine Voraussetzung, eine Rückmeldung für einen unvollständigen Versuch und einen Ablauf für den Erfolg. Beim Lösungsversuch prüft das Spiel die Voraussetzung. Ein gelöstes Rätsel kann später abgefragt werden; sein Erfolg wird nicht wiederholt gutgeschrieben.",
+      "example": "Zwei Spiegel müssen ausgerichtet sein, bevor das Signal eintrifft. Die Teilhandlungen richten die Spiegel aus. Das [Ziel](goal) „Signal empfangen“ kann als Folge der Lösung erreicht werden."
+    },
+    "hint": {
+      "title": "Hinweis",
+      "aliases": ["Rätselhilfe", "Tipp"],
+      "body": "Hinweise helfen auf Wunsch beim nächsten Denkschritt. Du kannst sie nach Spielfortschritt freigeben und in einer sinnvollen Reihenfolge anbieten. Ein gelesener Hinweis löst das [Rätsel](puzzle) nicht und verleiht keine Belohnung.",
+      "example": "Zuerst lenkt „Wohin fällt das Licht?“ den Blick. Erst wenn ein Spiegel schon richtig steht, wird der zweite Tipp über den gegenüberliegenden Spiegel nützlich."
+    }
+  },
+  "check": {
+    "question": "Der Schlüssel ist im Inventar. Öffnet sich deshalb jede Tür von selbst?",
+    "answer": "Nein. Der [Besitz](inventory) ist erst eine Tatsache. Das [Ziel](using) braucht eine passende Handlung und gegebenenfalls eine Bedingung, die genau diesen Schlüssel prüft."
+  }
+}

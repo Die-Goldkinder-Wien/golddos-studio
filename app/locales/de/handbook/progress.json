@@ -1,0 +1,61 @@
+{
+  "title": "Fortschritt und Wiedereinstieg",
+  "question": "Was zählt als geschafft, was bleibt bei der Rückkehr und was beginnt von vorn?",
+  "intro": "Ein Spieler kann einen Raum erneut betreten, ein unterbrochenes Kapitel fortsetzen oder ein abgeschlossenes Kapitel noch einmal spielen. Das sind drei unterschiedliche Absichten. Plane, welche Dinge in jedem Fall erhalten bleiben sollen.",
+  "walk": {
+    "title": "Ein Auftrag mit freiwilligem Fund",
+    "steps": [
+      "„Brief zustellen“ ist ein verpflichtendes [Ziel](goal). „Siegel entdecken“ ist freiwillig: Es macht den Besuch interessanter, versperrt aber nicht den Ausgang der Geschichte.",
+      "Nach der Übergabe wird das Pflichtziel als erreicht vermerkt. Jetzt kann der [Kapitelabschluss](completion) stattfinden und eine [Belohnung](reward) festhalten.",
+      "Wer später nur das Siegel suchen möchte, kann das abgeschlossene Kapitel [erneut spielen](replay). Die Auszeichnung für die Zustellung bleibt erhalten."
+    ]
+  },
+  "topics": {
+    "goal": {
+      "title": "Aufgabe und Ziel",
+      "aliases": ["Pflichtziel", "Freiwilliges Ziel"],
+      "body": "Ein Ziel benennt einen Fortschritt im Kapitel. Eine Handlung vermerkt ihn als erreicht. Pflichtziele werden für den Abschluss gebraucht, freiwillige Ziele nicht. Beim Erreichen kann in der aktuellen Szene ein [Ereignis](event) reagieren.",
+      "example": "„Brief zustellen“ ist das Ziel. Das Entziffern der Adresse kann ein [Rätsel](puzzle) auf dem Weg sein. Das Rätsel zu lösen ist noch nicht dasselbe wie den Brief zu übergeben."
+    },
+    "completion": {
+      "title": "Kapitelabschluss",
+      "aliases": ["Abschlussbedingung"],
+      "body": "Ein Kapitel kann durch eine ausdrückliche Handlung oder automatisch enden, sobald die nötigen Fortschritte tatsächlich erreicht sind. Zusätzlich kann eine [Bedingung](condition) gelten. Ein nur für einen Probeeinstieg mitgegebenes Ziel zählt nicht als erspielter Abschluss.",
+      "example": "Die letzte Zustellung erfüllt das Pflichtziel. Soll der Spieler den Ort bewusst verlassen, schließt erst „Zum Aufbruch bereit“ das Kapitel ab."
+    },
+    "reward": {
+      "title": "Belohnung und Folgekapitel",
+      "aliases": ["Auszeichnung", "Nächstes Kapitel"],
+      "body": "Beim ersten Abschluss kann das Spiel eine benannte Auszeichnung festhalten und den Weg in ein bestimmtes nächstes Kapitel anbieten. Eine Auszeichnung ist ein Vermerk über den Erfolg, nicht automatisch ein neuer Inventargegenstand.",
+      "example": "„Alle Briefe zugestellt“ bleibt als Auszeichnung erhalten. Soll man im nächsten Kapitel zusätzlich ein Werkzeug besitzen, gehört das zum [gemeinsamen Besitz](inventory)."
+    },
+    "return": {
+      "title": "Rückkehr in eine Szene",
+      "aliases": ["Wiedersehen", "Erstbesuch"],
+      "body": "Wer durch einen Ausgang zurückkehrt, betritt die Szene erneut. Dafür kann ein anderer Ablauf gelten als beim ersten Besuch. Die Szene kann ihren Bildausschnitt wiederherstellen und bei ihren [Merkern](memory) zwischen Behalten und Zurücksetzen unterscheiden.",
+      "example": "Die geleerte Kiste bleibt leer, die Leselampe erlischt. Ein ausdrücklich gewählter [Eingangspunkt](entrance) kann trotzdem einen anderen Ausschnitt zeigen."
+    },
+    "checkpoint": {
+      "title": "Zwischenstand im Kapitel",
+      "aliases": ["Fortsetzen", "Kapitelwechsel"],
+      "body": "Ein Zwischenstand merkt sich, wo ein Kapitelversuch steht. Beim Weiterführen können Szene, Besitz, Ziele und Blickrichtung wiederhergestellt werden. Das Pausieren mitten im Gespräch ist noch etwas anderes: Beim Schließen des Menüs geht es an derselben Stelle weiter.",
+      "example": "Verlässt du ein unfertiges Kapitel über die Kapitelauswahl und kehrst später in derselben Spielsitzung zurück, kannst du am Zwischenstand weiterspielen. Zum Fortsetzen nach dem Schließen des Spiels dienen [Speicherplätze](save)."
+    },
+    "save": {
+      "title": "Spielstand und Speicherplatz",
+      "aliases": ["Speichern", "Laden", "Automatisches Speichern"],
+      "body": "Ein Speicherplatz bewahrt den bisherigen Weg des Spielers in diesem Browser. Je nach Spiel speichert man selbst oder das Spiel sichert nach abgeschlossenen Handlungen und beim Szenenbeginn automatisch. Beim Laden kehrt man zum gesicherten [Zwischenstand](checkpoint) zurück, nicht mitten in einen gesprochenen Satz.",
+      "example": "„Speichern“ im Studio sichert die Arbeit am Spiel. „Spielstand speichern“ im Spiel sichert den Weg einer Spielerin durch die Geschichte. Die Spielprobe im Studio verwendet nicht ihre normalen Speicherplätze."
+    },
+    "replay": {
+      "title": "Neustart und erneutes Spielen",
+      "aliases": ["Wiederholung"],
+      "body": "Ein Neustart beginnt den aktuellen Kapitelversuch neu. Erneutes Spielen lässt ein bereits abgeschlossenes Kapitel noch einmal erleben. Fortschritt und mitgegebene Dinge des neuen Versuchs sind vom ersten Abschluss getrennt.",
+      "example": "Beim Wiederholen darfst du eine andere Antwort ausprobieren. Die frühere [Auszeichnung](reward) verschwindet dadurch nicht und wird auch nicht ein zweites Mal verliehen."
+    }
+  },
+  "check": {
+    "question": "Für einen Probestart ist die Zustellung bereits als Voraussetzung verfügbar. Hat der Spieler damit die Auszeichnung verdient?",
+    "answer": "Nein. Eine [Startsituation](starting-situation) ermöglicht das Ausprobieren. Für den [Kapitelabschluss](completion) zählen die wirklich erreichten Pflichtziele und die Abschlussbedingung."
+  }
+}

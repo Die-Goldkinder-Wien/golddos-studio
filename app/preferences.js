@@ -11,6 +11,11 @@ if (picker) {
   };
 }
 
-// Setup errors are rendered by PHP. The editor switches language in place in ui.js.
-const setup = document.getElementById('setupPreferences');
-if (setup) setup.elements.ui.onchange = () => setup.requestSubmit();
+// On standalone pages PHP renders the current lesson or setup error in the new language.
+const form = document.querySelector('form[data-page-language]');
+if (form) form.elements.ui.onchange = () => {
+  const action = new URL(form.action);
+  action.hash = location.hash;
+  form.action = action.href;
+  form.requestSubmit();
+};

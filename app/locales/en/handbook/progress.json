@@ -1,0 +1,61 @@
+{
+  "title": "Progress and returning to play",
+  "question": "What counts as earned, what persists on a return visit and what starts over?",
+  "intro": "Players can revisit a room, resume an unfinished chapter or replay one they have completed. Those are three different intentions. Decide what should carry over in each case.",
+  "walk": {
+    "title": "A delivery with an optional discovery",
+    "steps": [
+      "“Deliver the letter” is a required [objective](goal). “Discover the seal” is optional: it adds something to find without holding up the end of the story.",
+      "Handing over the letter marks the required objective as earned. [Chapter completion](completion) can now take place and record a [reward](reward).",
+      "Someone returning just to look for the seal can [replay](replay) the completed chapter. The award for delivering the letter stays on record."
+    ]
+  },
+  "topics": {
+    "goal": {
+      "title": "Task and objective",
+      "aliases": ["Goal", "Required objective", "Optional objective"],
+      "body": "An objective names a piece of chapter progress. An action marks it as earned. Required objectives are needed for completion; optional ones are not. An [event](event) in the current scene can react when the objective is earned.",
+      "example": "“Deliver the letter” is the objective. Deciphering the address might be a [puzzle](puzzle) along the way. Solving that puzzle is not the same as handing over the letter."
+    },
+    "completion": {
+      "title": "Chapter completion",
+      "aliases": ["Completion condition"],
+      "body": "A chapter can end through an explicit action or automatically once the necessary progress has really been earned. An additional [condition](condition) can apply. An objective merely supplied for a test entry does not count towards earned completion.",
+      "example": "The last delivery fulfils the required objective. If you want players to leave deliberately, make “Ready to set off” the final action that closes the chapter."
+    },
+    "reward": {
+      "title": "Reward and next chapter",
+      "aliases": ["Award", "Following chapter"],
+      "body": "At first completion the game can record a named award and offer a particular chapter next. An award records an achievement; it does not automatically add an inventory item.",
+      "example": "“All letters delivered” remains on record. If the player should also own a tool in the next chapter, that belongs to [shared possessions](inventory)."
+    },
+    "return": {
+      "title": "Returning to a scene",
+      "aliases": ["Re-entry", "First visit"],
+      "body": "Coming back through an exit means entering the scene again. A different sequence can run from the one on the first visit. The scene can restore its camera position and choose which [memory switches](memory) persist or reset.",
+      "example": "The emptied chest stays empty, but the reading lamp goes out. An explicitly chosen [entry point](entrance) can still provide a different view."
+    },
+    "checkpoint": {
+      "title": "Chapter checkpoint",
+      "aliases": ["Resume", "Chapter switch"],
+      "body": "A checkpoint remembers where a chapter attempt stands. Continuing it can restore the scene, possessions, objectives and camera. Pausing mid-conversation is different again: closing the menu continues at that very point.",
+      "example": "Leave an unfinished chapter through chapter selection and return later in the same session to continue from its checkpoint. [Save slots](save) are for continuing after closing the game."
+    },
+    "save": {
+      "title": "Saved game and save slot",
+      "aliases": ["Save", "Load", "Autosave"],
+      "body": "A save slot keeps a player's journey in this browser. Depending on the game, players save manually or the game saves automatically after completed actions and when a scene starts. Loading returns the player to the saved [checkpoint](checkpoint), not to the middle of a spoken sentence.",
+      "example": "Save in Studio keeps the author's work on the game. Save game keeps a player's journey through the story. Studio's playtest does not use the player's regular save slots."
+    },
+    "replay": {
+      "title": "Restart and replay",
+      "aliases": ["Play again"],
+      "body": "Restart begins the current chapter attempt again. Replay lets players revisit a chapter they have already completed. The new attempt's progress and supplied belongings are separate from the first completion.",
+      "example": "A replay lets you try another reply. The earlier [award](reward) does not disappear, and it is not awarded a second time."
+    }
+  },
+  "check": {
+    "question": "For a test start the delivery is already available as a prerequisite. Has the player earned the award?",
+    "answer": "No. A [starting situation](starting-situation) makes part of the game available to try. [Chapter completion](completion) depends on genuinely earned required objectives and the completion condition."
+  }
+}

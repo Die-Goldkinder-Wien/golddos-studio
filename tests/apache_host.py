@@ -67,8 +67,12 @@ DocumentRoot "{site.parent}"
             # DirectoryIndex → canonical script directory; the query survives.
             try: urllib.request.urlopen(entry+'?setup=1')
             except urllib.error.HTTPError as error:
-                assert error.code==503 and error.url==entry+'index.php/?setup=1' and b'studio.config.php' in error.read()
+                setup=error.read()
+                assert error.code==503 and error.url==entry+'index.php/?setup=1' and b'studio.config.php' in setup
+                assert b'href="./handbook"' in setup
             else: raise AssertionError('Expected setup instructions before installing the config.')
+            with urllib.request.urlopen(entry+'index.php/handbook?chapter=world') as page:
+                assert page.status==200 and b'<article id="scene"' in page.read()
             paths={'project':root,'engine':engine,'export':tmp/'out','cache':tmp/'cache'}
             def php_path(path):
                 return "'"+str(path).replace('\\','\\\\').replace("'","\\'")+"'"

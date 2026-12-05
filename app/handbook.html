@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="{ui}" data-theme="{theme}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><!-- book-title --></title>
+  <link rel="icon" type="image/svg+xml" href="./brand/GoldDOS-light.svg">
+  <link rel="icon" type="image/svg+xml" media="(prefers-color-scheme: dark)" href="./brand/GoldDOS-dark.svg">
+  <link rel="stylesheet" href="./styles/brand.css">
+  <link rel="stylesheet" href="./styles/controls.css">
+  <link rel="stylesheet" href="./styles/handbook.css">
+  <script type="module" src="./preferences.js"></script>
+</head>
+<body>
+<a class="skip" href="#reading" data-t="handbook.skip"></a>
+<header class="book-bar">
+  <!-- brand -->
+  <nav data-t-aria-label="handbook.navigation">
+    <a href="./handbook" data-t="handbook.overview"></a>
+    <a href="./handbook?index=az" data-t="handbook.index"></a>
+  </nav>
+  <form class="preferences" data-page-language action="./handbook" method="get">
+    <!-- book-state -->
+    <!-- preferences -->
+    <noscript><button type="submit" data-t="common.save"></button></noscript>
+  </form>
+</header>
+<main class="book" id="reading" tabindex="-1">
+  <!-- book-content -->
+</main>
+<footer class="book-footer"><a href="./handbook" data-t="handbook.overview"></a><a href="./" data-t="handbook.toStudio"></a></footer>
+</body></html>

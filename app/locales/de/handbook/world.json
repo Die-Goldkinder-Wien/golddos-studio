@@ -1,0 +1,54 @@
+{
+  "title": "Eine Spielwelt aufbauen",
+  "question": "Wann brauche ich eine neue Szene, wann nur einen anderen Eingang?",
+  "intro": "Denk zuerst an einen Ort, dann an einen Besuch. Der Ort kann derselbe bleiben, obwohl beim nächsten Besuch jemand anderes da ist. In GoldDOS heißt der Ort [Schauplatz](location); den spielbaren Besuch gestaltest du als [Szene](scene).",
+  "walk": {
+    "title": "Ein Raum, zwei Besuche",
+    "steps": [
+      "Ein Bild zeigt einen Lesesaal mit zwei Türen. Dieses Bild wird zum Hintergrund des [Schauplatzes](location). Die gemalten Türen allein führen noch nirgendwohin.",
+      "Beim ersten Besuch liegt ein Brief auf dem Tisch. In der [Szene](scene) legst du fest, dass sich der Brief lesen lässt und die linke Tür als [Ausgang](exit) funktioniert.",
+      "Spielt später ein ganz anderes Gespräch in diesem Raum, kann eine zweite Szene dieselbe Kulisse nutzen. Kommt man bloß durch die andere Tür herein, genügt ein anderer [Eingangspunkt](entrance)."
+    ]
+  },
+  "topics": {
+    "game": {
+      "title": "Spiel",
+      "aliases": ["Abenteuer"],
+      "body": "Das Spiel verbindet alle [Kapitel](chapter) zu einem Abenteuer. Es bestimmt, mit welchem Kapitel man beginnt, wie das [Spielmenü](menu) aussieht und was über Kapitelgrenzen hinweg erhalten bleibt.",
+      "example": "Zwei Kapitel können unterschiedliche Orte und Aufgaben haben, aber denselben Titelbildschirm und dasselbe gemeinsam erworbene Werkzeug."
+    },
+    "chapter": {
+      "title": "Kapitel",
+      "body": "Ein Kapitel ist ein spielbarer Abschnitt mit mindestens einer Szene und einem festgelegten Einstieg. Es kann eigene [Ziele](goal), [Rätsel](puzzle) und ein [Inventar](inventory) haben. Ein Kapitel kann im Spiel auswählbar oder nur zur Bearbeitung direkt zugänglich sein.",
+      "example": "„Ankunft“ beginnt im Vorraum. „Abreise“ beginnt am Ufer. Beide können zusätzlich denselben Markt als Schauplatz verwenden."
+    },
+    "location": {
+      "title": "Schauplatz",
+      "aliases": ["Ort", "Kulisse"],
+      "body": "Der Schauplatz beschreibt den Raum, in dem etwas passieren kann: seine Größe, sein Hintergrundbild und seine [Bildebenen](layer). Welche Figuren anwesend sind und was man tun kann, gehört zur Szene.",
+      "example": "Verwendest du den Lesesaal dreimal und tauschst sein Hintergrundbild aus, sehen alle drei Besuche das neue Bild. Der Brief muss trotzdem nur bei einem Besuch auf dem Tisch liegen."
+    },
+    "scene": {
+      "title": "Szene",
+      "aliases": ["Besuch"],
+      "body": "Eine Szene verbindet genau einen [Schauplatz](location) mit konkreten [Auftritten](appearance), Möglichkeiten zum Handeln und Ereignissen beim Betreten. Zwei Kapitel können dieselbe Szene verwenden. Dann bearbeiten beide denselben Inhalt.",
+      "example": "Für einen völlig anderen Besuch legst du eine eigene Szene am selben Ort an. Soll dagegen nur eine bereits geöffnete Schublade offen bleiben, genügt oft eine [Erinnerung](memory) in derselben Szene."
+    },
+    "starting-situation": {
+      "title": "Startsituation",
+      "aliases": ["Einstiegsprofil", "Startszene"],
+      "body": "Die Startsituation bestimmt, in welcher Szene und unter welchen Voraussetzungen ein Kapitel beginnt. Sie kann Dinge mitgeben, Schalter setzen und Aufgaben als Voraussetzung bereitstellen. Etwas beim Einstieg mitzubringen ist nicht dasselbe, wie es beim Spielen verdient zu haben.",
+      "example": "Für eine Probe kannst du vor der Tür mit Schlüssel beginnen. So lässt sich der Weg dahinter spielen, ohne jedes Mal zuerst den Schlüssel suchen zu müssen. Ein [Spielstand](save) hält dagegen fest, was tatsächlich passiert ist."
+    },
+    "entrance": {
+      "title": "Eingangspunkt",
+      "aliases": ["Eintrittsstelle"],
+      "body": "Der Eingangspunkt legt innerhalb der Zielszene den anfänglichen Bildausschnitt und gegebenenfalls die Position einzelner Auftritte fest. Eine [Startsituation](starting-situation) oder ein [Ausgang](exit) kann diesen Eingang wählen.",
+      "example": "Zwei Türen führen in dieselbe lange Halle. Beim Eintritt durch die Seitentür soll die Kamera rechts beginnen. Dafür brauchst du keine Kopie der Halle."
+    }
+  },
+  "check": {
+    "question": "Zwei Kapitel spielen im selben Raum. Nur beim zweiten Besuch soll eine Person am Fenster stehen. Was würdest du gemeinsam verwenden?",
+    "answer": "Verwende denselben [Schauplatz](location) und gib dem zweiten Besuch eine eigene [Szene](scene). Damit bleibt die Kulisse gemeinsam, der neue Auftritt gehört aber nur zu diesem Besuch."
+  }
+}

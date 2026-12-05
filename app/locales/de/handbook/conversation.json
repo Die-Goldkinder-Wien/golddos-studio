@@ -1,0 +1,49 @@
+{
+  "title": "Gespräche schreiben",
+  "question": "Wer spricht, wo kann man antworten und woran erinnert sich das nächste Gespräch?",
+  "intro": "Für einen Dialog brauchst du zuerst eine Stimme im erzählerischen Sinn: Wer sagt diesen Satz? Dann entscheidest du, ob eine weitere Zeile folgt, der Spieler antwortet oder das Gespräch endet.",
+  "walk": {
+    "title": "Eine Frage verändert die nächste Begegnung",
+    "steps": [
+      "Beim Ansprechen öffnet sich ein [Dialog](dialogue). Die erste [Zeile](line) gehört der Person am Schalter: „Wohin möchtest du?“",
+      "„Zur Werkstatt“ und „Ich sehe mich nur um“ sind zwei [Antworten](reply). Nur die erste führt zur Wegbeschreibung.",
+      "Beim nächsten Gespräch prüfst du, ob die Wegbeschreibung schon vorkam. Dann kann das Gespräch mit „Hast du die Werkstatt gefunden?“ beginnen."
+    ]
+  },
+  "topics": {
+    "speaker": {
+      "title": "Sprechrolle",
+      "aliases": ["Sprecher", "Erzähler"],
+      "body": "Die Sprechrolle ist der Name, der über einer Dialogzeile steht. Sie kann zu einer sichtbaren [Figur](character) gehören, muss es aber nicht. Eine Sprechrolle ist auch keine Tonaufnahme.",
+      "example": "Über einer Ansage steht „Lautsprecher“, obwohl niemand im Raum steht. Soll die Ansage hörbar sein, kannst du zusätzlich einen [Ton](sound) abspielen."
+    },
+    "dialogue": {
+      "title": "Dialog",
+      "aliases": ["Gespräch", "Unterhaltung"],
+      "body": "Ein Dialog verbindet Zeilen zu einer Unterhaltung. Er hat einen Anfang, kann je nach Voraussetzung an einer anderen Stelle beginnen und kann nach seinem Abschluss einen Ablauf ausführen. Mehrere Auftritte können dasselbe Gespräch verwenden.",
+      "example": "Für dieselbe Auskunft an zwei Schaltern reicht ein gemeinsamer Dialog. Soll eine Begegnung anders verlaufen, kannst du diesem [Auftritt](appearance) ein eigenes Gespräch geben."
+    },
+    "line": {
+      "title": "Gesprächszeile",
+      "aliases": ["Dialogzeile", "Rede"],
+      "body": "Eine Zeile verbindet eine [Sprechrolle](speaker) mit einem [Spieltext](game-text). Vor oder nach ihr können Handlungen stattfinden. Danach folgt entweder eine weitere Zeile, eine Auswahl oder das Ende.",
+      "example": "Vor „Sieh hier“ wandert die Kamera zum Plan. Während die Figur spricht, kann sie eine passende [Haltung](pose) zeigen. Für den nächsten Satz darf die Sprechrolle wechseln."
+    },
+    "reply": {
+      "title": "Antwort und Gesprächszweig",
+      "aliases": ["Antwortmöglichkeit", "Verzweigung", "Dialogbaum"],
+      "body": "Eine Antwort ist eine Auswahl des Spielers. Sie kann zu einer anderen Zeile führen und dabei etwas bewirken. Eine [Bedingung](condition) kann festlegen, ob diese Antwort überhaupt angeboten wird.",
+      "example": "„Hier ist dein Brief“ wird nur mit Brief angeboten. Die gewählte Antwort kann den Brief [übergeben](using) und zum Dank führen. Das Anzeigen der Antwort allein übergibt noch nichts."
+    },
+    "conversation-memory": {
+      "title": "Gesprächserinnerung",
+      "aliases": ["Schon gefragt", "Gesprächseinstieg"],
+      "body": "Das Spiel kann prüfen, ob der Spieler ein Gespräch schon geführt oder eine bestimmte [Zeile](line) erreicht hat. Damit kannst du eine neue Begrüßung wählen oder eine [Antwort](reply) freischalten. Du brauchst nicht für jede frühere Frage einen eigenen Merker.",
+      "example": "Wer nach dem Weg gefragt hat, bekommt beim Wiedersehen eine Rückfrage. Wer das Thema noch nicht erreicht hat, hört die gewöhnliche Begrüßung."
+    }
+  },
+  "check": {
+    "question": "Du brauchst für drei Durchsagen denselben Namen über dem Text. Musst du dafür dreimal eine Figur in den Raum stellen?",
+    "answer": "Nein. Verwende dieselbe [Sprechrolle](speaker) für die betreffenden Zeilen. Sichtbare [Auftritte](appearance) brauchst du nur, wenn tatsächlich etwas in der Szene stehen soll."
+  }
+}

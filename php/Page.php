@@ -14,7 +14,7 @@ function languageOptions(string $current): string {
 }
 
 /** Render Studio-owned markup. Apply both personal preferences before first paint. */
-function servePage(string $file, string $setupError = ''): never {
+function servePage(string $file, string $setupError = '', array $slots = []): never {
     $language = uiLanguage();
     $theme = $_COOKIE['golddos_studio_theme'] ?? 'dark';
     if (!in_array($theme, ['dark','light','system'], true)) $theme = 'dark';
@@ -37,6 +37,7 @@ function servePage(string $file, string $setupError = ''): never {
         fn($m) => $m[0].escaped(ui($m[1])), $page);
     header('Content-Type: text/html; charset=utf-8');
     header('Content-Language: '.$language);
-    echo str_replace('<!-- setup-error -->', escaped($setupError), $page);
+    // Insert server-rendered slots last, so user text never becomes template markup.
+    echo strtr($page, ['<!-- setup-error -->'=>escaped($setupError)] + $slots);
     exit;
 }

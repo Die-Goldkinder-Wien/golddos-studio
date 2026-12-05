@@ -1,0 +1,73 @@
+{
+  "title": "Etwas geschehen lassen",
+  "question": "Was setzt einen Ablauf in Gang, und warum reagiert dasselbe Ding später anders?",
+  "intro": "Beschreibe eine Begegnung in drei kurzen Sätzen: Wann beginnt sie? Was muss dafür zutreffen? Was geschieht dann? Damit hast du [Auslöser](trigger), [Bedingung](condition) und [Aktion](action) bereits voneinander getrennt.",
+  "walk": {
+    "title": "Eine Klingel, die beim zweiten Mal schweigt",
+    "steps": [
+      "Der Klick auf die Klingel ist der Anlass. Ihre [Aktion](action) startet ein [Ereignis](event).",
+      "Der Ablauf spielt einen Ton und setzt den [Merker](memory) „Schon geklingelt“. Der Ton ist vorbei; die Erinnerung bleibt.",
+      "Die Klingel bleibt sichtbar. Ist der Merker gesetzt, ist die Handlung nicht mehr verfügbar. Der Satz „Drinnen hat dich schon jemand gehört“ erklärt, warum."
+    ]
+  },
+  "topics": {
+    "trigger": {
+      "title": "Auslöser",
+      "aliases": ["Anlass", "Beim Betreten"],
+      "body": "Ein Auslöser bezeichnet den Moment, in dem etwas beginnen darf. Das kann ein Klick, der erste Besuch, eine Rückkehr, ein Neueinstieg oder das Erreichen eines Ziels in der betreffenden Szene sein. Der Zeitpunkt allein beschreibt noch nicht die Handlung.",
+      "example": "Soll die Begrüßung nur beim ersten Betreten erklingen, gehört sie zum ersten Besuch. Beim [Fortsetzen](save) nach einer Pause soll die Geschichte nicht noch einmal von vorne beginnen."
+    },
+    "action": {
+      "title": "Aktion",
+      "aliases": ["Handlung", "Anklicken"],
+      "body": "Eine Aktion ist das, was das Spiel tut: eine Meldung zeigen, ein [Gespräch](dialogue) beginnen, eine [Detailansicht](inspection) öffnen oder die Szene wechseln. Sie kann auch einen ganzen [Ablauf](event) starten.",
+      "example": "Die Aufschrift „Betrachten“ ist nur das Versprechen an den Spieler. Eine Aktion muss es einlösen, etwa indem sie das Blatt so groß zeigt, dass die Notiz lesbar wird."
+    },
+    "verbs": {
+      "title": "Weitere Handlungen",
+      "aliases": ["Verben", "Alternative Aktion"],
+      "body": "Ein Auftritt kann neben seiner üblichen Klickaktion weitere Möglichkeiten mit eigenen Beschriftungen anbieten. Eine Möglichkeit kann an eine [Bedingung](condition) oder an einen bestimmten [Gegenstand](using) gebunden sein.",
+      "example": "Am Pult gibt es „Ansehen“ und „Hebel ziehen“. „Kurbel einsetzen“ ist nur sinnvoll, wenn die passende Kurbel im Inventar ausgewählt ist."
+    },
+    "event": {
+      "title": "Ereignis und Ablauf",
+      "aliases": ["Ereignis", "Schrittfolge"],
+      "body": "Ein Ereignis fasst mehrere Handlungen und Veränderungen zu einem benannten Ablauf zusammen. Schritte haben eine Reihenfolge und können weitere Ereignisse aufrufen. Ein Ereignis kann auf einmal pro Kapitelversuch oder einmal je Szene begrenzt sein.",
+      "example": "„Vorhang auf“ lenkt zuerst den [Blick](camera) zur Bühne, spielt dann eine Bewegung und gibt schließlich den Weg frei. Soll während der Bewegung auch ein Ton laufen, gehört beides in denselben [gleichzeitigen Schritt](timing)."
+    },
+    "condition": {
+      "title": "Bedingung",
+      "aliases": ["Voraussetzung", "Spielregel"],
+      "body": "Eine Bedingung stellt eine Frage über die Spielwelt. Besitzt der Spieler etwas? Kam eine bestimmte [Gesprächsstelle](conversation-memory) schon vor? Ist ein [Ziel](goal) erreicht? Du kannst verlangen, dass mehrere Antworten gleichzeitig stimmen, dass mindestens eine stimmt oder dass etwas noch nicht geschehen ist.",
+      "example": "„Hat den Schlüssel UND kennt das Losungswort“ ist strenger als „Hat den Schlüssel ODER kennt das Losungswort“. Das Prüfen verbraucht den Schlüssel nicht."
+    },
+    "memory": {
+      "title": "Merker",
+      "aliases": ["Schalter", "Erinnerung"],
+      "body": "Ein Merker hält ein Ja oder Nein fest. Eine Handlung setzt ihn; eine Bedingung kann ihn später abfragen. Ein Kapitelschalter gilt über dessen Szenen hinweg. Bei einem Merker einer Szene kannst du bestimmen, ob er beim erneuten Betreten erhalten bleibt oder auf seinen Anfangswert zurückkehrt.",
+      "example": "„Riegel gelöst“ bleibt bei der Rückkehr wahr. „Licht gerade eingeschaltet“ darf beim nächsten Besuch wieder falsch sein. Für eine Anzahl oder eine Auswahl nimmst du einen [Spielwert](value)."
+    },
+    "value": {
+      "title": "Spielwert",
+      "aliases": ["Zähler", "Variable"],
+      "body": "Ein Spielwert speichert eine Zahl, ein Ja oder Nein oder einen Text für das Kapitel oder das ganze Spiel. Du gibst einen Anfangswert vor und kannst den Wert prüfen, setzen oder zurücksetzen. Zahlen lassen sich erhöhen oder verringern; Grenzen oder erlaubte Antworten halten die Auswahl übersichtlich.",
+      "example": "Nach jeder Lieferung wächst „Gelieferte Pakete“ um eins. Dieselbe Zahl kann eine [Meldung](message) ausfüllen und entscheiden, ob ein Ziel erreicht werden kann."
+    },
+    "availability": {
+      "title": "Sichtbarkeit und Benutzbarkeit",
+      "aliases": ["Gesperrt", "Ausblenden"],
+      "body": "Unsichtbar heißt: Ein Ziel ist nicht zu sehen und nicht anwählbar. Nicht benutzbar heißt: Es bleibt sichtbar, aber seine Handlung ist gesperrt. Beide Entscheidungen können von unterschiedlichen [Bedingungen](condition) abhängen.",
+      "example": "Eine verschlossene Tür soll im Raum bleiben. Sperre ihren Durchgang und erkläre „Von innen verriegelt“. Einen bereits eingesammelten Schlüssel möchtest du dagegen meist ganz ausblenden."
+    },
+    "message": {
+      "title": "Meldung",
+      "aliases": ["Rückmeldung", "Statusmeldung"],
+      "body": "Eine Meldung ist eine kurze Nachricht an den Spieler. Sie braucht keine [Sprechrolle](speaker), wartet nicht auf eine Antwort und kann aktuelle Spielwerte in den Text einsetzen. Für ein Gespräch mit mehreren Zeilen ist ein Dialog die bessere Wahl.",
+      "example": "„Die Schublade klemmt“ genügt beim ersten Versuch. Soll die Spielerin fragen können, wer den Schrank zuletzt geöffnet hat, beginnt dort ein [Dialog](dialogue)."
+    }
+  },
+  "check": {
+    "question": "„Der Spieler besitzt die Kurbel“ und „Der Spieler erhält die Kurbel“ klingen ähnlich. Welcher Satz verändert die Spielwelt?",
+    "answer": "Nur „erhält“ verändert den [Besitz](inventory). „Besitzt“ ist eine [Bedingung](condition): Sie liest, was schon wahr ist. Wer beides trennt, kann dieselbe Voraussetzung an mehreren Stellen prüfen."
+  }
+}

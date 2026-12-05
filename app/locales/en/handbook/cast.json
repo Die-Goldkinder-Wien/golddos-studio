@@ -1,0 +1,85 @@
+{
+  "title": "Populate a scene",
+  "question": "What is on stage, what can players use, and what belongs to this visit alone?",
+  "intro": "A painted lamp, a lamp you can switch on and a lamp in your bag are three different things. Start with what the player should be able to do. There are five roles for things you place: character, object, collectible, area and exit.",
+  "walk": {
+    "title": "What does a painted door need?",
+    "steps": [
+      "The door is already visible in the background. To let players go through it, place an [exit](exit) over it and set its [clickable area](hit-area).",
+      "Choose the destination [scene](scene). If players should arrive by the side door, link the appropriate [entry point](entrance).",
+      "If a key is required, use a [condition](condition) to check the player's [inventory](inventory). Keep the door visible and explain why it cannot be used yet: “Locked”."
+    ]
+  },
+  "topics": {
+    "character": {
+      "title": "Character",
+      "aliases": ["Person", "NPC"],
+      "body": "A character is a person or creature the player encounters in a scene. Its appearance, movement and click action all help portray it. A [speaker](speaker) determines the name shown on a line of dialogue.",
+      "example": "Someone at a window might just wave. The player can talk to them once their [action](action) opens a dialogue."
+    },
+    "object": {
+      "title": "Object",
+      "aliases": ["Scene object", "Prop"],
+      "body": "An object stays in the scene to be examined or operated there. It can have a default action and offer [other actions](verbs) too.",
+      "example": "A lamp stays on the table. “Examine” describes it; “Switch on” changes what the player can see."
+    },
+    "collectible": {
+      "title": "Collectible",
+      "aliases": ["Pickup", "Pick up"],
+      "body": "A collectible is the thing the player discovers out in the world. Its [action](action) decides whether picking it up gives the player an [inventory item](item), and which one.",
+      "example": "A key on the floor is not yet a key in the bag. After pickup you can remember that it was collected and hide its appearance on the floor."
+    },
+    "area": {
+      "title": "Area",
+      "aliases": ["Interactive spot"],
+      "body": "An area gives meaning to part of a picture. Use one for something to inspect in place, such as an inscription already painted on a wall. Its [clickable area](hit-area) marks the spot.",
+      "example": "Clicking the inscription opens a readable [detail view](inspection). The lettering need not be a separate movable object in front of the wall."
+    },
+    "exit": {
+      "title": "Exit",
+      "aliases": ["Door", "Scene change"],
+      "body": "An exit leads to another [scene](scene) in the same chapter. Its destination tells you where you are going; the [entry point](entrance) tells you where the next visit starts within that scene.",
+      "example": "A gate should open only after a task is complete. A [condition](condition) governs access. A [message](message) explains the closed gate. The picture alone does neither."
+    },
+    "template": {
+      "title": "Template",
+      "aliases": ["Character template"],
+      "body": "A template holds shared properties such as the base image, size and usual action. Several [appearances](appearance) can use the same template. A property explicitly changed on one appearance stays different there.",
+      "example": "Give a recurring character new artwork and the appearances that use the template's image pick it up. To change just one conversation, edit that appearance."
+    },
+    "appearance": {
+      "title": "Appearance in a scene",
+      "aliases": ["Placed object"],
+      "body": "An appearance is the particular character or thing present in a specific scene. You set its position here and can give it properties different from its [template](template). You can also have a scene object that is unique to this one place.",
+      "example": "One character greets you in the first room and asks for help in the second. The artwork is shared; the two actions belong to their respective appearances."
+    },
+    "placement": {
+      "title": "Placement",
+      "aliases": ["Position", "Drawing order"],
+      "body": "Placement gives an [appearance](appearance) its position, size, rotation and the point by which its image is aligned. Drawing order and depth determine what appears in front of or behind something else.",
+      "example": "Align a standing character by their feet. If their hand should disappear behind a table, check the drawing order before making the character smaller."
+    },
+    "hit-area": {
+      "title": "Clickable area",
+      "aliases": ["Hotspot", "Hit area"],
+      "body": "A clickable area determines where a click or tap hits a target. It can be a rectangle or follow an outline made of several corner points. Where targets overlap, one can take priority.",
+      "example": "A large picture contains a narrow ladder. Make just the rungs clickable so that clicking beside them still hits the wall. This is different from the [walking area](walker)."
+    },
+    "walker": {
+      "title": "Player character and walking area",
+      "aliases": ["Walkable ground", "Walker"],
+      "body": "A scene can have a visible player character who moves at a chosen speed within a rectangular walking area. Other characters in the scene do not automatically become player-controlled.",
+      "example": "The floor is walkable, the wall is not. A switch on the wall can still have a [clickable area](hit-area)."
+    },
+    "approach": {
+      "title": "Approach point",
+      "aliases": ["Walking to a target"],
+      "body": "For a target with an approach point, the [player character](walker) first walks within reach. Only then does the action take place. Targets without this requirement can act immediately.",
+      "example": "When the player clicks a lever, the character should stand in front of the console, not on the lever. The standing point is on the floor; the [clickable area](hit-area) belongs to the lever."
+    }
+  },
+  "check": {
+    "question": "A click hits the crate, but the character walks to the wrong spot. What would you check first?",
+    "answer": "The [clickable area](hit-area) already works. Check the [approach point](approach) and whether it is reachable from the walking area."
+  }
+}

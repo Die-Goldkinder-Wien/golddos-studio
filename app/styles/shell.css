@@ -17,6 +17,12 @@
   box-shadow: 4px 4px 0 var(--gd-shadow); background: var(--gd-surface);
 }
 .menu button { display: block; width: 100%; text-align: start; font-weight: 400; background: transparent; border-color: transparent; }
+.menu a {
+  display: flex; align-items: center; min-height: var(--gd-control); padding: 8px 12px;
+  border: 1px solid transparent; color: var(--gd-text); text-decoration: none; line-height: 1.35;
+}
+.menu a:hover { background: var(--gd-raised); border-color: var(--gd-gold-deep); }
+.menu a[target="_blank"]::after { content: "↗"; margin-inline-start: auto; color: var(--gd-muted); }
 .menu hr { border: 0; border-top: 1px solid var(--gd-border); margin: 4px; }
 .preferences { grid-area: prefs; margin-inline-start: auto; }
 .savegroup { grid-area: save; justify-content: flex-end; gap: 12px; }

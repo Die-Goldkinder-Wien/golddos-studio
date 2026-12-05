@@ -1,0 +1,49 @@
+{
+  "title": "Write conversations",
+  "question": "Who speaks, when can players answer and what does the next conversation remember?",
+  "intro": "Start with a voice in the storytelling sense: who says this sentence? Then decide whether another line follows, the player gets a choice or the conversation ends.",
+  "walk": {
+    "title": "One question changes the next encounter",
+    "steps": [
+      "Speaking to someone opens a [dialogue](dialogue). The first [line](line) belongs to the person behind the counter: “Where are you headed?”",
+      "“To the workshop” and “Just looking around” are two [replies](reply). Only the first leads to directions.",
+      "Next time, check whether the player already heard the directions. The conversation can then start with “Did you find the workshop?”"
+    ]
+  },
+  "topics": {
+    "speaker": {
+      "title": "Speaker",
+      "aliases": ["Speaking role", "Narrator"],
+      "body": "A speaker supplies the name shown above a dialogue line. The role may belong to a visible [character](character), but it does not have to. A speaker is not a sound recording either.",
+      "example": "An announcement is labelled “Loudspeaker” even though nobody is in the room. To make it audible as well, play a [sound](sound)."
+    },
+    "dialogue": {
+      "title": "Dialogue",
+      "aliases": ["Conversation", "Talk"],
+      "body": "A dialogue connects lines into a conversation. It has a starting point, can begin elsewhere when a prerequisite is met and can run a sequence on completion. Several appearances may use the same conversation.",
+      "example": "Two counters giving the same directions can share a dialogue. For a different encounter, give that [appearance](appearance) its own conversation."
+    },
+    "line": {
+      "title": "Dialogue line",
+      "aliases": ["Speech", "Spoken line"],
+      "body": "A line pairs a [speaker](speaker) with [game text](game-text). Actions can take place before or after it. Another line, a choice or the end of the dialogue follows.",
+      "example": "Before “Look here”, the camera turns towards a map. The character can use a [speaking pose](pose) during the line. The next sentence can have a different speaker."
+    },
+    "reply": {
+      "title": "Reply and branch",
+      "aliases": ["Answer choice", "Dialogue branch", "Dialogue tree"],
+      "body": "A reply is a choice made by the player. It can lead to a different line and cause something to happen along the way. A [condition](condition) can determine whether a reply is offered at all.",
+      "example": "“Here is your letter” is only offered if the player has the letter. Choosing it can [hand over](using) the letter and lead to a thank-you. Merely displaying the choice does not hand anything over."
+    },
+    "conversation-memory": {
+      "title": "Conversation memory",
+      "aliases": ["Already asked", "Conversation opening"],
+      "body": "The game can check whether the player already had a conversation or reached a particular [line](line). Use this to choose a new greeting or unlock a [reply](reply). You do not need a separate memory switch for every previous question.",
+      "example": "Someone who asked for directions gets a follow-up question on their return. Someone who has not reached that topic hears the usual greeting."
+    }
+  },
+  "check": {
+    "question": "Three announcements need the same name above the text. Do you have to place three characters in the room?",
+    "answer": "No. Use the same [speaker](speaker) for those lines. You only need visible [appearances](appearance) when something actually belongs in the scene."
+  }
+}

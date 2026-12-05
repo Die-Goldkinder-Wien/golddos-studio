@@ -1,0 +1,61 @@
+{
+  "title": "Das Spiel lesbar und bedienbar machen",
+  "question": "Wie finden Spieler die richtige Handlung und verstehen sie auch in einer anderen Sprache?",
+  "intro": "Spieler sehen deine Entscheidungen durch Bilder, Texte und Bedienelemente. Ein beschrifteter Knopf und ein Klick ins Bild können dieselbe Handlung auslösen. Gestalte beides so, dass die Absicht erkennbar ist, bevor man klickt.",
+  "walk": {
+    "title": "Eine Handlung, zwei Wege dorthin",
+    "steps": [
+      "Am Tisch befindet sich ein feines Siegel. Neben der [Klickfläche](hit-area) steht die beschriftete Handlung „Siegel betrachten“ zur Verfügung.",
+      "Auf einem kleinen Bildschirm kannst du die Handlungen ins [Spielmenü](menu) legen. Die Wirkung bleibt dieselbe: Es öffnet sich die [Detailansicht](inspection).",
+      "Wechsle die [Spielsprache](translation) und prüfe, ob Beschriftung, Bild und Erklärung immer noch zusammenpassen."
+    ]
+  },
+  "topics": {
+    "game-text": {
+      "title": "Spieltext",
+      "aliases": ["Beschriftung", "Platzhalter"],
+      "body": "Namen, Dialogzeilen, Meldungen, Aufgaben, Hinweise und Knopfbeschriftungen sind Spieltexte. Eine [Meldung](message) kann Platz für einen aktuellen [Spielwert](value) lassen. So kann das Spiel die passende Einzahl oder Mehrzahl wählen oder eine Uhrzeit so schreiben, wie die Spieler sie kennen.",
+      "example": "Aus derselben Meldung werden „Noch ein Brief“ und „Noch drei Briefe“. Beim Übersetzen darf der Platz für die Anzahl an eine andere Stelle im Satz rücken."
+    },
+    "translation": {
+      "title": "Übersetzung und Spielsprache",
+      "aliases": ["Sprachfassung", "Standardsprache"],
+      "body": "[Spieltexte](game-text) und bei Bedarf auch [Medien](media) können eigene Sprachfassungen haben. Lege fest, in welchen Sprachen das fertige Spiel vollständig lesbar sein soll. In einer zusätzlichen Sprache kann für eine fehlende Zeile der Text der Standardsprache erscheinen. Beim Sprachwechsel bleibt der Spieler an seiner Stelle in der Geschichte.",
+      "example": "Du kannst Studio auf Deutsch bedienen und englische Dialogzeilen schreiben. Das erste bestimmt die Sprache deiner Werkzeuge, das zweite die Sprache, die später im Spiel erscheint."
+    },
+    "title-screen": {
+      "title": "Titelbildschirm",
+      "aliases": ["Spielstart", "Hauptmenü"],
+      "body": "Der Titelbildschirm ist der Einstieg ins Spiel. „Start“ führt zum vorgesehenen Anfang. Je nach Gestaltung kann man auch ein zugängliches [Kapitel](chapter) wählen, einen [Spielstand](save) laden oder ein Untermenü über dem Titel öffnen.",
+      "example": "Wird die Sprachwahl als Seitenmenü eingeblendet, darf das Titelbild sichtbar bleiben. Die Kapitelauswahl führt zu den spielbaren Kapiteln, nicht zu jeder Bearbeitungsansicht im Studio."
+    },
+    "play-display": {
+      "title": "Spielanzeige",
+      "aliases": ["Aktionsleiste", "Anzeige über der Szene", "HUD"],
+      "body": "Zur Spielanzeige gehören der Szenentitel, die Liste der möglichen [Aktionen](action), Meldungen, Gesprächszeilen und der Zugang zum [Menü](menu). Dafür kannst du Platz neben der Szene reservieren oder die Anzeige über das Bild legen. Einzelne Teile lassen sich passend zur Spielsituation einblenden.",
+      "example": "Soll ein plötzlich erscheinender Text das Ziel unter dem Mauszeiger nicht verschieben, lege die Anzeige über die Szene. Lass den entscheidenden Bildbereich dabei unbedeckt."
+    },
+    "button": {
+      "title": "Schaltfläche und Direktzugriff",
+      "aliases": ["Button", "Menüknopf"],
+      "body": "Eine Schaltfläche braucht eine verständliche Beschriftung und kann ein Symbol tragen. Sie kann eine eingebaute Bedienhandlung wie Fortsetzen anbieten, eine Menüseite öffnen oder eine Spielhandlung starten. Ein Direktzugriff macht einen häufigen Weg kürzer.",
+      "example": "Ein Beutelsymbol mit dem Namen „Inventar“ führt direkt zum [Gepäck](inventory). Du kannst festlegen, dass eine eigene Handlung nur in der passenden Szene [sichtbar oder benutzbar](availability) ist."
+    },
+    "menu": {
+      "title": "Spielmenü und Unterseite",
+      "aliases": ["Pausenmenü", "Menüseite"],
+      "body": "Menüseiten ordnen Schaltflächen und können als Seitenmenü erscheinen. Je nach Spiel führen sie etwa zu Kapiteln, Aufgaben, Inventar, Hinweisen, Spielständen, Sprache, Ton oder Vollbild. Beim Pausieren ruht die laufende Begegnung.",
+      "example": "Der Spieler liest gerade zwei [Antwortmöglichkeiten](reply), öffnet das Menü und schließt es wieder. Er soll dieselbe Auswahl vorfinden, statt die Unterhaltung neu beginnen zu müssen."
+    },
+    "layout": {
+      "title": "Gestaltung und Bedienung",
+      "aliases": ["Kleiner Bildschirm", "Tastatur", "Berührung"],
+      "body": "Farben, Schrift, Anordnung und getrennte Einstellungen für schmale Fenster prägen das Aussehen des Spiels. Für kleine Ziele können Berührungen mehr Spielraum bekommen. Beschriftete Handlungen machen Ziele auch ohne Maus erreichbar. Dekorative Bewegungen dürfen zurücktreten, ohne dass Hinweise verloren gehen.",
+      "example": "Teste ein kleines Siegel mit der Tastatur, auf schmalem Bildschirm und ohne Ton. Ist das winzige Glitzern schwer zu erkennen, biete zusätzlich eine beschriftete [Schaltfläche](button) „Siegel betrachten“ an."
+    }
+  },
+  "check": {
+    "question": "Eine englischsprachige Spielerin öffnet das Inventar auf einem kleinen Bildschirm. Welche drei Dinge müssen noch zusammenpassen?",
+    "answer": "Die [Beschriftung](game-text) muss verständlich sein, der [Menüweg](menu) erreichbar und der [Gegenstand](item) derselbe wie in jeder anderen Sprachfassung. Die Sprache der Studio-Oberfläche spielt dafür keine Rolle."
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "title": "Use items and solve puzzles",
+  "question": "How does a find become a possession, a pair of items become a tool, or an idea become a solution?",
+  "intro": "Imagine a loose photograph and an empty frame. The photograph on a shelf is different from the one in your bag. Even when you own both pieces, the game needs a rule to decide what happens when you put them together.",
+  "walk": {
+    "title": "From a find to a framed picture",
+    "steps": [
+      "The photograph on the shelf is a [collectible](collectible). Its action adds the photograph to your [inventory](inventory).",
+      "A [combination](combination) pairs the photograph with the frame. You decide which parts are consumed and whether the finished picture is added.",
+      "Hanging the picture on a hook is [using an item on a target](using). The intended response follows only once the [solution condition](puzzle) is met."
+    ]
+  },
+  "topics": {
+    "item": {
+      "title": "Inventory item",
+      "aliases": ["Portable item"],
+      "body": "An inventory item describes a kind of possession: its name, description, properties and any action for examining it. It can also set whether it may be transferred or removed and how many copies may exist.",
+      "example": "A key can have a description even when there is no key in the bag. A [starting situation](starting-situation) or an action has to give the player an actual one."
+    },
+    "item-state": {
+      "title": "Item state",
+      "aliases": ["Condition of an item"],
+      "body": "A possession can change state while remaining in the same hands. A [condition](condition) can check an item's state as well as its kind.",
+      "example": "An empty bottle and a full bottle can be the very same object. Filling it changes its state; no second bottle needs to appear."
+    },
+    "inventory": {
+      "title": "Inventory and ownership",
+      "aliases": ["Bag", "Owner", "Quantity"],
+      "body": "The inventory records which [items](item) exist, who holds them and how many there are. A chest or another person can hold things as well as the player. A full chest cannot take another item. Some possessions stay in one chapter; others travel with the player through several chapters.",
+      "example": "A key in a chest exists in the game but is not yet in the player's possession. Handing it over changes its owner; consuming an item reduces the quantity."
+    },
+    "using": {
+      "title": "Use an item on a target",
+      "aliases": ["Use", "Hand over"],
+      "body": "Here a carried item meets something in the scene. Selecting the item in the inventory can show what it can do at this location. The target needs a matching [action](verbs). You decide whether the item changes hands, gets used up or stays in the bag.",
+      "example": "“Use key on lock” can unlock a door without making the key disappear. “Hand over letter”, by contrast, should actually change its owner."
+    },
+    "combination": {
+      "title": "Combination",
+      "aliases": ["Recipe", "Combine"],
+      "body": "In a combination the player selects two inventory items. A matching rule determines the outcome and any prerequisites. Simply selecting the two ingredients does not consume them.",
+      "example": "A photograph and a frame make a framed picture. Both pieces are already in the bag. Unlike [using an item on a target](using), this requires no matching hook, table or other object in the scene."
+    },
+    "inspection": {
+      "title": "Detail view",
+      "aliases": ["Close-up", "Inspection"],
+      "body": "A detail view suspends interaction with the scene and gives an object or a control panel room of its own. It can show text, a picture or a [model](model) the player can turn. Closing it returns to the encounter from which it was opened.",
+      "example": "A book on a table opens large enough to read. Turning its pages needs neither a new location nor an exit."
+    },
+    "detail-page": {
+      "title": "Detail page and input",
+      "aliases": ["Control panel", "Text input"],
+      "body": "A [detail view](inspection) can have several pages. Buttons or marked spots move to another page or cause actions. A text field can route expected answers to a particular page and offer a retry for other answers.",
+      "example": "A panel asks for a word. The right answer opens the next page. When reopened, a view can begin at the start or at the last retained page."
+    },
+    "puzzle": {
+      "title": "Puzzle",
+      "aliases": ["Solution", "Solution condition"],
+      "body": "A puzzle combines a prerequisite, feedback for an incomplete attempt and a sequence for success. When the player attempts a solution, the game checks the prerequisite. You can later check whether the puzzle was solved; its success is not awarded over and over.",
+      "example": "Two mirrors must be aligned before a signal arrives. Individual actions adjust the mirrors. The [objective](goal) “Receive the signal” can be earned as a consequence of solving the puzzle."
+    },
+    "hint": {
+      "title": "Hint",
+      "aliases": ["Puzzle help", "Tip"],
+      "body": "A hint helps players think of their next step when they ask. Hints can become available with progress and appear in a useful order. Reading a hint neither solves the [puzzle](puzzle) nor grants a reward.",
+      "example": "“Where does the light fall?” first draws the eye. A second hint about the opposite mirror only becomes useful once one mirror is already aligned."
+    }
+  },
+  "check": {
+    "question": "The key is in the inventory. Does that automatically open every door?",
+    "answer": "No. [Ownership](inventory) is simply a fact. The [target](using) needs a matching action and, if appropriate, a condition that checks for this particular key."
+  }
+}

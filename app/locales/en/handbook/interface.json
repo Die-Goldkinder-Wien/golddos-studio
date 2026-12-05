@@ -1,0 +1,61 @@
+{
+  "title": "Make the game readable and usable",
+  "question": "How do players find the right action and understand it in another language?",
+  "intro": "Players experience your decisions through pictures, text and controls. A labelled button and a click on the picture can perform the same action. Make the intention clear before someone has to click.",
+  "walk": {
+    "title": "One action, two ways to reach it",
+    "steps": [
+      "A small seal lies on a table. Besides its [clickable area](hit-area), there is a labelled action, “Examine seal”.",
+      "On a small screen you can move the action list into the [game menu](menu). The effect stays the same: a [detail view](inspection) opens.",
+      "Switch the [game language](translation) and check whether label, picture and explanation still make sense together."
+    ]
+  },
+  "topics": {
+    "game-text": {
+      "title": "Game text",
+      "aliases": ["Label", "Placeholder"],
+      "body": "Names, dialogue lines, messages, objectives, hints and button labels are all game text. A [message](message) can leave space for a current [game value](value). The game can choose the right singular or plural form or display a time in the format players know.",
+      "example": "One message yields “One letter left” and “Three letters left”. In translation the space for the count may move to another part of the sentence."
+    },
+    "translation": {
+      "title": "Translation and game language",
+      "aliases": ["Language version", "Default language"],
+      "body": "[Game text](game-text) and, where needed, [media](media) can have separate language versions. Decide which languages need a complete translation for the finished game. In an additional language, a missing line can use the default language instead. Switching language keeps the player at the same point in the story.",
+      "example": "You can use Studio in English while writing German dialogue. One choice determines the language of your tools; the other determines what will appear in the game."
+    },
+    "title-screen": {
+      "title": "Title screen",
+      "aliases": ["Game start", "Main menu"],
+      "body": "The title screen is the entrance to the game. Start takes players to the intended beginning. Depending on the design, they can also choose an accessible [chapter](chapter), load a [saved game](save) or open a submenu over the title.",
+      "example": "A language drawer can appear over the title picture without replacing it. Chapter selection leads to playable chapters, not to all the editing views available in Studio."
+    },
+    "play-display": {
+      "title": "In-game display",
+      "aliases": ["Action strip", "On-screen display", "HUD"],
+      "body": "The display includes the scene title, the list of available [actions](action), messages, dialogue lines and access to the [menu](menu). Reserve space around the scene for these elements or place them over the picture. Individual parts can be shown when they are relevant to the situation.",
+      "example": "If a message should not shift a target from beneath the pointer, place the display over the scene. Keep the important part of the picture uncovered."
+    },
+    "button": {
+      "title": "Button and shortcut",
+      "aliases": ["Menu button", "Direct access"],
+      "body": "A button needs a meaningful label and can have an icon. It can offer a built-in command such as Resume, open a menu page or start a game action. A shortcut shortens a frequently used route.",
+      "example": "A bag icon named “Inventory” opens the player's [belongings](inventory) directly. You can make a custom action [visible or usable](availability) only in the appropriate scene."
+    },
+    "menu": {
+      "title": "Game menu and submenu",
+      "aliases": ["Pause menu", "Menu page"],
+      "body": "Menu pages organise buttons and can open as drawers. Depending on the game, they can lead to chapters, objectives, inventory, hints, saved games, language, audio or fullscreen. Pausing holds the current encounter in place.",
+      "example": "The player is reading two [reply choices](reply), opens the menu and closes it again. The same choice should be waiting rather than the conversation starting from the beginning."
+    },
+    "layout": {
+      "title": "Appearance and input",
+      "aliases": ["Small screen", "Keyboard", "Touch"],
+      "body": "Colours, fonts, arrangement and separate settings for narrow windows shape the game's presentation. Small targets can allow more room for touch. Labelled actions make targets reachable without a mouse. Decorative movement can be reduced without losing essential clues.",
+      "example": "Try examining a small seal using the keyboard, on a narrow screen and with the sound off. If the tiny glint is hard to spot, offer a labelled [button](button), “Examine seal”, as well."
+    }
+  },
+  "check": {
+    "question": "A player opens the inventory in German on a small screen. Which three things still need to fit together?",
+    "answer": "The [label](game-text) must make sense, the [route through the menu](menu) must be reachable and the [item](item) must be the same one as in any other language. The language of Studio itself is irrelevant here."
+  }
+}

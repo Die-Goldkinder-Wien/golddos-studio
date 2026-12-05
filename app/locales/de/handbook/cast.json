@@ -1,0 +1,85 @@
+{
+  "title": "Eine Szene bevölkern",
+  "question": "Was steht auf der Bühne, was kann man benutzen und was gehört nur zu diesem Besuch?",
+  "intro": "Eine gemalte Lampe, eine bedienbare Lampe und die Lampe im Gepäck sind drei verschiedene Dinge. Entscheide zuerst, was man mit etwas tun soll. Für die Platzierung gibt es fünf Rollen: Figur, Objekt, Sammelobjekt, Bereich und Ausgang.",
+  "walk": {
+    "title": "Was fehlt der gemalten Tür?",
+    "steps": [
+      "Im Hintergrund ist die Tür schon zu sehen. Für „hindurchgehen“ setzt du einen [Ausgang](exit) darüber und bestimmst die [Klickfläche](hit-area).",
+      "Wähle die [Zielszene](scene). Soll man dort an der Seitentür ankommen, verknüpfe den passenden [Eingangspunkt](entrance).",
+      "Soll ein Schlüssel nötig sein, prüfst du den [Besitz](inventory) mit einer [Bedingung](condition). Lass die Tür sichtbar und erkläre mit „Verschlossen“, warum sie noch nicht benutzbar ist."
+    ]
+  },
+  "topics": {
+    "character": {
+      "title": "Figur",
+      "aliases": ["Charakter", "Person"],
+      "body": "Eine Figur ist eine Person oder ein Wesen, dem man in der Szene begegnet. Ihr Aussehen, ihre Bewegung und die Handlung beim Anklicken gehören zusammen. Erst eine [Sprechrolle](speaker) bestimmt, unter welchem Namen eine Dialogzeile erscheint.",
+      "example": "Eine Person am Fenster kann zunächst nur winken. Erst wenn ihre [Aktion](action) einen Dialog öffnet, kann man mit ihr sprechen."
+    },
+    "object": {
+      "title": "Objekt",
+      "aliases": ["Szenenobjekt", "Bedienbarer Gegenstand"],
+      "body": "Ein Objekt ist etwas, das in der Szene steht und dort betrachtet oder bedient wird. Es kann eine Standardhandlung und [weitere Handlungen](verbs) anbieten.",
+      "example": "Die Lampe bleibt auf dem Tisch. „Untersuchen“ beschreibt sie; „Einschalten“ verändert, was in der Szene zu sehen ist."
+    },
+    "collectible": {
+      "title": "Sammelobjekt",
+      "aliases": ["Fundstück", "Aufheben"],
+      "body": "Ein Sammelobjekt ist das Fundstück draußen in der Spielwelt. Seine [Aktion](action) bestimmt, ob und welchen [Inventargegenstand](item) der Spieler beim Aufheben erhält.",
+      "example": "Ein Schlüssel auf dem Boden ist noch kein Schlüssel in der Tasche. Nach dem Aufheben kannst du dir merken, dass er eingesammelt wurde, und seinen Auftritt am Boden ausblenden."
+    },
+    "area": {
+      "title": "Bereich",
+      "aliases": ["Interaktive Stelle"],
+      "body": "Ein Bereich gibt einer Stelle des Bildes eine Bedeutung. Er eignet sich, wenn man etwas an Ort und Stelle untersuchen soll, etwa eine Inschrift, die bereits auf die Wand gemalt ist. Seine [Klickfläche](hit-area) grenzt die Stelle ein.",
+      "example": "Ein Klick auf die Inschrift öffnet eine lesbare [Detailansicht](inspection). Die Schrift muss nicht als eigener beweglicher Gegenstand vor der Wand stehen."
+    },
+    "exit": {
+      "title": "Ausgang",
+      "aliases": ["Tür", "Szenenwechsel"],
+      "body": "Ein Ausgang führt in eine andere [Szene](scene) desselben Kapitels. Sein Ziel sagt, wohin es geht; der [Eingangspunkt](entrance) sagt, an welcher Stelle der nächste Besuch beginnt.",
+      "example": "Ein Tor soll erst nach einer Aufgabe aufgehen. Die [Bedingung](condition) regelt den Zutritt. Die [Rückmeldung](message) erklärt die geschlossene Tür. Das Bild allein leistet beides nicht."
+    },
+    "template": {
+      "title": "Vorlage",
+      "aliases": ["Figurenvorlage"],
+      "body": "Eine Vorlage hält gemeinsame Eigenschaften fest, etwa Grundbild, Größe und übliche Aktion. Mehrere [Auftritte](appearance) können dieselbe Vorlage verwenden. Was für einen Auftritt ausdrücklich anders festgelegt wurde, bleibt dort anders.",
+      "example": "Bekommt eine wiederkehrende Figur ein neues Grundbild, ändern sich die Auftritte, die dieses Bild von ihr übernehmen. Für einen einzigen anderen Gesprächsverlauf bearbeitest du den Auftritt."
+    },
+    "appearance": {
+      "title": "Auftritt",
+      "aliases": ["Platzierter Gegenstand"],
+      "body": "Der Auftritt ist die konkrete Figur oder Sache in einer bestimmten Szene. Hier legst du ihre Position fest und kannst von der [Vorlage](template) abweichen. Ein Szenenobjekt kann auch ganz für diesen einen Ort angelegt sein.",
+      "example": "Dieselbe Figur begrüßt dich im ersten Raum und bittet im zweiten um Hilfe. Das Aussehen bleibt gemeinsam, die beiden Aktionen gehören zu ihren jeweiligen Auftritten."
+    },
+    "placement": {
+      "title": "Platzierung",
+      "aliases": ["Position", "Zeichenreihenfolge"],
+      "body": "Zur Platzierung eines [Auftritts](appearance) gehören Position, Größe, Drehung und der Punkt, an dem das Bild ausgerichtet wird. Die Reihenfolge und die Tiefe bestimmen, was vor oder hinter etwas anderem erscheint.",
+      "example": "Richte eine stehende Figur an den Füßen aus. Wenn ihre Hand hinter einem Tisch verschwinden soll, prüfe die Reihenfolge der Bilder, bevor du die Figur kleiner machst."
+    },
+    "hit-area": {
+      "title": "Anklickbare Fläche",
+      "aliases": ["Hotspot", "Klickfläche"],
+      "body": "Die anklickbare Fläche bestimmt, wo ein Klick oder eine Berührung ein Ziel trifft. Sie kann rechteckig sein oder dem Umriss mit mehreren Eckpunkten folgen. Bei überlappenden Zielen kann eines Vorrang bekommen.",
+      "example": "Ein großes Bild zeigt eine schmale Leiter. Du kannst nur die Sprossen bedienbar machen, damit ein Klick daneben weiterhin die Wand trifft. Das ist etwas anderes als der [Gehbereich](walker)."
+    },
+    "walker": {
+      "title": "Spielfigur und Gehbereich",
+      "aliases": ["Spielerfigur", "Lauffläche"],
+      "body": "Eine Szene kann eine sichtbare Spielfigur haben, die sich mit vorgegebener Geschwindigkeit in einem rechteckigen Gehbereich bewegt. Andere Figuren in der Szene sind deshalb nicht automatisch vom Spieler steuerbar.",
+      "example": "Der Boden ist begehbar, die Wand nicht. Ein Schalter an der Wand kann trotzdem eine [anklickbare Fläche](hit-area) haben."
+    },
+    "approach": {
+      "title": "Annäherungspunkt",
+      "aliases": ["Hingehen"],
+      "body": "Bei einem Ziel mit Annäherungspunkt geht die [Spielfigur](walker) erst in Reichweite. Erst danach wird die eigentliche Aktion ausgelöst. Ziele ohne diese Vorgabe können sofort reagieren.",
+      "example": "Beim Anklicken des Hebels soll die Person vor dem Pult stehen, nicht auf dem Hebel. Der Standplatz gehört zum Boden; die [Klickfläche](hit-area) gehört zum Hebel."
+    }
+  },
+  "check": {
+    "question": "Der Spieler trifft die Kiste mit der Maus, aber die Spielfigur geht an die falsche Stelle. Welchen Teil prüfst du zuerst?",
+    "answer": "Die [Klickfläche](hit-area) trifft bereits. Prüfe den [Annäherungspunkt](approach) und ob er vom Gehbereich aus erreichbar ist."
+  }
+}

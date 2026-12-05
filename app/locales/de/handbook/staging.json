@@ -1,0 +1,73 @@
+{
+  "title": "Bild, Bewegung und Ton inszenieren",
+  "question": "Was sieht und hört der Spieler, in welcher Reihenfolge und für wie lange?",
+  "intro": "Eine Bewegung erzählt nur dann etwas, wenn man sie sehen kann. Plane zuerst den Blick des Spielers, dann die Bewegung und zuletzt, woran man ihre Bedeutung erkennt – auch ohne Ton.",
+  "walk": {
+    "title": "Eine Lampe gibt ein Signal",
+    "steps": [
+      "Richte die [Kamera](camera) zuerst auf die Lampe. Auf einem schmalen Bildschirm könnte sie sonst außerhalb des Bildes liegen.",
+      "Lass die Lampe [aufblinken](animation) und gleichzeitig ein [Klicken](sound) hören. Dauert das Blinken länger als das Klicken, geht es erst nach dem letzten Lichtzeichen weiter.",
+      "Falls das Signal einen Weg freigibt, ändere danach den passenden [Merker](memory). Das helle Bild zeigt das Signal; erst die gespeicherte Veränderung macht den Weg benutzbar."
+    ]
+  },
+  "topics": {
+    "media": {
+      "title": "Medien",
+      "aliases": ["Bild", "Grafik", "Schrift"],
+      "body": "Bilder, Töne, Schriften und dreidimensionale Modelle liefern das Material für dein Spiel. Dasselbe Medium kann an mehreren Stellen verwendet werden. Es kann Fassungen für unterschiedliche [Spielsprachen](translation) geben.",
+      "example": "Zwei Szenen verwenden dasselbe Schild. Ein neues Bild für dieses Medium ersetzt die Zeichnung an beiden Orten. Soll nur eines der Schilder verrostet sein, braucht es eine eigene Bildzuordnung."
+    },
+    "layer": {
+      "title": "Bildebene",
+      "aliases": ["Hintergrund", "Vordergrund", "Kulissenebene"],
+      "body": "Der Hintergrund trägt den [Schauplatz](location). Zusätzliche Bildebenen legen Details davor oder dahinter in die Komposition. Beim Verschieben des Bildausschnitts können sich Ebenen unterschiedlich weit mitbewegen; so entsteht der Eindruck von Entfernung. Eine Ebene kann auch eine Bewegung wiederholen.",
+      "example": "Ein naher Fensterrahmen zieht schneller vorbei als die fernen Dächer. Der Rahmen ist dadurch noch kein [bedienbares Objekt](object)."
+    },
+    "animation": {
+      "title": "Animation",
+      "aliases": ["Bewegung", "Einzelbild"],
+      "body": "Eine Animation zeigt Bilder in einer bestimmten Reihenfolge, jedes für eine festgelegte Zeit. Ein Bild kann auch ein Ausschnitt einer größeren Zeichnung sein oder aus übereinandergelegten Teilen bestehen. Dieselbe Bewegung lässt sich an mehreren [Auftritten](appearance) verwenden.",
+      "example": "Drei Zeichnungen zeigen eine Hand unten, auf halber Höhe und oben. Bleibt das letzte Bild länger stehen, wirkt der Gruß absichtlich, obwohl es kein zusätzliches Bild gibt."
+    },
+    "pose": {
+      "title": "Haltung und Bewegungszustand",
+      "aliases": ["Sprechhaltung", "Ruhehaltung"],
+      "body": "Ein Auftritt kann benannte Bewegungen wie Stehen, Winken und Sprechen haben. Eine davon bildet den Ausgangszustand. Ein Ereignis kann einen Durchlauf zeigen und zurückkehren, das letzte Bild halten oder eine Bewegung fortlaufend wiederholen.",
+      "example": "Verbinde die [Sprechrolle](speaker) mit der passenden Sprechhaltung. Wenn die Figur gerade eine Zeile spricht, kann sie sich dadurch anders bewegen als beim Zuhören."
+    },
+    "camera": {
+      "title": "Kamera und Bildausschnitt",
+      "aliases": ["Fokus", "Kameraschwenk"],
+      "body": "Die Kamera bestimmt, welcher Ausschnitt einer großen Szene sichtbar ist. Ein Ablauf kann den Blick sofort oder über eine bestimmte Dauer zu einem Ziel lenken. Dabei verändert sich der Blick auf die Szene, nicht die Position des Ziels.",
+      "example": "Bevor eine Münze ganz rechts aufleuchtet, lenkst du den Blick dorthin. Ein [Eingangspunkt](entrance) kann schon bei der Ankunft den passenden Ausschnitt vorgeben."
+    },
+    "timing": {
+      "title": "Reihenfolge, Pause und Gleichzeitigkeit",
+      "aliases": ["Wartezeit", "Gleichzeitig", "Timing"],
+      "body": "Ein [Ereignis](event) arbeitet seine Schritte der Reihe nach ab. Eine Wartezeit schafft einen erzählerischen Moment. Unabhängige Kamerabewegungen, Animationen, Bildeffekte und Töne lassen sich gleichzeitig starten. Bei endlichen Vorgängen wartet der nächste Schritt auf das tatsächliche Ende.",
+      "example": "Erst schwenkt der Blick zur Uhr. Dann bewegen sich Zeiger und Klang zusammen. Erst danach erscheint die Meldung. Eine dauerhaft wiederholte Hintergrundbewegung hält die weitere Geschichte nicht an."
+    },
+    "visual-effect": {
+      "title": "Bildeffekt",
+      "aliases": ["Funkeln", "Verblassen"],
+      "body": "Ein Bildeffekt hebt ein bestimmtes Ziel kurz hervor, etwa durch Funkeln oder Verblassen. Er kann Aufmerksamkeit lenken, verleiht dem Objekt aber weder einen neuen Besitzstand noch eine neue Handlung.",
+      "example": "Ein kurzer Lichtschein betont die frisch geöffnete Kiste. Soll sie nach der Rückkehr noch offen sein, brauchst du zusätzlich eine [Erinnerung](memory)."
+    },
+    "sound": {
+      "title": "Ton",
+      "aliases": ["Geräusch", "Audio"],
+      "body": "Ein Ton ist ein hörbarer Einsatz mit wählbarer Lautstärke. Er kann als eigener Schritt oder zusammen mit einer sichtbaren Bewegung abgespielt werden. Ein wichtiger Hinweis sollte auch dann verständlich bleiben, wenn die Spieler nichts hören.",
+      "example": "Zum Einrasten eines Riegels passt ein Klacken. Zeige gleichzeitig seine neue Stellung oder gib die [Meldung](message) „Der Riegel sitzt“ aus."
+    },
+    "model": {
+      "title": "Dreidimensionales Modell",
+      "aliases": ["3D-Modell", "Ersatzbild"],
+      "body": "Ein Gegenstand kann als räumliches Modell erscheinen. In einer [Detailansicht](inspection) kann man es drehen und näher betrachten. Ein zugehöriges Bild übernimmt die Darstellung, wenn das Gerät das Modell nicht zeigen kann.",
+      "example": "Trägt die Rückseite ein entscheidendes Zeichen, mache es auch über ein Bild oder einen lesbaren Text auffindbar. Die Lösung soll vom Beobachten abhängen, nicht vom Gerät."
+    }
+  },
+  "check": {
+    "question": "Der Ton ist zu hören, die wichtige Bewegung bleibt aber am Bildschirmrand verborgen. Würde eine längere Wartezeit allein helfen?",
+    "answer": "Nein. Richte zuerst die [Kamera](camera) auf das Ziel. Starte dann die Bewegung mit dem Ton [gleichzeitig](timing). Die Reihenfolge löst hier das Problem, nicht die Länge der Pause."
+  }
+}

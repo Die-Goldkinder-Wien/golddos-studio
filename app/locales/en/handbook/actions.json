@@ -1,0 +1,73 @@
+{
+  "title": "Make things happen",
+  "question": "What starts a sequence, and why might the same object respond differently later?",
+  "intro": "Describe an encounter in three short sentences. When does it begin? What has to be true? What happens next? You have just separated the [trigger](trigger), [condition](condition) and [action](action).",
+  "walk": {
+    "title": "A bell that rings only the first time",
+    "steps": [
+      "Clicking the bell is the occasion. Its [action](action) starts an [event](event).",
+      "The sequence plays a sound and sets the [memory switch](memory) “Already rang”. The sound ends; the memory remains.",
+      "The bell stays visible. Once the switch is set, the action is unavailable. “Someone inside has already heard you” explains why."
+    ]
+  },
+  "topics": {
+    "trigger": {
+      "title": "Trigger",
+      "aliases": ["On entry", "Occasion"],
+      "body": "A trigger is the moment something can begin. It might be a click, a first visit, a return, a fresh start or an objective earned in the relevant scene. The occasion itself does not say what happens.",
+      "example": "If a welcome should play only on arrival, attach it to the first visit. [Resuming](save) after a break should not start the story all over again."
+    },
+    "action": {
+      "title": "Action",
+      "aliases": ["Click action"],
+      "body": "An action is something the game does: display a message, begin a [conversation](dialogue), open a [detail view](inspection) or change scenes. It can also start a whole [event](event).",
+      "example": "The label “Examine” is a promise. An action has to deliver on it, perhaps by showing the sheet of paper large enough to read its note."
+    },
+    "verbs": {
+      "title": "Other actions",
+      "aliases": ["Verbs", "Alternative action"],
+      "body": "An appearance can offer named alternatives to its usual click action. An alternative may require a [condition](condition) to be true or a particular [item](using) to be selected.",
+      "example": "A console offers “Look” and “Pull lever”. “Insert crank” only makes sense when the matching crank is selected in the inventory."
+    },
+    "event": {
+      "title": "Event and sequence",
+      "aliases": ["Event", "Sequence of steps"],
+      "body": "An event brings actions and changes together in a named sequence. Steps have an order and can call other events. An event can be limited to once per chapter attempt or once in each scene.",
+      "example": "“Raise curtain” first turns the [camera](camera) towards the stage, then plays a movement and finally opens a passage. To hear a sound during the movement, put both in one [simultaneous step](timing)."
+    },
+    "condition": {
+      "title": "Condition",
+      "aliases": ["Prerequisite", "Game rule"],
+      "body": "A condition asks a question about the world. Does the player own something? Have they already reached a particular [point in a conversation](conversation-memory)? Have they earned an [objective](goal)? You can require several answers to be true together, any one to be true, or something not to have happened yet.",
+      "example": "“Has the key AND knows the password” is stricter than “Has the key OR knows the password”. Checking for the key does not consume it."
+    },
+    "memory": {
+      "title": "Memory switch",
+      "aliases": ["Flag", "Switch"],
+      "body": "A memory switch records a yes or no. An action sets it; a condition can check it later. A chapter switch carries across that chapter's scenes. For a scene switch you can decide whether it stays set on re-entry or returns to its initial value.",
+      "example": "“Bolt released” stays true on a return visit. “Light just switched on” can start false again next time. Use a [game value](value) for a quantity or a choice."
+    },
+    "value": {
+      "title": "Game value",
+      "aliases": ["Counter", "Variable"],
+      "body": "A game value holds a number, a yes or no, or text for a chapter or for the whole game. Give it a starting value, then check, set or reset it. Numbers can increase or decrease; limits or a set of allowed answers can narrow the choices.",
+      "example": "After each delivery, add one to “Parcels delivered”. The same number can fill in a [message](message) and decide whether an objective can be earned."
+    },
+    "availability": {
+      "title": "Visibility and availability",
+      "aliases": ["Disabled", "Hidden"],
+      "body": "An invisible target cannot be seen or selected. An unavailable target stays visible, but its action is disabled. The two decisions can depend on different [conditions](condition).",
+      "example": "A locked door should stay in the room. Block passage and explain “Bolted from inside”. A key that has already been picked up, on the other hand, will usually disappear."
+    },
+    "message": {
+      "title": "Message",
+      "aliases": ["Feedback", "Status message"],
+      "body": "A message is a short notice for the player. It needs no [speaker](speaker), does not wait for a reply and can include current game values. Dialogue is a better fit for a conversation with several lines.",
+      "example": "“The drawer is stuck” is enough for the first attempt. If the player should be able to ask who last opened the cabinet, start a [dialogue](dialogue)."
+    }
+  },
+  "check": {
+    "question": "“The player owns the crank” and “The player receives the crank” sound similar. Which changes the world?",
+    "answer": "Only “receives” changes [possession](inventory). “Owns” is a [condition](condition): it reads what is already true. Keep them separate and several interactions can check the same prerequisite."
+  }
+}
