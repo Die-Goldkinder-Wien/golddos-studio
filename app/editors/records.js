@@ -3,6 +3,17 @@ import {node} from '../display.js';
 import {publishedRoot} from '../workflow.js';
 import {action} from '../story/form.js';
 
+export function chapterTabs(section,tabs,active,choose) {
+  const nav=node('nav',null,`record-tabs chapter-tabs ${section}-tabs`);
+  nav.setAttribute('aria-labelledby','pageTitle');
+  for(const [id,key] of Object.entries(tabs)){
+    const b=action(t(key),()=>choose(id));b.dataset[section+'Tab']=id;
+    if(id===active)b.setAttribute('aria-current','page');
+    nav.append(b);
+  }
+  return nav;
+}
+
 export function table(label,columns,style) {
   const el=node('table',null,style),head=el.createTHead().insertRow();
   el.setAttribute('aria-label',label);

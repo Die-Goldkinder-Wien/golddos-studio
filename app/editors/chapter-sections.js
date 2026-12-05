@@ -2,7 +2,6 @@ import {t} from '../i18n.js';
 import {node,labelOf} from '../display.js';
 import {action} from '../story/form.js';
 import {row} from './records.js';
-import {describeCall} from './calls.js';
 import {drawChapterPuzzles} from './chapter-puzzles.js';
 
 export const sections={
@@ -22,13 +21,7 @@ export function drawChapterSection(body,book,ref,page,ctl) {
     if(!props.puzzles)return empty('editors.unsupported');
     drawChapterPuzzles(body,book,ref,ctl);
   }else if(page==='goals'){
-    if(!props.objectives)return empty('editors.unsupported');
-    body.append(button('chapters.editGoals','goals'));
-    for(const [key,g] of Object.entries(ch.objectives??{}))
-      body.append(row(book.table()[g.label]??key,t(g.optional?'chapters.extraGoal':'chapters.requiredGoal')));
-    body.append(row(t('chapters.completion'),t(ch.completion?.mode==='automatic'?'chapters.automatic':'chapters.explicit')));
-    if(ch.completion?.when)body.append(row(t('rules.condition'),describeCall(ch.completion.when)));
-    body.append(row(t('chapters.nextChapter'),ch.completion?.nextChapter?book.name(ch.completion.nextChapter):t('chapters.noNext')));
+    empty('editors.unsupported');
   }else if(page==='values'){
     body.append(button('chapters.editFlags','flags'),node('h3',t('chapters.flags')));
     const flags=Object.entries(ch.flags);

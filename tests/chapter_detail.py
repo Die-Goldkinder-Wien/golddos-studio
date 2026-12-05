@@ -132,7 +132,7 @@ def main():
                     ed.section('values');values=text('#chapterDetail');assert all(s in values for s in ('port-open','Zahl · Anfangswert: 0','Text · Anfangswert: "red"','Ja oder Nein · Anfangswert: false'))
                     ed.button('Kapitelschalter bearbeiten');ed.fields(newFlag='Laterne',initialFlag='true');ed.save()
                     assert doc(ref)['flags']['laterne'] and 'laterne' not in doc('chapter:intro')['flags']
-                    ed.section('goals');ed.button('Ziele & Abschluss bearbeiten');ed.fields(nextChapter='chapter:intro');ed.save()
+                    ed.section('goals');ed.click('[data-goals-tab=completion]');ed.detail_fields(nextChapter='chapter:intro');ed.click('#save')
                     assert doc(ref)['completion']['nextChapter']=='chapter:intro'
                     ed.section('profiles');assert 'Regulärer Kapitelstart' in text('#chapterDetail')
                     ed.regular('profile:walk')

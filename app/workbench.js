@@ -99,7 +99,7 @@ export class Workbench {
     });
   }
   async restore(target,trail=[]) {
-    if($('storyDialog').open&&(this.story.session?.kind!=='transitionTarget'||this.story.formDirty)){
+    if($('storyDialog').open&&(!['transitionTarget','progressionAction'].includes(this.story.session?.kind)||this.story.formDirty)){
       present($('storyError'),()=>t('shell.finishForm'));throw problem('shell.finishForm');
     }
     let dest=target;
@@ -137,8 +137,8 @@ export class Workbench {
       this.view==='scenes'&&this.entry?this.entry.title||pretty(this.entry.scene):title;
     $('noMedia').hidden=!!this.info?.inventoryRevision;
   }
-  showTool(id) {
-    this.trail=[];this.tool=id;this.view='tools';this.layout();
+  showTool(id,resetTrail=true) {
+    if(resetTrail)this.trail=[];this.tool=id;this.view='tools';this.layout();
   }
   canLeave(view){
     if(this.view===view)return true;
@@ -154,8 +154,8 @@ export class Workbench {
       if(this.view==='media'&&!this.production.leaveFile())return false;
       const tool=[...$('sideTools').querySelectorAll('button')].some(b=>b.dataset.tool===target.tool)?target.tool:
         this.info.project&&this.info.report&&!this.info.savedRevision?'checksTool':'filesTool';
-      if(restoring&&view==='tools'&&tool==='filesTool'&&!await this.files.restore(target))return false;
-      this.showTool(tool);return true;
+      if((restoring||target.file)&&view==='tools'&&tool==='filesTool'&&!await this.files.restore(target))return false;
+      this.showTool(tool,false);return true;
     }
     if(view!=='home'&&!available(view,this.info,this.entry,this.language))return false;
     if(!this.canLeave(view))return false;

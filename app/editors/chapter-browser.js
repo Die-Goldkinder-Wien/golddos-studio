@@ -6,6 +6,7 @@ import {sections,drawChapterSection} from './chapter-sections.js';
 import {drawChapterScenes} from './chapter-scenes.js';
 import {inventoryTabs,drawChapterInventory} from './chapter-inventory.js';
 import {ChapterProfiles} from './chapter-profiles.js';
+import {ChapterGoals} from './chapter-goals.js';
 import {NEW_PROFILE} from '../story/profile-draft.js';
 
 // Order and starting chapter belong to the same game document. Bind both pages
@@ -60,14 +61,19 @@ export class ChapterBrowser {
       }
       this.profiles.tab=profile?(this.profiles.supported.includes(tab)?tab:'entry'):undefined;
     }else this.profiles=null;
+    if(this.page==='goals'&&book.schema.$defs.chapter.properties.objectives){
+      if(!reuse||this.goals?.ref!==ref||(this.goals.book!==book&&!this.goals.draft.dirty))
+        this.goals=new ChapterGoals(book,ref,{story:this.story,edit:this.edit,navigate:this.navigate});
+      this.goals.tab=tab==='completion'?'completion':'objectives';
+    }else this.goals=null;
     this.draw(true);
     return true;
   }
 
-  get localDraft(){return this.profiles?.draft??this.settings;}
+  get localDraft(){return this.profiles?.draft??this.goals?.draft??this.settings;}
   route() {
     return {view:'chapters',ref:this.ref||undefined,detail:this.page===(this.ref?'settings':'overview')?undefined:this.page,
-      scene:this.expandedScene,profile:this.profiles?.profile,tab:this.inventoryTab??this.profiles?.tab};
+      scene:this.expandedScene,profile:this.profiles?.profile,tab:this.inventoryTab??this.profiles?.tab??this.goals?.tab};
   }
   canLeave({view,ref,detail='settings',profile}) {
     // Tabs are addresses within one draft. Leaving the chapter or changing the
@@ -137,12 +143,14 @@ export class ChapterBrowser {
           b.setAttribute('aria-current',String(b.dataset.section===this.page));
         if(this.settings)this.settings.mount($('chapterDetail'),this.edit);
         else if(this.profiles)this.profiles.mount($('chapterDetail'));
+        else if(this.goals)this.goals.mount($('chapterDetail'));
         else if(this.page==='inventory')drawChapterInventory($('chapterDetail'),this.book,this.ref,this.inventoryTab,this.story,this.navigate);
         else if(this.page==='scenes')drawChapterScenes($('chapterDetail'),this.book,this.ref,this.story,this.expandedScene,scene=>{
           this.expandedScene=scene||undefined;this.story.navigated(false);
         });
         else drawChapterSection($('chapterDetail'),this.book,this.ref,this.page,this.story);
       }else if(this.profiles)this.profiles.sync();
+      else if(this.goals)this.goals.sync();
       else if(this.settings)this.settings.sync();
       return;
     }

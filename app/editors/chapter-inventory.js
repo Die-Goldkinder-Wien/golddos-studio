@@ -2,7 +2,7 @@ import {t} from '../i18n.js';
 import {node} from '../display.js';
 import {action} from '../story/form.js';
 import {assignableItems,inventoryEntries,ownerConfig} from '../story/inventory.js';
-import {table} from './records.js';
+import {chapterTabs,table} from './records.js';
 import {describeCall} from './calls.js';
 
 export const inventoryTabs={items:'chapters.inventoryItems',owners:'chapters.owners',recipes:'chapters.recipes'};
@@ -61,13 +61,8 @@ function recipes(panel,book,ref,ctl) {
 
 export function drawChapterInventory(host,book,ref,tab,ctl,navigate) {
   if(!tab){host.replaceChildren(node('p',t('editors.unsupported'),'subtle'));return;}
-  const nav=node('nav',null,'record-tabs inventory-tabs'),panel=node('section',null,'story-record');
-  nav.setAttribute('aria-label',t('chapters.inventory'));
-  for(const [id,key] of Object.entries(inventoryTabs)){
-    const b=action(t(key),()=>navigate({ref,detail:'inventory',tab:id}));b.dataset.inventoryTab=id;
-    if(id===tab)b.setAttribute('aria-current','page');
-    nav.append(b);
-  }
+  const nav=chapterTabs('inventory',inventoryTabs,tab,id=>navigate({ref,detail:'inventory',tab:id}));
+  const panel=node('section',null,'story-record');
   host.replaceChildren(nav,panel);
   ({items,owners,recipes})[tab](panel,book,ref,ctl);
 }

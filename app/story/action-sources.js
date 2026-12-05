@@ -19,13 +19,13 @@ function reachable(doc) {
 
 // Follow only invocations, never references in conditions. Keep the root
 // gesture and the source of the actual call so each caller can present them.
-export function* matchingActions(book,chapter,roots,type) {
+export function* matchingActions(book,chapter,roots,...types) {
   const active=new Set(),cache=new Map();
   function linkedCalls(owner) {
     const doc=book.get(owner),entries=[],name=book.name(owner);
     const visited=doc.nodes||doc.pages?reachable(doc):null;
     for(const [call,role,path] of book.calls(doc)){
-      if(role!=='action'||(call.type!==type&&!Object.hasOwn(invoked,call.type)))continue;
+      if(role!=='action'||(!types.includes(call.type)&&!Object.hasOwn(invoked,call.type)))continue;
       const [,section,id,part,index]=path.split('/');
       let labels=[name],detail;
       if(section==='nodes'||section==='pages'){
@@ -39,6 +39,7 @@ export function* matchingActions(book,chapter,roots,type) {
           labels.push(id,word(book,control.label,control.id));
         }
       }else if(section==='onComplete')labels=[t('chapters.dialogueEnd',{name})];
+      else if(section==='success')labels.push(t('rules.success'));
       labels.push(t('chapters.stepNumber',{number:Number(path.split('/').at(-1))+1}));
       const route={view:doc.kind==='dialogue'?'dialogues':'interactions',ref:owner,detail,chapter};
       entries.push({owner,call,path,route,labels});
@@ -47,7 +48,7 @@ export function* matchingActions(book,chapter,roots,type) {
   }
   function* walk(site,root,via) {
     const {call}=site;
-    if(call?.type===type)yield {root,site,via};
+    if(call&&types.includes(call.type))yield {root,site,via};
     const next=site.event??(call&&Object.hasOwn(invoked,call.type)&&call.params[invoked[call.type]]);
     if(!next||active.has(next))return;
     active.add(next);

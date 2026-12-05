@@ -6,7 +6,8 @@ import {drawDialogue,speakerForm,dialogueForm,lineForm,replyForm} from './dialog
 import {drawSequence,eventForm,puzzleForm} from './sequences.js';
 import {drawView,viewForm,pageForm} from './detail-views.js';
 import {drawAnimation,animationForm} from './animation.js';
-import {objectivesForm,gameForm} from './progression.js';
+import {gameForm} from './progression.js';
+import {progressionActionForm} from './progression-action.js';
 import {assignItemForm,ownerForm,recipeForm} from './inventory-forms.js';
 import {assignPuzzleForm} from './chapter-puzzles.js';
 import {transitionTargetForm} from './transition-target.js';
@@ -53,7 +54,7 @@ export const commands={
   promoteProp:['objects.promote',(h,b,_,detail,c)=>promotionForm(h,b,c.scene,c.object,true)],
   interaction:['story.interaction',(h,b,_,detail,c)=>interactionForm(h,b,c.scene,c.object)],
   hit:['stage.shape',hitForm],
-  goals:['chapters.goals',objectivesForm],game:['chapters.gameSettings',gameForm],
+  progressionAction:['chapters.editProgressAction',progressionActionForm],game:['chapters.gameSettings',gameForm],
   notes:['characters.editNotes',notesForm],role:['characters.linkRole',roleForm],
   prop:['objects.editProp',propForm,'objects.addProp'],item:['objects.editItem',itemForm,'objects.addItem'],
   inventory:['objects.inChapter',inventoryForm],speaker:['characters.editRole',speakerForm,'characters.createRole'],

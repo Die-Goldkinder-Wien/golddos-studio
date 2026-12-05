@@ -88,15 +88,26 @@
 #chapterDetail .chapter-access { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--gd-border); }
 #chapterDetail > button { margin: 0 8px 8px 0; }
 #chapterDetail[data-section=settings] { max-width: 48rem; }
-#chapterDetail[data-section=inventory]:has(.inventory-tabs) { padding: 0; border: 0; background: transparent; }
-.inventory-tabs { gap: 0; margin: 0 0 20px; border-bottom: 1px solid var(--gd-border); }
-.inventory-tabs button { padding-inline: 16px; border: 0; border-bottom: 3px solid transparent; background: transparent; font-size: 1rem; font-weight: 400; }
-.inventory-tabs [aria-current=page] { font-weight: 700; border-bottom-color: var(--gd-gold); }
-:is(.inventory-table,.puzzle-table) { overflow-wrap: anywhere; }
-:is(.inventory-table,.puzzle-table) :is(td,th):last-child { text-align: start; width: auto; }
-:is(.inventory-table,.puzzle-table) td:first-child { width: 36%; }
+#chapterDetail:has(> .chapter-tabs) { padding: 0; border: 0; background: transparent; }
+.chapter-tabs { gap: 0; margin: 0 0 20px; border-bottom: 1px solid var(--gd-border); }
+.chapter-tabs button { padding-inline: 16px; border: 0; border-bottom: 3px solid transparent; background: transparent; font-size: 1rem; font-weight: 400; }
+.chapter-tabs [aria-current=page] { font-weight: 700; border-bottom-color: var(--gd-gold); }
+:is(.inventory-table,.puzzle-table,.goals-table) { overflow-wrap: anywhere; }
+:is(.inventory-table,.puzzle-table,.goals-table) :is(td,th):last-child { text-align: start; width: auto; }
+:is(.inventory-table,.puzzle-table,.goals-table) td:first-child { width: 36%; }
 .inventory-table small { display: block; }
 :is(.inventory-table,.puzzle-table) + p { margin-block: 12px; }
+.goals-table td:nth-child(2) { width: 20%; }
+.goals-table td { vertical-align: baseline; }
+.goals-table .puzzle-triggers .chapter-link { color: inherit; font-weight: 400; }
+.completion-mode { border: 0; margin: 0; padding: 0; }
+.completion-mode legend { padding: 0; font-size: 1.1rem; }
+.completion-mode .check { font-size: 1rem; font-weight: 400; }
+.completion-actions { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; padding-inline-start: 2rem; }
+.completion-panel > label { max-width: 32rem; margin-block: 20px 24px; }
+.completion-panel > .fold { margin: 0; border-width: 1px 0 0; background: transparent; }
+.completion-panel > .fold:last-child { border-bottom-width: 1px; }
+.completion-panel .fold > p, .completion-panel .editor-rows { margin-bottom: 12px; }
 .puzzle-table td { vertical-align: top; }
 .puzzle-triggers { list-style: none; margin: 0; padding: 0; }
 .puzzle-triggers li + li { border-top: 1px solid var(--gd-border); }

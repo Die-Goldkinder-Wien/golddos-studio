@@ -109,7 +109,9 @@ export function callField(host,book,original,{kinds:allowed=['effect','action'],
       const value=read(tx,ref,`${path}.${index}.${k}`);
       if(value===undefined)delete params[k];else params[k]=value;
     }
-    tx.capability(type);return {type,params};
+    // Inline condition drafts can read their (possibly unfinished) parameters
+    // without a transaction. Register their capabilities at the actual Save.
+    tx?.capability(type);return {type,params};
   };
 }
 

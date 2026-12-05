@@ -27,7 +27,7 @@ export function drawChapterPuzzles(host,book,ref,ctl) {
     const tr=list.tBodies[0].insertRow();tr.dataset.puzzle=id;
     tr.insertCell().append(action(book.name(id),()=>ctl.visit({view:'interactions',ref:id,chapter:ref}),'chapter-link'));
     const cell=tr.insertCell();
-    if(!triggers.length){cell.append(node('span',t('chapters.noPuzzleTrigger'),'subtle'));continue;}
+    if(!triggers.length){cell.append(node('span',t('chapters.noTrigger'),'subtle'));continue;}
     const paths=node('ul',null,'puzzle-triggers');
     for(const {labels,route} of triggers){
       const li=node('li'),label=labels.join(' → ');

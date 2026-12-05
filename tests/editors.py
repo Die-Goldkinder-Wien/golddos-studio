@@ -77,9 +77,8 @@ def main():
             p=doc('puzzle:tur-offnen')
             assert p['when']=={'type':'core:flag','params':{'key':'arrival-title','value':True}}
             assert 'puzzle:tur-offnen' in doc('chapter:intro')['puzzles']
-            ed.editor('chapters');ed.chapter('chapter:intro');ed.section('goals');ed.button('Ziele & Abschluss bearbeiten')
-            js(cmd,"[...document.querySelectorAll('#storyFields button')].find(e=>e.textContent==='Ziel hinzufügen').click()")
-            fields(**{'objective.de':'Brief finden','objective.en':'Find the letter','optional':'yes'});ed.save()
+            ed.editor('chapters');ed.chapter('chapter:intro');ed.section('goals');ed.button('Ziel anlegen')
+            ed.detail_fields(**{'objective.de':'Brief finden','objective.en':'Find the letter','optional':'yes'});ed.click('#save')
             assert doc('chapter:intro')['objectives']['brief-finden']['optional']
             ed.editor('scenes');ed.click('#sceneObjects [data-object=sissi]')
             ed.click('#appearanceAction');fields(mode='existing',dialogue='dialogue:am-fenster');ed.save()
