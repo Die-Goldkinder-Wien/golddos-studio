@@ -36,7 +36,8 @@ def main():
                     assert js(cmd,"return document.querySelector('#sideTools [aria-current=true]').dataset.tool")==tool
                 ed.editor('game-settings');ed.click('#gameSettingsNav [data-page=display]')
                 marker('#gameSettingsNav [data-page=display]')
-                ed.click('#editorPicker summary');key('\ue011')  # Home: focus first (selected) editor
+                ed.click('#editorPicker summary');key('\ue011')  # Home: Project tools
+                key('\ue015')  # ArrowDown: selected Game settings
                 marker('#editorChoices [aria-current=page]')
                 assert js(cmd,"return document.activeElement.matches('#editorChoices [aria-current=page]:focus-visible') && getComputedStyle(document.activeElement).outlineStyle!=='none'")
                 key('\ue015');key('\ue007')  # ArrowDown, Enter: open Chapters
