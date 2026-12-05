@@ -17,7 +17,7 @@
   "expected": "Erwartete Antwort", "addAnswer": "Antwort hinzufügen", "page": "Detailseite",
   "editPage": "Seite bearbeiten", "addPage": "Seite hinzufügen",
   "formatted": "Formatierter Spieltext „{key}“. Die Sprachfassungen bearbeitest du unter Texte & Übersetzungen.",
-  "arguments": "Die vorhandenen eingesetzten Spielwerte bleiben mit der Meldung verbunden.",
+  "argument": "Spielwert für den Platzhalter „{name}“",
   "valueType": "Art des Werts", "word": "Text", "number": "Zahl", "boolean": "Ja oder Nein",
   "run-event": "Ereignis auslösen", "set-flag": "Kapitelschalter setzen", "transition": "Szene wechseln",
   "complete-chapter": "Kapitel abschließen", "flag": "Kapitelschalter prüfen", "dialogue": "Gespräch beginnen",

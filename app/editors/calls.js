@@ -16,9 +16,9 @@ function suggestions(book,key,chapter,type){
   const keys=(docs,get)=>docs.flatMap(d=>Object.keys(get(d)??{}));
   switch(key){
     case 'key':
-      if(chapter&&type==='core:flag')return Object.keys(chapter.flags);
-      if(chapter&&type==='core:local')return keys(scenes,s=>s.locals);
-      if(chapter&&type==='core:value')return keys([book.game,chapter],d=>d.variables);
+      if(['core:flag','core:set-flag'].includes(type))return keys(chapters,c=>c.flags);
+      if(['core:local','core:set-local'].includes(type))return keys(scenes,s=>s.locals);
+      if(['core:value','core:write','core:add','core:reset-value'].includes(type))return keys([book.game,...chapters],d=>d.variables);
       return [...keys(chapters,c=>c.flags),...keys(scenes,s=>s.locals),...keys([book.game,...chapters],d=>d.variables)];
     case 'slot':return [...keys(chapters,c=>c.inventory?.slots),...Object.keys(book.game.sharedItems??{})];
     case 'owner':case 'to':return keys(chapters,c=>c.inventory?.owners);
@@ -40,7 +40,17 @@ function paramField(host,book,k,s,required,value,chapter,callType) {
     const read=words(host,book,'message',caption,{key:value,multiline:true});
     return (tx,ref,path)=>tx.text(ref,path,read(),value);
   }
-  if(k==='args'){if(value)host.append(node('p',t('rules.arguments'),'subtle'));return ()=>value;}
+  if(k==='args'){
+    if(!value)return ()=>undefined;
+    // Keep placeholder names and formatting; only change the state binding.
+    const bindings=Object.entries(value).map(([name,arg])=>{
+      const box=group(host,t('rules.argument',{name}));
+      const scope=select(box,'scope.'+name,t('rules.param-scope'),['chapter','global'].map(v=>[v,t(`rules.option-${v}`)]),arg.scope);
+      const key=input(box,'key.'+name,t('rules.param-key'),arg.key);
+      return ()=>[name,{...arg,scope:scope.value,key:key.value}];
+    });
+    return ()=>Object.fromEntries(bindings.map(read=>read()));
+  }
   if(k==='conditions'||k==='actions'){
     const options=k==='conditions'?{kinds:['condition'],initial:'core:flag'}:{types:['core:focus','core:animate','core:effect','core:sound']};
     const read=repeat(host,value??[null,null],(box,call)=>callField(box,book,call,{...options,chapter}),t('rules.addStep'),{ordered:true});
@@ -73,7 +83,7 @@ function paramField(host,book,k,s,required,value,chapter,callType) {
   }
   if(type){
     const boolean=select(host,`${k}Bool`,caption,[['true',t('common.yes')],['false',t('common.no')]],String(value));
-    const sync=()=>{boolean.parentElement.hidden=boolean.disabled=type.value!=='boolean';f.parentElement.hidden=f.disabled=type.value==='boolean';f.type=type.value==='number'?'number':'text';};
+    const sync=()=>{boolean.parentElement.hidden=boolean.disabled=type.value!=='boolean';f.parentElement.hidden=f.disabled=type.value==='boolean';f.type=type.value==='number'?'number':'text';f.required=required&&type.value==='number';};
     type.onchange=sync;sync();
     return ()=>type.value==='boolean'?boolean.value==='true':type.value==='number'?f.valueAsNumber:f.value;
   }

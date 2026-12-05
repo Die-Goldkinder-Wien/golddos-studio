@@ -12,7 +12,8 @@ import {assignItemForm,ownerForm,recipeForm} from './inventory-forms.js';
 import {assignPuzzleForm} from './chapter-puzzles.js';
 import {transitionTargetForm} from './transition-target.js';
 import {hitForm} from './stage.js';
-import {chapterForm,createSceneForm,flagsForm,sceneForm,assignSceneForm,detachForm} from '../story/chapter-forms.js';
+import {chapterForm,createSceneForm,sceneForm,assignSceneForm,detachForm} from '../story/chapter-forms.js';
+import {flagsForm,variableForm} from './value-forms.js';
 import {placeForm} from '../story/place-form.js';
 import {figureForm,placementForm,promotionForm,interactionForm} from '../story/figure-forms.js';
 
@@ -42,7 +43,8 @@ export const sections={
 // record reference, optional detail and current scene context.
 export const commands={
   chapter:['story.addChapter',(h,b,ref,_,c)=>chapterForm(h,b,c.location)],
-  flags:['chapters.editFlags',flagsForm],
+  flags:['chapters.editFlag',flagsForm],createFlag:['chapters.createFlag',flagsForm],
+  variable:['chapters.editVariable',variableForm],createVariable:['chapters.createVariable',variableForm],
   scene:['story.editScene',sceneForm],
   assignScene:['chapters.assignScene',assignSceneForm],createScene:['chapters.createScene',createSceneForm],
   transitionTarget:['chapters.editTransition',transitionTargetForm],
@@ -54,7 +56,8 @@ export const commands={
   promoteProp:['objects.promote',(h,b,_,detail,c)=>promotionForm(h,b,c.scene,c.object,true)],
   interaction:['story.interaction',(h,b,_,detail,c)=>interactionForm(h,b,c.scene,c.object)],
   hit:['stage.shape',hitForm],
-  progressionAction:['chapters.editProgressAction',progressionActionForm],game:['chapters.gameSettings',gameForm],
+  progressionAction:['chapters.editProgressAction',progressionActionForm],progressionCondition:['chapters.editCondition',progressionActionForm],
+  game:['chapters.gameSettings',gameForm],
   notes:['characters.editNotes',notesForm],role:['characters.linkRole',roleForm],
   prop:['objects.editProp',propForm,'objects.addProp'],item:['objects.editItem',itemForm,'objects.addItem'],
   inventory:['objects.inChapter',inventoryForm],speaker:['characters.editRole',speakerForm,'characters.createRole'],

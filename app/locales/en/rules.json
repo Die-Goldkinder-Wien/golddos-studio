@@ -17,7 +17,7 @@
   "expected": "Expected answer", "addAnswer": "Add answer", "page": "Detail page",
   "editPage": "Edit page", "addPage": "Add page",
   "formatted": "Formatted game text “{key}”. Edit its language versions under Texts & translations.",
-  "arguments": "The existing game values remain linked to the message.",
+  "argument": "Game value for the “{name}” placeholder",
   "valueType": "Kind of value", "word": "Text", "number": "Number", "boolean": "Yes or no",
   "run-event": "Run an event", "set-flag": "Set a chapter switch", "transition": "Change scene",
   "complete-chapter": "Complete the chapter", "flag": "Check a chapter switch", "dialogue": "Start a conversation",

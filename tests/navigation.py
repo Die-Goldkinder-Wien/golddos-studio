@@ -32,10 +32,10 @@ def main():
             travel('forward',detail,'Einstellungen');travel('forward',scenes,'Szenen')
 
             ed.section('values');values=cmd('/url')
-            ed.button('Kapitelschalter bearbeiten');ed.fields(newFlag='Offenes Formular')
+            ed.button('Schalter anlegen');ed.fields(key='offenes-formular')
             cmd('/back',{})
             ed.wait("document.querySelector('#storyError').textContent && location.href==="+repr(values))
-            assert js(cmd,"return document.querySelector('#storyDialog').open && document.querySelector('#storyFields [name=newFlag]').value")== 'Offenes Formular'
+            assert js(cmd,"return document.querySelector('#storyDialog').open && document.querySelector('#storyFields [name=key]').value")== 'offenes-formular'
             ed.click('#storyCancel')
 
             # A different branch after Back drops the old Forward destination.

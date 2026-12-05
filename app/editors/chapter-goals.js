@@ -5,6 +5,7 @@ import {GoalDraft} from '../story/goal-draft.js';
 import {chapterActions} from '../story/chapter-actions.js';
 import {chapterTabs,table} from './records.js';
 import {completionFields,nameEditor} from './completion-fields.js';
+import {sourceLink} from './progression-action.js';
 
 const tabs={objectives:'chapters.goalsTab',completion:'chapters.completion'};
 
@@ -18,11 +19,7 @@ export class ChapterGoals {
   links(sources) {
     const list=node('ul',null,'puzzle-triggers');
     for(const source of sources){
-      // HUD actions live in the game document, not a scene or record editor.
-      const route=source.route??{view:'tools',tool:'filesTool',file:this.book.manifest.definitions[source.owner]};
-      const link=action(source.labels.join(' → '),()=>this.story.visit(route,
-        ()=>this.story.openCommand('progressionAction',source.owner,{...source,route})),'chapter-link');
-      const li=node('li');li.append(link);list.append(li);
+      const li=node('li');li.append(sourceLink(this.story,source));list.append(li);
     }
     return list;
   }

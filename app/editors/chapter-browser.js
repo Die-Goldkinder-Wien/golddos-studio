@@ -7,6 +7,7 @@ import {drawChapterScenes} from './chapter-scenes.js';
 import {inventoryTabs,drawChapterInventory} from './chapter-inventory.js';
 import {ChapterProfiles} from './chapter-profiles.js';
 import {ChapterGoals} from './chapter-goals.js';
+import {drawChapterValues} from './chapter-values.js';
 import {NEW_PROFILE} from '../story/profile-draft.js';
 
 // Order and starting chapter belong to the same game document. Bind both pages
@@ -36,7 +37,7 @@ export class ChapterBrowser {
     };
   }
 
-  async enter({ref,detail:page,scene,profile,tab},reuse=true) {
+  async enter({ref,detail:page,scene,profile,tab,kind,value},reuse=true) {
     const book=await this.story.ready();
     const file=book.manifest.definitions[book.manifest.entryGame];
     ref=book.game.chapters.includes(ref)?ref:null;
@@ -48,6 +49,8 @@ export class ChapterBrowser {
     this.ref=ref;
     this.page=ref?(Object.hasOwn(sections,page)||page==='media'?page:'settings'):page==='settings'?'settings':'overview';
     this.expandedScene=this.page==='scenes'&&book.get(ref).scenes.includes(scene)?scene:undefined;
+    this.expandedValue=this.page==='values'&&['flags','variables'].includes(kind)&&value&&Object.hasOwn(book.get(ref)[kind]??{},value)
+      ?{kind,value}:undefined;
     this.inventoryTab=this.page==='inventory'&&book.schema.$defs.chapter.properties.inventory
       ?(Object.hasOwn(inventoryTabs,tab)?tab:'items'):undefined;
     if(ref&&this.page==='settings'){
@@ -73,7 +76,7 @@ export class ChapterBrowser {
   get localDraft(){return this.profiles?.draft??this.goals?.draft??this.settings;}
   route() {
     return {view:'chapters',ref:this.ref||undefined,detail:this.page===(this.ref?'settings':'overview')?undefined:this.page,
-      scene:this.expandedScene,profile:this.profiles?.profile,tab:this.inventoryTab??this.profiles?.tab??this.goals?.tab};
+      scene:this.expandedScene,profile:this.profiles?.profile,tab:this.inventoryTab??this.profiles?.tab??this.goals?.tab,...this.expandedValue};
   }
   canLeave({view,ref,detail='settings',profile}) {
     // Tabs are addresses within one draft. Leaving the chapter or changing the
@@ -86,7 +89,7 @@ export class ChapterBrowser {
     return this.ref?t(sections[this.page]??'chapters.mediaList'):t(this.page==='settings'?'chapters.globalSettings':'shell.chapterOverview');
   }
   focusExpanded() {
-    const toggle=$('chapterDetail').querySelector('.scene-disclosure[aria-expanded=true]');
+    const toggle=$('chapterDetail').querySelector('.chapter-disclosure[aria-expanded=true]');
     // Navigation keeps the pane inert until it settles. Bring the restored row
     // into view afterwards, also in chapters taller than the viewport.
     if(toggle)requestAnimationFrame(()=>{
@@ -145,6 +148,9 @@ export class ChapterBrowser {
         else if(this.profiles)this.profiles.mount($('chapterDetail'));
         else if(this.goals)this.goals.mount($('chapterDetail'));
         else if(this.page==='inventory')drawChapterInventory($('chapterDetail'),this.book,this.ref,this.inventoryTab,this.story,this.navigate);
+        else if(this.page==='values')drawChapterValues($('chapterDetail'),this.book,this.ref,this.story,this.expandedValue,value=>{
+          this.expandedValue=value;this.story.navigated(false);
+        });
         else if(this.page==='scenes')drawChapterScenes($('chapterDetail'),this.book,this.ref,this.story,this.expandedScene,scene=>{
           this.expandedScene=scene||undefined;this.story.navigated(false);
         });

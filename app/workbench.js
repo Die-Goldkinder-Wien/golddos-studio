@@ -93,13 +93,13 @@ export class Workbench {
         if(mode==='return')this.trail.pop();
         if(mode==='menu')this.trail=[];
         this.layout();this.navigated();$('workspace').focus({preventScroll:true});
-        if(mode==='return'&&this.view==='chapters'&&this.chapters.expandedScene)this.chapters.focusExpanded();
+        if(mode==='return'&&this.view==='chapters')this.chapters.focusExpanded();
         if(edit)await edit(); // explicit user activation only; never replay a form on history traversal
       } finally {if(this.view==='scenes')this.markScene();}
     });
   }
   async restore(target,trail=[]) {
-    if($('storyDialog').open&&(!['transitionTarget','progressionAction'].includes(this.story.session?.kind)||this.story.formDirty)){
+    if($('storyDialog').open&&(!['transitionTarget','progressionAction','progressionCondition'].includes(this.story.session?.kind)||this.story.formDirty)){
       present($('storyError'),()=>t('shell.finishForm'));throw problem('shell.finishForm');
     }
     let dest=target;
@@ -108,7 +108,7 @@ export class Workbench {
     if(!await this.followStory(dest,true))return false;
     for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
     closeMenus();this.trail=trail.slice(-24);this.layout();
-    if(this.view==='chapters'&&this.chapters.expandedScene)this.chapters.focusExpanded();
+    if(this.view==='chapters')this.chapters.focusExpanded();
     return true;
   }
   layout() {

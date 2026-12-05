@@ -1,7 +1,14 @@
 import {t,problem} from '../i18n.js';
 import {node} from '../display.js';
-import {optional} from '../story/form.js';
+import {action,optional} from '../story/form.js';
 import {callField,conditionField} from './calls.js';
+
+export function sourceLink(ctl,source,label=source.labels.join(' → ')) {
+  // HUD calls belong to the game document, not a scene or record editor.
+  const route=source.route??{view:'tools',tool:'filesTool',file:ctl.book.manifest.definitions[source.owner]};
+  const command=source.role==='condition'?'progressionCondition':'progressionAction';
+  return action(label,()=>ctl.visit(route,()=>ctl.openCommand(command,source.owner,{...source,route})),'chapter-link');
+}
 
 // Edit exactly the call named by the Engine walker, even within a reply,
 // success sequence, inherited verb, recipe or HUD button.
@@ -9,13 +16,15 @@ export function progressionActionForm(host,book,owner,source) {
   if(book.info.savedRevision!==source.revision)throw problem('story.rescan');
   const locate=doc=>{
     for(const [call,role,path] of book.calls(doc))
-      if(role==='action'&&path===source.path&&call.type===source.call.type)return call;
+      if(role===source.role&&path===source.path&&call.type===source.call.type)return call;
     throw problem('story.rescan');
   };
   const original=locate(book.get(owner)),chapter=book.get(source.chapter);
-  host.append(node('p',source.labels.join(' → ')),node('p',t('chapters.actionOwner',{name:book.name(owner)}),'subtle'));
-  const step=/\/\d+$/.test(source.path);
-  const read=callField(host,book,original,{kinds:step?['action','effect']:['action'],chapter});
+  const condition=source.role==='condition';
+  host.append(node('p',source.labels.join(' → ')),node('p',t(condition?'chapters.conditionOwner':'chapters.actionOwner',{name:book.name(owner)}),'subtle'));
+  const step=!condition&&/\/(?:steps|success|onComplete|before|after)\/\d+$/.test(source.path);
+  const read=condition?conditionField(host,book,original,false,chapter):
+    callField(host,book,original,{kinds:step?['action','effect']:[source.role],chapter});
   const when=step&&conditionField(optional(host,t('rules.onlyWhen')),book,original.when,true,chapter);
   return tx=>{
     const call=locate(tx.update(owner)),key='action'+source.path.replaceAll('/','.');

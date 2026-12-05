@@ -54,12 +54,12 @@
 .chapter-scene-title { display: flex; align-items: flex-start; gap: 8px; }
 .chapter-scene-title small { display: block; color: var(--gd-muted); }
 .chapter-scene-title .chapter-link { font-weight: 700; }
-.scene-disclosure { flex: none; width: var(--gd-control); padding: 0; border-color: transparent; background: transparent; }
-.scene-disclosure::before {
+.chapter-disclosure { flex: none; width: var(--gd-control); padding: 0; border-color: transparent; background: transparent; }
+.chapter-disclosure::before {
   content: ""; display: inline-block; width: .55rem; height: .55rem;
   border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg);
 }
-.scene-disclosure[aria-expanded=true]::before { transform: rotate(135deg); }
+.chapter-disclosure[aria-expanded=true]::before { transform: rotate(135deg); }
 .transition-panel { padding: 12px 16px; border-inline-start: 2px solid var(--gd-gold-deep); background: var(--gd-panel); }
 .transition-panel h3 { margin: 0 0 8px; }
 .transition-table tbody tr:last-child td { border-bottom: 0; }
@@ -68,7 +68,7 @@
   .chapter-scenes-table :is(th,td) { padding: 6px 3px; }
   .chapter-scenes-table button { padding-inline: 3px; }
   .chapter-scene-title { gap: 2px; }
-  .scene-disclosure { width: 1.75rem; }
+  .chapter-disclosure { width: 1.75rem; }
   .transition-panel { padding: 8px; }
 }
 #chapterSettings select { max-width: 36rem; }
@@ -111,6 +111,15 @@
 .puzzle-table td { vertical-align: top; }
 .puzzle-triggers { list-style: none; margin: 0; padding: 0; }
 .puzzle-triggers li + li { border-top: 1px solid var(--gd-border); }
+.value-heading,.value-summary { display: flex; align-items: center; gap: 8px; }
+.value-heading { justify-content: space-between; flex-wrap: wrap; margin-block: 20px 8px; }
+.value-heading h2 { margin: 0; }
+.value-table { overflow-wrap: anywhere; }
+.value-table :is(th,td):last-child { text-align: start; width: auto; }
+.value-table td:first-child { width: 33%; }
+.value-uses h3 { font-size: 1rem; margin: 12px 0 4px; }
+.value-uses h3:first-child { margin-top: 0; }
+.value-uses p { margin: 0; }
 #chapterDetail .fold > label { margin-block: 8px; }
 @media (min-width: 50rem) {
   #chapterDetail label:has(input[lang]) { grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr); align-items: center; gap: 12px; }

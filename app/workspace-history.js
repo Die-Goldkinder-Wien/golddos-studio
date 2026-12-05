@@ -1,6 +1,6 @@
 // Only navigation belongs in session history: stable addresses and the contextual
 // return links, never document text, form values, or commands to replay.
-const keys=['ref','detail','profile','tab','kind','chapter','scene','object','language','tool','folder','file'];
+const keys=['ref','detail','profile','tab','kind','value','chapter','scene','object','language','tool','folder','file'];
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 
 function readAddress() {

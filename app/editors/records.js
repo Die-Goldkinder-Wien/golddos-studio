@@ -24,6 +24,28 @@ export function table(label,columns,style) {
   el.createTBody();return el;
 }
 
+// One expanded row per list/page. Only the disclosure is a toggle: the
+// neighbouring record link keeps its own action and accessible name.
+export function rowDisclosures(onExpand) {
+  let collapse;
+  return (tr,{id,label,value,expanded,content})=>{
+    const detail=tr.parentElement.insertRow(tr.sectionRowIndex+1),cell=detail.insertCell();
+    cell.colSpan=tr.cells.length;detail.id=id;detail.hidden=true;
+    const toggle=action(null,()=>{
+      const next=detail.hidden;collapse?.();
+      if(next)show();
+      onExpand(next?value:undefined);
+    },'chapter-disclosure');
+    toggle.setAttribute('aria-label',label);toggle.setAttribute('aria-controls',id);toggle.setAttribute('aria-expanded','false');
+    function show(){
+      cell.replaceChildren(content());detail.hidden=false;toggle.setAttribute('aria-expanded','true');
+      collapse=()=>{detail.hidden=true;cell.replaceChildren();toggle.setAttribute('aria-expanded','false');collapse=null;};
+    }
+    if(expanded)show();
+    return toggle;
+  };
+}
+
 export function row(title, detail, actions=[]) {
   const el=node('div',null,'story-row'), copy=node('div'), buttons=node('div',null,'story-buttons');
   copy.append(node('strong',title));

@@ -2,7 +2,6 @@ import {t, problem} from '../i18n.js';
 import {node} from '../display.js';
 import {createChapter,createScene,editScene,assignScene,detachScene} from './chapters.js';
 import {select, input, group, words, choices, toggleGroup, sceneUses, optional} from './form.js';
-import {slug} from './change-set.js';
 import {sceneSpace} from '../editors/stage.js';
 
 function freshScene(parent,book,preferredPlace){
@@ -47,25 +46,6 @@ export function createSceneForm(parent,book,ref,_,context) {
   const chapter=select(parent,'chapter',t('story.chapter'),choices(book,book.game.chapters),context.chapter);
   const read=freshScene(parent,book,context.location);
   return tx=>createScene(tx,chapter.value,read());
-}
-
-export function flagsForm(setup,book,ref) {
-  const chapter=book.get(ref);
-  setup.append(node('p', t('chapters.flagsHint'), 'subtle'));
-  const values = [['false', t('chapters.off')], ['true', t('chapters.on')]];
-  const flags = Object.entries(chapter.flags).map(([k, v]) => [k, select(setup, 'flag.' + k, k, values, String(v))]);
-  const newFlag = input(setup, 'newFlag', t('chapters.newFlag'), '', {required: false});
-  const initial = select(setup, 'initialFlag', t('chapters.initialFlag'), values);
-  return tx => {
-    const result = Object.fromEntries(flags.map(([k, f]) => [k, f.value === 'true']));
-    if (newFlag.value.trim()) {
-      const key = slug(newFlag.value);
-      if (Object.hasOwn(result, key)) throw problem('chapters.duplicateFlag');
-      result[key] = initial.value === 'true';
-    }
-    tx.update(ref).flags=result;
-    return {view:'chapters',ref,detail:'values'};
-  };
 }
 
 export function assignSceneForm(parent,book,ref) {

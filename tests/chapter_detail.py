@@ -110,6 +110,9 @@ def main():
                     assert js(cmd,"return !document.querySelector('[name=playerAccessible]').checked && Object.fromEntries([...document.querySelectorAll('#chapterDetail input[lang]')].map(e=>[e.lang,e.value]))")=={t:titles[t] for t in tags}
                     if legacy:
                         ed.section('inventory');assert 'gewählten Spielversion' in text('#chapterDetail')
+                        ed.section('values');assert 'gewählten Spielversion' in text('#chapterDetail') and 'Variable anlegen' not in text('#chapterDetail')
+                        ed.button('arrival-title');ed.fields(initial='false');ed.save()
+                        assert doc(ref)['flags']['arrival-title'] is False and 'variables' not in doc(ref)
                         ed.section('profiles');ed.click('[data-profile="profile:morning"] .chapter-link')
                         assert js(cmd,"return [...document.querySelectorAll('#profileSections button')].map(b=>b.dataset.profileTab)")==['entry','flags']
                         assert not js(cmd,"return !!document.querySelector('#chapterDetail [name=entry]')")
@@ -129,8 +132,8 @@ def main():
                     ed.fields(**{'incomplete.pl':'Jeszcze nie'});ed.save()
                     assert doc('chapter:intro')['puzzles']==['puzzle:lock'] and doc(ref)['puzzles']==['puzzle:gate']
                     ed.click('#backContext');assert text('#pageTitle')=='Rätsel'
-                    ed.section('values');values=text('#chapterDetail');assert all(s in values for s in ('port-open','Zahl · Anfangswert: 0','Text · Anfangswert: "red"','Ja oder Nein · Anfangswert: false'))
-                    ed.button('Kapitelschalter bearbeiten');ed.fields(newFlag='Laterne',initialFlag='true');ed.save()
+                    ed.section('values');values=text('#chapterDetail');assert all(s in values for s in ('port-open','Ganzzahl','"red"','Ja/Nein'))
+                    ed.button('Schalter anlegen');ed.fields(key='laterne',initial='true');ed.save()
                     assert doc(ref)['flags']['laterne'] and 'laterne' not in doc('chapter:intro')['flags']
                     ed.section('goals');ed.click('[data-goals-tab=completion]');ed.detail_fields(nextChapter='chapter:intro');ed.click('#save')
                     assert doc(ref)['completion']['nextChapter']=='chapter:intro'

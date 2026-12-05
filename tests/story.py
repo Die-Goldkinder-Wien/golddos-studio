@@ -99,7 +99,8 @@ class Editor:
 
     def save(self):
         self.click('#storySubmit')
-        assert not js(self.cmd,"return document.querySelector('#storyDialog').open&&document.querySelector('#storyError').textContent")
+        error=js(self.cmd,"return document.querySelector('#storyDialog').open&&document.querySelector('#storyError').textContent")
+        assert not error,error
         self.wait("!document.querySelector('#storyDialog').open")
 
 

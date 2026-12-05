@@ -2,7 +2,7 @@ import {t} from '../i18n.js';
 import {node} from '../display.js';
 import {action} from '../story/form.js';
 import {outgoing} from '../story/transitions.js';
-import {table} from './records.js';
+import {rowDisclosures,table} from './records.js';
 
 function transitions(book,chapter,scene,ctl) {
   const box=node('section',null,'transition-panel');
@@ -28,7 +28,7 @@ export function drawChapterScenes(host,book,chapter,ctl,expanded,onExpand) {
   toolbar.append(assign);
   const list=table(t('story.chapterScenes'),['chapters.sceneTitle','chapters.location',null],'chapter-scenes-table');
   host.replaceChildren(toolbar,list);
-  let collapse;
+  const disclosure=rowDisclosures(onExpand);
   for(const [i,scene] of ch.scenes.entries()){
     const name=book.name(scene),tr=list.tBodies[0].insertRow();tr.dataset.scene=scene;
     const cell=node('div',null,'chapter-scene-title'),copy=node('div');
@@ -42,22 +42,9 @@ export function drawChapterScenes(host,book,chapter,ctl,expanded,onExpand) {
     const detach=action(t('story.detach'),()=>ctl.command('detach',chapter,scene));
     detach.disabled=scene===start;tr.insertCell().append(detach);
 
-    const detail=list.tBodies[0].insertRow(),body=detail.insertCell();body.colSpan=3;
-    detail.hidden=true;detail.id=`chapter-scene-exits-${i}`;
-    const toggle=action(null,()=>{
-      const next=detail.hidden;
-      collapse?.();
-      if(next)show();
-      onExpand(next?scene:null);
-    },'scene-disclosure');
-    toggle.setAttribute('aria-label',t('chapters.toggleTransitions',{name}));
-    toggle.setAttribute('aria-controls',detail.id);toggle.setAttribute('aria-expanded','false');
+    const toggle=disclosure(tr,{id:`chapter-scene-exits-${i}`,label:t('chapters.toggleTransitions',{name}),value:scene,
+      expanded:scene===expanded,content:()=>transitions(book,chapter,scene,ctl)});
+    toggle.classList.add('scene-disclosure');
     cell.append(toggle,copy);
-    function show(){
-      body.replaceChildren(transitions(book,chapter,scene,ctl));detail.hidden=false;
-      toggle.setAttribute('aria-expanded','true');
-      collapse=()=>{detail.hidden=true;body.replaceChildren();toggle.setAttribute('aria-expanded','false');collapse=null;};
-    }
-    if(scene===expanded)show();
   }
 }

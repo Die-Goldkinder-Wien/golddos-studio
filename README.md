@@ -102,6 +102,10 @@ Unter **Kapitel → Rätsel** kannst du ein vorhandenes Rätsel zuordnen, auch w
 
 Im Reiter **Kapitelabschluss** stellst du den Abschlussmodus und das Folgekapitel ein. In beiden Modi müssen die Pflichtziele erspielt und die zusätzliche Bedingung erfüllt sein. Beim handlungsgesteuerten Abschluss wird dann noch eine Abschlusshandlung benötigt. Unter **Belohnungen** bearbeitest du die Namen der Belohnungen für den ersten Abschluss. Beide Reiter behalten deine Änderungen bis zum gemeinsamen **Speichern** in der Kopfzeile.
 
+Unter **Kapitel → Schalter & Variablen** siehst du die Anfangswerte für einen neuen Durchlauf. Über die Kennung bearbeitest du einen Wert. Ab Schema 1.6 stehen neben Schaltern auch Ganzzahlen, Texte und Ja/Nein-Variablen zur Verfügung. Für eine Ganzzahl kannst du Grenzen festlegen, für Text eine Liste erlaubter Werte.
+
+Der Pfeil unter **Verwendung** zeigt, welche Handlungen den Wert ändern und welche Bedingungen oder Meldungen ihn lesen. Eine Fundstelle öffnet den konkreten Schritt; **← Zurück zu …** führt zur aufgeklappten Zeile. Gibt eine Startsituation einen eigenen Schalterwert vor, führt der Link unter **Startwert überschrieben in:** zu ihren **Schalterwerten**.
+
 Spieltitel, Anzeige und Speicherplätze liegen unter **Projekt → Spieleinstellungen**. Welche Bausteine angelegt werden können, richtet sich nach der gewählten GoldDOS-Version.
 
 1. **Szenen:** Öffne **Editor → Szenen** und wähle unter **Aktuelle Szene** den gewünschten Besuch. Wähle eine Figur im Bild oder links in der Liste. Rechts erscheinen ihre Position und ihre Medien. Ziehe die Figur im Bild oder ändere die Koordinaten. Die Szenenfläche ist ein statisches Layout mit Kulisse und Grundbildern; Bewegung, Spielregeln und Interaktionen siehst du über **Szene spielen**.
@@ -162,6 +166,7 @@ python3 tests/chapter_profiles.py  # Profilentwurf, regulärer Einstieg und Engi
 python3 tests/chapter_inventory.py # Inventar zuordnen, Besitzer festlegen und eine Kombination in beiden Reihenfolgen spielen
 python3 tests/chapter_puzzles.py   # Kapitelzuordnung und Lösungsversuche vor und nach einer gespeicherten Ablaufänderung
 python3 tests/chapter_goals.py     # Ziel-/Belohnungskennungen, Auslöser-Rückwege und beide Enden in der Engine
+python3 tests/chapter_values.py    # Typisierte Anfangswerte, Geltungsbereiche, Verwendungen und Profilüberschreibung
 python3 tests/navigation.py  # Browser-Zurück/Vorwärts, Direktadressen und Entwurfsschutz
 python3 tests/languages.py  # Studio-Sprache wechseln, Spieltext-Entwurf behalten (Schema 1.9)
 python3 tests/handbook.py   # Lesewege, Sprachwechsel, Studio-Links und offener Entwurf
