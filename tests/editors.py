@@ -17,10 +17,10 @@ def main():
         ed=Editor(cmd)
         def fields(**values): ed.fields(**values)
         def kind(name): ed.click(f'#storyKinds [data-kind="{name}"]')
-        def current(): return js(cmd,"return document.querySelector('#editorPicker').value")
+        def current(): return js(cmd,"return document.querySelector('#editorChoices [aria-current=page]')?.dataset.editor")
         with workspace(root,tmp,logs) as url:
             cmd('/url',{'url':url}); ed.wait("!document.querySelector('#launch').disabled")
-            assert js(cmd,"return [...document.querySelector('#editorPicker').options].filter(o=>o.value).length")==9
+            assert js(cmd,"return document.querySelectorAll('#editorChoices button').length")==9
             draft=js(cmd,"const e=document.querySelector('#editor');e.value+='\\n';e.dispatchEvent(new Event('input'));return e.value")
             ed.editor('objects')
             assert current()=='scenes' and js(cmd,"return document.querySelector('#editor').value")==draft

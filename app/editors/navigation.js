@@ -1,5 +1,5 @@
 import {t} from '../i18n.js';
-import {$, option, pretty} from '../display.js';
+import {$, node, pretty} from '../display.js';
 
 // Public editor IDs are also used by shared handbook links. Clips belong to Media;
 // file/validation tools are reached from the project menus, not a tenth editor.
@@ -12,18 +12,34 @@ export const editorOf = view => view==='clips' ? 'media' : view;
 
 export function mountPicker(change) {
   const picker = $('editorPicker');
-  for (const [view, key] of Object.entries(editors)) picker.add(option(()=>t(key),view));
-  picker.onchange = () => change(picker.value);
+  for (const [view,key] of Object.entries(editors)) {
+    const button=node('button',()=>t(key));
+    button.type='button';button.dataset.editor=view;
+    button.onclick=()=>{
+      picker.open=false;
+      picker.querySelector('summary').focus({preventScroll:true});
+      change(view);
+    };
+    $('editorChoices').append(button);
+  }
 }
 
-export function updatePicker(view, info, busy, scene, language) {
-  const picker = $('editorPicker');
-  picker.disabled = busy || !info;
-  for (const opt of picker.options) {
-    opt.disabled = !opt.value || !(opt.value==='scenes' ? scene : opt.value==='texts' ? language :
-      opt.value==='media' ? info?.inventoryRevision : info?.savedRevision && !info.readOnly);
+export function markEditor(view) {
+  const active=editorOf(view);
+  $('currentEditor').textContent=t(editors[active]??'editors.choose');
+  for (const button of $('editorChoices').children) {
+    if (button.dataset.editor===active) button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
   }
-  picker.value = view==='tools' ? '' : editorOf(view);
+}
+
+export function updatePicker(info, busy, scene, language) {
+  $('editorPicker').inert=!info;
+  for (const button of $('editorChoices').children) {
+    const view=button.dataset.editor;
+    button.disabled=busy || !(view==='scenes' ? scene : view==='texts' ? language :
+      view==='media' ? info?.inventoryRevision : info?.savedRevision && !info.readOnly);
+  }
 }
 
 export function sceneChoices(navigation) {

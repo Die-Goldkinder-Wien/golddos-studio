@@ -1,6 +1,6 @@
 import {t,present,problem} from './i18n.js';
 import {$,node,pretty,languageName,labelOf} from './display.js';
-import {editors, editorOf, mountPicker, updatePicker, sceneChoices} from './editors/navigation.js';
+import {editors, editorOf, mountPicker, markEditor, updatePicker, sceneChoices} from './editors/navigation.js';
 import {SceneBoard} from './scene-board.js';
 import {TextCatalog} from './text-catalog.js';
 import {StoryLibrary, isStoryView, storyTitle} from './story/library.js';
@@ -35,15 +35,23 @@ export class Workbench {
     });
     production.onPick=()=>this.reveal();
     production.onFilter=()=>this.markMediaType();
-    const menus=[...document.querySelectorAll('.menus details')];
-    this.closeMenu=()=>menus.forEach(m=>m.open=false);
-    for(const menu of menus)menu.addEventListener('toggle',()=>{if(menu.open)menus.filter(m=>m!==menu).forEach(m=>m.open=false);});
+    const menus=[...document.querySelectorAll('.topbar details')];
+    this.closeMenu=except=>menus.forEach(m=>{if(m!==except)m.open=false;});
+    for(const menu of menus)menu.addEventListener('toggle',()=>{if(menu.open)this.closeMenu(menu);});
     document.addEventListener('click',e=>{
-      if(!e.target.closest('.menus summary'))this.closeMenu();
+      if(!e.target.closest('.topbar summary'))this.closeMenu();
     });
-    document.addEventListener('focusin',e=>{if(!e.target.closest('.menus'))this.closeMenu();});
+    document.addEventListener('focusin',e=>this.closeMenu(e.target.closest('.topbar details')));
     document.addEventListener('keydown',e=>{
       if(e.key==='Escape'){const menu=menus.find(m=>m.open);if(menu){menu.open=false;menu.querySelector('summary').focus();}}
+      const menu=e.target.closest('.topbar details');
+      if(!menu || !['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+      const items=[...menu.querySelectorAll('.menu button:enabled, .menu a[href]')];
+      if(!items.length)return;
+      e.preventDefault();menu.open=true;
+      const i=items.indexOf(e.target),last=items.length-1;
+      const next=e.key==='Home'?0:e.key==='End'?last:e.key==='ArrowDown'?(i+1)%items.length:i<=0?last:i-1;
+      items[next].focus();
     });
     document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>this.showTool(b.dataset.tool,true));
     document.querySelectorAll('[data-dialog]').forEach(b=>b.onclick=()=>{
@@ -77,7 +85,7 @@ export class Workbench {
     $('inspector').hidden=!expanded;$('toggleInspector').hidden=!hasInspector;$('toggleInspector').setAttribute('aria-expanded',String(expanded));
     $('launch').hidden=this.view!=='scenes';
     $('menuInspector').disabled=!hasInspector;
-    $('editorPicker').value=tools?'':editorOf(this.view);
+    markEditor(this.view);
     $('backContext').hidden=!this.trail.length;
     if(this.trail.length)$('backContext').textContent=t('editors.back',{name:this.trail.at(-1).name});
     for(const b of document.querySelectorAll('.toolnav button')){const on=tools&&b.dataset.tool===this.tool;$(b.dataset.tool).hidden=!on;b.setAttribute('aria-current',String(on));}
@@ -191,7 +199,7 @@ export class Workbench {
     this.layout();
   }
   render(busy){
-    updatePicker(this.view,this.info,busy,this.entry,this.language);
+    updatePicker(this.info,busy,this.entry,this.language);
     $('mediaClips').disabled=busy||!this.info?.savedRevision||this.info.readOnly;
     $('scenePicker').disabled=busy;
     $('backContext').disabled=busy;

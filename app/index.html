@@ -38,9 +38,10 @@
       <a href="./handbook" target="_blank" rel="noopener" data-t-title="handbook.newTab" data-t="handbook.title"></a>
     </div></details>
   </nav>
-  <label class="editor-switch"><span data-t="editors.editor"></span><span class="menu-select">
-    <select id="editorPicker" disabled><option value="" disabled hidden data-t="editors.choose"></option></select>
-  </span></label>
+  <details class="editor-switch" id="editorPicker" inert>
+    <summary><span data-t="editors.editor"></span> <strong id="currentEditor" data-t="editors.choose"></strong></summary>
+    <div class="menu" id="editorChoices"></div>
+  </details>
   <div class="preferences">
     <!-- preferences -->
   </div>

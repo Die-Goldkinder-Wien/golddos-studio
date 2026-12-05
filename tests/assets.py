@@ -54,7 +54,7 @@ def main():
               const el=id=>document.getElementById(id);
               const wait=async f=>{const end=Date.now()+15000;while(!f()){if(Date.now()>end)throw Error(document.body.innerText);await new Promise(r=>setTimeout(r,40));}};
               await wait(()=>el('savedRevision').textContent.length===64&&!el('launch').disabled);
-              const picker=document.querySelector('#editorPicker');picker.value='media';picker.dispatchEvent(new Event('change'));
+              document.querySelector('#editorPicker summary').click();document.querySelector('#editorChoices [data-editor=media]').click();
               await wait(()=>!el('mediaPage').hidden);
               document.querySelector('[data-asset="asset:room"]').click();
               if(el('runtimeStatus').value!=='review')throw Error('Missing Engine status');

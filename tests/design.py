@@ -42,7 +42,7 @@ def main():
             wait("document.querySelector('#message').textContent.includes('schalter.svg')")
             asset=json.loads((root/'assets/registry.json').read_text())['asset:switch']['variants'][0]['path']
             assert (root/asset).read_bytes()==replacement.read_bytes()
-            click('#editorPicker option[value=texts]')
+            click('#editorPicker summary');click('#editorChoices [data-editor=texts]')
             wait("!document.querySelector('#textPage').hidden && !document.querySelector('#textLanguages').inert")
             click('#textLanguages [data-lang=en]')
             wait("document.querySelector('#localeName').textContent==='Englisch' && !document.querySelector('#textRows').inert")

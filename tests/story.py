@@ -71,7 +71,8 @@ class Editor:
         self.idle()
 
     def editor(self, view):
-        self.click(f'#editorPicker option[value="{view}"]')
+        self.click('#editorPicker summary')
+        self.click(f'#editorChoices [data-editor="{view}"]')
 
     def fields(self, **values):
         js(self.cmd, """for(const [k,v] of Object.entries(arguments[0])){

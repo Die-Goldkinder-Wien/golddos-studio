@@ -88,7 +88,7 @@ def main():
                 click(f'#{topic} .book-tool')
                 assert cmd('/url')==base+'?workspace='+view
                 ed.idle()
-                assert js(cmd,"return document.querySelector('#editorPicker').value")==view
+                assert js(cmd,"return document.querySelector('#editorChoices [aria-current=page]')?.dataset.editor")==view
                 assert js(cmd,"return !document.getElementById(arguments[0]).hidden",pane)
             cmd('/window',None,'DELETE'); cmd('/window',{'handle':editor})
             assert js(cmd,"return document.querySelector('#editor').value")==draft
