@@ -50,12 +50,14 @@
 </header>
 <div class="appframe" id="appframe">
   <aside class="sidebar" data-t-aria-label="shell.navigation">
-    <div class="project-card"><span class="project-sign" aria-hidden="true">&gt;_</span><div><span class="eyebrow" data-t="common.currentProject"></span><strong id="project" data-t="common.opening"></strong></div></div>
-    <section class="side-section" id="sideScenes"><div class="side-heading"><h2 data-t="scene.objects"></h2><span id="objectCount" class="count"></span></div><div id="sceneObjects" class="side-options"></div><details class="fold"><summary data-t="editors.placeAppearance"></summary><div class="side-options"><button id="addAppearance" data-t="scene.placeFigure"></button><button id="addProp" data-t="objects.place"></button></div></details></section>
-    <section class="side-section" id="sideStory" hidden><div class="side-heading"><h2 id="storySection" data-t="shell.library"></h2></div><div id="storyKinds" class="kind-picker"></div><div id="storyList" class="side-options"></div></section>
-    <section class="side-section" id="sideMedia" hidden><div class="side-heading"><h2 data-t="shell.collection"></h2></div><div id="mediaTypes" class="side-options"></div><button id="mediaClips" data-t="editors.clips"></button></section>
-    <section class="side-section" id="sideTexts" hidden><div class="side-heading"><h2 data-t="shell.gameLanguages"></h2></div><div id="textLanguages" class="side-options"></div></section>
-    <nav class="toolnav side-options" id="sideTools" hidden data-t-aria-label="shell.tools"><button data-tool="filesTool" data-t="files.tab"></button><button data-tool="checksTool" data-t="validation.tab"></button><button data-tool="previewTool" data-t="common.preview"></button><button data-tool="historyTool" data-t="review.changes"></button></nav>
+    <div class="sidebar-scroll">
+      <section id="sideScenes"><div class="side-heading"><h2 data-t="scene.objects"></h2><span id="objectCount" class="count"></span></div><div id="sceneObjects" class="side-options"></div><details class="fold"><summary data-t="editors.placeAppearance"></summary><div class="side-options"><button id="addAppearance" data-t="scene.placeFigure"></button><button id="addProp" data-t="objects.place"></button></div></details></section>
+      <section id="sideStory" hidden><div class="side-heading"><h2 id="storySection" data-t="shell.library"></h2></div><div id="storyKinds" class="kind-picker"></div><div id="storyList" class="side-options"></div></section>
+      <section id="sideMedia" hidden><div class="side-heading"><h2 data-t="shell.collection"></h2></div><div id="mediaTypes" class="side-options"></div><button id="mediaClips" data-t="editors.clips"></button></section>
+      <section id="sideTexts" hidden><div class="side-heading"><h2 data-t="shell.gameLanguages"></h2></div><div id="textLanguages" class="side-options"></div></section>
+      <nav class="toolnav side-options" id="sideTools" hidden data-t-aria-label="shell.tools"><button data-tool="filesTool" data-t="files.tab"></button><button data-tool="checksTool" data-t="validation.tab"></button><button data-tool="previewTool" data-t="common.preview"></button><button data-tool="historyTool" data-t="review.changes"></button></nav>
+    </div>
+    <footer class="project-card"><span class="project-sign" aria-hidden="true">&gt;_</span><div><span class="eyebrow" data-t="common.currentProject"></span><strong id="project" data-t="common.opening"></strong></div></footer>
   </aside>
   <main id="workspace" tabindex="-1">
     <button id="backContext" class="context-back" hidden></button>

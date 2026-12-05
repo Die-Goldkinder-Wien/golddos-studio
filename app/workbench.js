@@ -10,6 +10,10 @@ const panes={scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPag
 export class Workbench {
   constructor({run,open,draft,edit,production,storyChanged,clean}) {
     Object.assign(this,{run,open,draft,production,view:'scenes',tool:'filesTool'});
+    // Reserve the toolbar's actual height, including its second row on tablets.
+    new ResizeObserver(([entry])=>{
+      document.documentElement.style.setProperty('--shell-header-height',`${entry.borderBoxSize[0].blockSize}px`);
+    }).observe(document.querySelector('.topbar'),{box:'border-box'});
     this.expanded=!matchMedia('(max-width:65rem)').matches;
     this.trail=[];
     this.board=new SceneBoard({draft,edit,reveal:()=>this.reveal(),selectMedia:id=>this.visit({view:'media',ref:id})});

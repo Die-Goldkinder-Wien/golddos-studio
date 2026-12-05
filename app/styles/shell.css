@@ -2,10 +2,10 @@
 :root {
   --shell-start: 12px; /* Project navigation */
   --shell-end: 16px;   /* Outermost controls, with or without the inspector */
+  --shell-header-height: 72px; /* Updated when the toolbar wraps or resizes */
 }
 .topbar {
-  --bar-height: 72px;
-  min-height: var(--bar-height); padding-block: 8px; padding-inline: var(--shell-start) var(--shell-end); position: relative; z-index: 4;
+  min-height: 72px; padding-block: 8px; padding-inline: var(--shell-start) var(--shell-end); position: relative; z-index: 4;
   display: flex; align-items: center; gap: clamp(12px, 1.5vw, 24px);
   background: var(--gd-surface); border-bottom: 1px solid var(--gd-border);
 }
@@ -28,15 +28,22 @@
 
 .appframe {
   display: grid; grid-template-columns: clamp(208px, 17vw, 272px) minmax(0, 1fr) clamp(248px, 21vw, 340px);
-  min-height: calc(100dvh - 72px);
+  min-height: calc(100dvh - var(--shell-header-height));
 }
 .appframe.no-inspector, .appframe.tools { grid-template-columns: clamp(208px, 17vw, 272px) minmax(0, 1fr); }
 .sidebar, .inspector { min-width: 0; background: var(--gd-surface); }
 .sidebar {
-  display: flex; flex-direction: column; gap: 24px; padding: 20px var(--shell-start);
+  display: flex; flex-direction: column;
   border-inline-end: 1px solid var(--gd-border);
 }
-.project-card { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sidebar-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain;
+  padding: 20px var(--shell-start);
+}
+.project-card {
+  flex: none; display: flex; align-items: center; gap: 12px; min-width: 0;
+  padding: 12px var(--shell-start); border-block-start: 1px solid var(--gd-border);
+}
 .project-card > div { min-width: 0; }
 .project-card strong { display: block; line-height: 1.25; overflow-wrap: anywhere; }
 .project-sign {
@@ -52,7 +59,6 @@
 .side-options [aria-current="true"], .side-options [aria-pressed="true"] {
   background: var(--gd-selected); border-inline-start-color: var(--gd-gold); font-weight: 700;
 }
-.side-section { padding-top: 12px; border-top: 1px solid var(--gd-border); }
 .side-heading, .section-heading, .inspector-head { display: flex; align-items: center; gap: 8px; }
 .side-heading { justify-content: space-between; margin: 0 4px 8px; }
 .side-heading h2 {
@@ -74,10 +80,10 @@
 .inspector-head h2 { font-size: 1.125rem; }
 .inspector h3 { margin: 4px 0 8px; overflow-wrap: anywhere; }
 
-@media (min-width: 76rem) and (min-height: 36rem) {
-  html { scroll-padding-top: 84px; }
+@media (width > 41rem) {
+  html { scroll-padding-top: calc(var(--shell-header-height) + 12px); }
   .topbar { position: sticky; top: 0; }
-  .sidebar { position: sticky; top: 72px; align-self: start; height: calc(100dvh - 72px); overflow-y: auto; }
+  .sidebar { position: sticky; top: var(--shell-header-height); align-self: start; height: calc(100dvh - var(--shell-header-height)); }
 }
 @media (max-width: 75.99rem) {
   .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "brand pick save" "menus menus prefs"; gap: 4px 16px; }
@@ -101,7 +107,8 @@
   .menus summary { padding-inline: 4px; gap: 4px; }
   .menus details:nth-last-child(-n+2) .menu { inset-inline: auto 0; }
   .appframe, .appframe.no-inspector, .appframe.tools { display: block; }
-  .sidebar { padding: 12px var(--shell-start); gap: 12px; border: 0; border-bottom: 1px solid var(--gd-border); }
+  .sidebar { border: 0; border-bottom: 1px solid var(--gd-border); }
+  .sidebar-scroll { flex: none; overflow: visible; padding: 12px var(--shell-start); }
   #workspace { padding-inline-start: var(--shell-start); }
   .project-card { display: none; }
   .side-options { display: flex; gap: 4px; overflow-x: auto; }
