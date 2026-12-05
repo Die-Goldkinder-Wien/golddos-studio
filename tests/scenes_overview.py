@@ -17,6 +17,9 @@ def main():
         def filter(id,value):
             js(cmd,"const e=document.getElementById(arguments[0]);e.value=arguments[1];e.dispatchEvent(new Event(e.type==='search'?'input':'change'))",id,value)
         def sort(i):ed.click(f'#sceneTable th:nth-child({i}) button')
+        def media():
+            ed.click('#sceneMediaList')
+            return js(cmd,"return [...document.querySelectorAll('#sceneSectionPage .story-row strong')].map(e=>e.textContent)")
         def check_return(label,crumb):
             for tab in ('canvas','paths','actions','settings'):
                 ed.click(f'#sceneSections [data-scene-tab={tab}]')
@@ -46,6 +49,7 @@ def main():
             assert not tooltip()
             js(cmd,"document.querySelector('#sceneTestControl').focus()")
             assert tooltip()==reason
+            assert media()==['asset:room']
             ed.click('[data-scene-tab=settings]');ed.click('#editThisScene');ed.fields(**{'sceneName.de':'Hof bei Nacht'});ed.save()
             cmd('/refresh',{});ed.idle()
             assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Hof bei Nacht'
@@ -73,6 +77,9 @@ def main():
                 check_return(f'← Zu den Szenen von „{name}“',f'Kapitel / {name}')
                 ed.click('#toSceneOverview');assert cmd('/url')==source
             ed.click('#chapterDetail [data-scene="scene:quay"] .chapter-link')
+            assert media()==['asset:room']
+            ed.click('#sceneSectionPage .story-row button');ed.click('#backContext')
+            assert js(cmd,"return document.querySelector('#sceneMediaList').getAttribute('aria-current')")=='true'
             for tab in ('canvas','paths','actions','settings'):
                 ed.click(f'#sceneSections [data-scene-tab={tab}]')
                 assert js(cmd,"return [...document.querySelectorAll('button')].filter(b=>b.innerText==='Szene testen' && b.getClientRects().length).map(b=>b.closest('nav')?.id)")==['sideScenes']

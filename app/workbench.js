@@ -68,8 +68,8 @@ export class Workbench {
       else this.navigate({view:'scenes'},'menu');
     };
     for(const [tab,key] of Object.entries(sceneTabs)){
-      const b=node('button',()=>t(key),'menu-entry');b.dataset.sceneTab=tab;
-      b.onclick=()=>this.navigate({...this.route(),tab});$('sceneSections').append(b);
+      const b=tab==='media'?$('sceneMediaList'):node('button',()=>t(key),'menu-entry');b.dataset.sceneTab=tab;
+      b.onclick=()=>this.navigate({...this.route(),tab});if(tab!=='media')$('sceneSections').append(b);
     }
     $('scenePlace').onclick=()=>this.visit({view:'places',ref:this.entry?.location});
     $('mediaClips').onclick=()=>this.visit({view:'clips'});
@@ -157,7 +157,7 @@ export class Workbench {
       $('sceneNavTitle').textContent=this.entry.title||pretty(this.entry.scene);
       $('toSceneOverview').textContent=fromChapterScenes?t('scene.toChapterScenes',{name:from.name}):
         !from||(from.target.view==='scenes'&&!from.target.scene)?t('scene.toOverview'):t('editors.back',{name:from.name});
-      for(const b of $('sceneSections').children)b.setAttribute('aria-current',String(b.dataset.sceneTab===this.sceneTab));
+      for(const b of $('sideScenes').querySelectorAll('[data-scene-tab]'))b.setAttribute('aria-current',String(b.dataset.sceneTab===this.sceneTab));
     }
     const local=this.view==='chapters'&&!!this.chapters.ref;
     const profile=local&&this.chapters.profiles?.profile;

@@ -1,7 +1,6 @@
 import {t} from '../i18n.js';
-import {node,labelOf} from '../display.js';
-import {action} from '../story/form.js';
-import {row} from './records.js';
+import {node} from '../display.js';
+import {mediaRows} from './records.js';
 import {drawChapterPuzzles} from './chapter-puzzles.js';
 
 export const sections={
@@ -13,7 +12,6 @@ export const sections={
 // another chapter shares the same scene, item type, puzzle, or asset.
 export function drawChapterSection(body,book,ref,page,ctl) {
   const props=book.schema.$defs.chapter.properties;
-  const link=(key,target)=>action(t(key),()=>ctl.visit(target));
   const empty=key=>body.append(node('p',t(key),'subtle'));
   body.replaceChildren();
   if(page==='puzzles'){
@@ -23,8 +21,6 @@ export function drawChapterSection(body,book,ref,page,ctl) {
     empty('editors.unsupported');
   }else if(page==='media'){
     const assets=book.info.assets.filter(a=>a.uses.some(u=>u.chapters.includes(ref)));
-    if(!assets.length)empty('chapters.noMedia');
-    for(const a of assets)body.append(row(a.id,`${labelOf(a.type)} · ${labelOf(a.availability)}`,
-      [link('editors.open',{view:'media',ref:a.id})]));
+    mediaRows(body,assets,target=>ctl.visit(target),'chapters.noMedia');
   }
 }

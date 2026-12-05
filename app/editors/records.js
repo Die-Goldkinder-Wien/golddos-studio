@@ -1,5 +1,5 @@
 import {t} from '../i18n.js';
-import {node} from '../display.js';
+import {node,labelOf} from '../display.js';
 import {publishedRoot} from '../workflow.js';
 import {action} from '../story/form.js';
 
@@ -47,6 +47,12 @@ export function assetURL(book,id) {
   const variants=book.info.assets.find(a=>a.id===id)?.variants.filter(v=>v.available)??[];
   const v=variants.find(v=>v.language===book.language)??variants.find(v=>!v.language)??variants[0];
   return v ? new URL(v.path,publishedRoot(book.info.savedRevision)).href : null;
+}
+
+export function mediaRows(host,assets,visit,emptyKey) {
+  if(!assets.length)host.append(node('p',t(emptyKey),'subtle'));
+  for(const a of assets)host.append(row(a.id,`${labelOf(a.type)} · ${labelOf(a.availability)}`,
+    [action(t('editors.open'),()=>visit({view:'media',ref:a.id}))]));
 }
 
 export function thumbnail(book,id) {

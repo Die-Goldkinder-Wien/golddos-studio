@@ -4,8 +4,26 @@ import {action} from '../story/form.js';
 import {table,renderRows} from '../data-table.js';
 import {sceneCallRoots} from '../story/action-sources.js';
 import {describeCall} from './calls.js';
+import {mediaRows} from './records.js';
 
-export const sceneTabs={canvas:'scene.artwork',paths:'scene.paths',actions:'scene.actions',settings:'chapters.settings'};
+export const sceneTabs={canvas:'scene.artwork',paths:'scene.paths',actions:'scene.actions',settings:'chapters.settings',media:'chapters.mediaList'};
+
+function sceneMedia(book,scene){
+  if(book.chaptersOf(scene).length)return book.info.assets.filter(a=>a.uses.some(u=>u.scenes.includes(scene)));
+  // Scenes without a chapter are not included in the engine's chapter inventory.
+  const refs=new Set();
+  function collect(value){
+    if(value&&typeof value==='object')Object.values(value).forEach(collect);
+    else if(typeof value==='string'&&!refs.has(value)){
+      if(value.startsWith('asset:'))refs.add(value);
+      else if(/^(location|entity|animation|event|dialogue|speaker|view):/.test(value)&&Object.hasOwn(book.manifest.definitions,value)){
+        refs.add(value);collect(book.get(value));
+      }
+    }
+  }
+  collect(book.get(scene));
+  return book.info.assets.filter(a=>refs.has(a.id));
+}
 
 function actions(host,book,ctl,scene,chapter){
   const rows=[];
@@ -32,6 +50,7 @@ function actions(host,book,ctl,scene,chapter){
 export function drawSceneSection(host,book,ctl,scene,chapter,tab){
   const d=book.get(scene),props=book.schema.$defs.scene.properties;
   host.replaceChildren(node('h2',t(sceneTabs[tab])));
+  if(tab==='media')mediaRows(host,sceneMedia(book,scene),target=>ctl.visit(target),'scene.noMedia');
   if(tab==='actions')actions(host,book,ctl,scene,chapter);
   if(tab==='paths'){
     if(props.walker||props.entries){

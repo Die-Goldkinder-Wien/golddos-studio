@@ -1,5 +1,6 @@
 {
   "overview": "Szenenübersicht",
+  "noMedia": "Diese Szene verwendet keine Medien.",
   "toChapterScenes": "← Zu den Szenen von „{name}“",
   "paths": "Wege & Eingänge",
   "actions": "Aktionen & Übergänge",

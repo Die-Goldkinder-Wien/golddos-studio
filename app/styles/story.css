@@ -86,6 +86,7 @@
 #sceneTestControl:focus-visible { outline: 3px solid var(--gd-focus); }
 #sceneTestControl button { width: 100%; }
 #scenePlayHint {
+  pointer-events: none;
   position: absolute; z-index: 2; inset: 100% auto auto 0; width: max-content; max-width: 100%;
   padding: 8px; background: var(--gd-surface); color: var(--gd-text); border: 1px solid var(--gd-control-border);
 }
