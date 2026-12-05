@@ -156,7 +156,7 @@ def main():
             ed.click('.place-table th:first-child button')
             overview=cmd('/url')
             assert js(cmd,"return [...document.querySelectorAll('.place-table tbody button')].map(b=>b.textContent)")==['Depot']
-            ed.click('.place-table tbody button');cmd('/refresh',{});ed.idle();ed.click('#toPlaceOverview')
+            ed.click('.place-table tbody button');cmd('/refresh',{});ed.idle();ed.click('#toLibraryOverview')
             assert cmd('/url')==overview and js(cmd,"return document.querySelector('#storyRecord input').value")=='DEP'
             ed.editor('figures');ed.click('#newStoryItem')
             ed.fields(figureName='Kollegin',width='55',height='110');ed.save()

@@ -46,7 +46,11 @@ def main():
             fields(**{'reply.de':'Nur ich.','reply.en':'Just me.','line.de':'Komm herein.','line.en':'Come in.'});ed.save()
             d=doc('dialogue:am-fenster');choice=d['nodes'][d['entry']]['choices'][0]
             assert d['nodes'][choice['next']]['speaker']=='speaker:mira'
-            ed.editor('figures');ed.click('[data-section=appearances]');ed.button('Dialog öffnen')
+            ed.editor('figures')
+            js(cmd,"const q=document.querySelector('#storyRecord input[type=search]');q.value='mira';q.dispatchEvent(new Event('input'))")
+            ed.click('.figure-table th:first-child button');overview=cmd('/url')
+            ed.click('.figure-table tbody button');ed.click('#toLibraryOverview');assert cmd('/url')==overview
+            ed.click('.figure-table tbody button');ed.click('[data-section=appearances]');ed.button('Dialog öffnen')
             assert current()=='dialogues' and js(cmd,"return document.querySelector('[name=currentLine]').value")==d['entry']
             ed.click('#backContext');assert current()=='figures'
 

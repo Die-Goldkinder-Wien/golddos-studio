@@ -3,7 +3,7 @@ import {$,node} from '../display.js';
 import {sections} from '../editors/catalog.js';
 import {visits,thumbnail} from '../editors/records.js';
 import {action} from './form.js';
-import {drawPlaceOverview} from '../editors/place-overview.js';
+import {drawLibraryOverview,overviews} from '../editors/library-overview.js';
 
 function placeRecord(body,book,ref,ctl){
   const place=book.get(ref);
@@ -16,13 +16,14 @@ export function drawLibrary(book,view,wanted,ctl) {
   const section=sections[view],sets=section.groups.map(group=>({...group,refs:group.refs(book)}));
   const group=sets.find(g=>g.refs.includes(wanted))??sets.find(g=>g.kind===ctl.kinds[view])??sets[0];
   ctl.kinds[view]=group.kind;ctl.createCommand=group.command;
-  const ref=group.refs.includes(wanted)?wanted:view==='places'?null:group.refs[0];
+  const overview=overviews[view];
+  const ref=group.refs.includes(wanted)?wanted:overview?null:group.refs[0];
   const kinds=$('storyKinds'),list=$('storyList'),body=$('storyRecord');
   kinds.replaceChildren();list.replaceChildren();body.replaceChildren();
   $('storySection').textContent=t(section.title);$('storyLead').textContent=t(section.lead);
   $('newStoryItem').textContent=t(group.add);$('newStoryItem').disabled=!book.supports(group.kind);
-  if(view==='places'&&!ref){
-    drawPlaceOverview(body,book,ctl.placeList,id=>ctl.visit({view,ref:id}),()=>ctl.navigated(false));
+  if(overview&&!ref){
+    drawLibraryOverview(body,book,group.refs,overview,ctl.listState[view],id=>ctl.visit({view,ref:id}),()=>ctl.navigated(false));
     return null;
   }
   if(sets.length>1)for(const g of sets){
@@ -30,7 +31,7 @@ export function drawLibrary(book,view,wanted,ctl) {
     b.dataset.kind=g.kind;b.setAttribute('aria-pressed',String(g.kind===group.kind));kinds.append(b);
   }
   if(view==='clips')kinds.append(action(t('editors.allAssets'),()=>ctl.visit({view:'media'}),'menu-entry'));
-  if(view!=='places')for(const id of group.refs){
+  if(!overview)for(const id of group.refs){
     const b=action(book.name(id),()=>ctl.select(view,id),'menu-entry');b.dataset.ref=id;
     b.setAttribute('aria-current',String(id===ref));list.append(b);
   }
