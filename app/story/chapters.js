@@ -57,24 +57,17 @@ export function assignScene(tx, chapterRef, scene) {
   return {view:'chapters',ref:chapterRef,detail:'scenes'};
 }
 
-function newScene(tx,choice) {
+export function createScene(tx,choice) {
   const scene=tx.create('scene',required(choice.titles[tx.book.language],t('chapters.sceneName')),{objects:[]});
   editScene(tx,scene,choice);
   return scene;
-}
-
-export function createScene(tx,chapter,choice) {
-  const scene=newScene(tx,choice);
-  assignScene(tx,chapter,scene);
-  addProfile(tx,chapter,scene); // playable in preview, not the regular chapter start
-  return {chapter,scene};
 }
 
 export function createChapter(tx, {titles, choice}) {
   const ref = tx.create('chapter', required(titles[tx.book.language], t('chapters.name')), {scenes: [], profiles: [], flags: {}});
   setChapterName(tx, ref, titles);
   tx.update(tx.manifest.entryGame).chapters.push(ref);
-  const scene=choice.existing??newScene(tx,choice);
+  const scene=choice.existing??createScene(tx,choice);
   assignScene(tx,ref,scene);
   // Global HUD conditions apply in each chapter. Start their local switches off;
   // never copy progress, onEnter events or objectives from the source chapter.

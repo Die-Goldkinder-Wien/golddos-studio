@@ -117,11 +117,13 @@ def main():
             ed.click('#uiLanguage summary');ed.click('#uiLanguage button[value=en]')
             assert js(cmd,"return document.querySelector(arguments[0]+' h3').textContent",panel)=='Transitions'
             assert doc(chapter)==before and doc('chapter:intro')==first
-            # Scene creation lives in the scene editor, with an explicit chapter.
-            ed.click(row('morning')+' .chapter-link');ed.click('#createScene')
-            assert js(cmd,"return document.querySelector('#storyFields [name=chapter]').value")==chapter
+            ed.click(row('morning')+' .chapter-link');ed.click('#backContext')
+            assert cmd('/url')==expanded and table()
+            ed.editor('scenes');ed.click('#createScene')
+            assert not js(cmd,"return !!document.querySelector('#storyFields [name=chapter]')")
             ed.fields(**{'sceneName.de':'Am Fluss','sceneName.en':'By the river'});ed.save()
-            ch=doc(chapter);assert len(ch['scenes'])==len(before['scenes'])+1 and ch['entryProfile']=='profile:late' and ch['entryScene']=='scene:morning'
+            assert doc(chapter)==before and doc('chapter:intro')==first
+            assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Am Fluss'
             print('PASS: shared scene, two profiles in one scene, start marker and detach lock, pure assignment, scene creation, and exact object/event/dialogue exits with expanded return.')
 
 

@@ -3,7 +3,8 @@ import {node} from '../display.js';
 import {action,select} from '../story/form.js';
 import {GoalDraft} from '../story/goal-draft.js';
 import {chapterActions} from '../story/chapter-actions.js';
-import {chapterTabs,table} from './records.js';
+import {chapterTabs} from './records.js';
+import {table,renderRows} from '../data-table.js';
 import {completionFields,nameEditor} from './completion-fields.js';
 import {sourceLink} from './progression-action.js';
 
@@ -71,9 +72,9 @@ export class ChapterGoals {
     let drawn;
     this.syncGoals=v=>{
       const key=JSON.stringify(v.goals);if(key===drawn)return;drawn=key;
-      const body=list.tBodies[0];body.replaceChildren();empty.hidden=!!v.goals.length;
-      v.goals.forEach((g,i)=>{
-        const tr=body.insertRow();if(g.id)tr.dataset.goal=g.id;
+      empty.hidden=!!v.goals.length;
+      renderRows(list,v.goals,(tr,g,i)=>{
+        if(g.id)tr.dataset.goal=g.id;
         tr.insertCell().append(action(g.names[this.book.language]||t('chapters.newGoal'),()=>this.openGoal(i),'chapter-link'));
         tr.insertCell().textContent=t(g.optional?'chapters.extraGoal':'chapters.requiredGoal');
         const cell=tr.insertCell(),sources=this.earned.get(g.id);

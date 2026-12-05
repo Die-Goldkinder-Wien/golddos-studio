@@ -22,7 +22,7 @@ def main():
             cmd('/url',{'url':url}); ed.idle()
             assert current() is None and js(cmd,"return document.querySelectorAll('#editorChoices button').length")==11
             ed.click('#homeEditors [data-editor=tools]');assert current()=='tools'
-            ed.editor('scenes')
+            ed.editor('scenes');ed.scene('scene:morning')
             draft=js(cmd,"const e=document.querySelector('#editor');e.value+='\\n';e.dispatchEvent(new Event('input'));return e.value")
             ed.editor('objects')
             assert current()=='scenes' and js(cmd,"return document.querySelector('#editor').value")==draft
@@ -81,7 +81,7 @@ def main():
             ed.editor('chapters');ed.chapter('chapter:intro');ed.section('goals');ed.button('Ziel anlegen')
             ed.detail_fields(**{'objective.de':'Brief finden','objective.en':'Find the letter','optional':'yes'});ed.click('#save')
             assert doc('chapter:intro')['objectives']['brief-finden']['optional']
-            ed.editor('scenes');ed.click('#sceneObjects [data-object=sissi]')
+            ed.editor('scenes');ed.scene('scene:morning');ed.click('#sceneObjects [data-object=sissi]')
             ed.click('#appearanceAction');fields(mode='existing',dialogue='dialogue:am-fenster');ed.save()
             ed.click('#openEncounter');assert current()=='dialogues'
             ed.editor('texts')

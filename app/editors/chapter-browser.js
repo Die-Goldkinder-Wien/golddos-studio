@@ -1,4 +1,5 @@
 import {t,problem} from '../i18n.js';
+import {table,renderRows} from '../data-table.js';
 import {$,node} from '../display.js';
 import {action} from '../story/form.js';
 import {ChapterSettings} from './chapter-settings.js';
@@ -15,6 +16,8 @@ import {NEW_PROFILE} from '../story/profile-draft.js';
 export class ChapterBrowser {
   constructor({story,draft,edit,open,closeFile,navigate,test}) {
     Object.assign(this,{story,draft,edit,open,closeFile,navigate,test});
+    this.list=table(t('shell.chapterOverview'),[{label:'chapters.order',value:(_,i)=>i+1},'chapters.chapterTitle','shell.scenes'],'chapter-table');
+    this.list.tBodies[0].id='chapterRows';$('chapterTable').append(this.list);
     for (const button of $('sideChapters').querySelectorAll('[data-chapter-page]')) {
       button.onclick=()=>navigate({detail:button.dataset.chapterPage});
     }
@@ -179,8 +182,8 @@ export class ChapterBrowser {
     } else {
       const create=$('createChapter');
       create.disabled=locked || d.dirty;create.title=d.dirty?t('common.saveDraftFirst'):'';
-      $('chapterRows').replaceChildren(...game.chapters.map((ref,i)=>{
-        const name=this.book.name(ref),tr=node('tr'),order=node('td'),controls=node('div',null,'chapter-order');
+      renderRows(this.list,game.chapters,(tr,ref,i)=>{
+        const name=this.book.name(ref),order=node('td'),controls=node('div',null,'chapter-order');
         tr.dataset.ref=ref;controls.append(node('span',i+1));
         for (const [step,glyph,key] of [[-1,'↑','chapters.moveUp'],[1,'↓','chapters.moveDown']]) {
           const button=action(glyph,()=>this.move(ref,step));
@@ -190,8 +193,7 @@ export class ChapterBrowser {
         order.append(controls);
         const title=node('td');title.append(action(name,()=>this.navigate({ref}),'chapter-link'));
         tr.append(order,title,node('td',this.book.get(ref).scenes.length));
-        return tr;
-      }));
+      });
     }
   }
 }

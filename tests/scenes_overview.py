@@ -1,0 +1,55 @@
+"""Find, create and edit independent scenes, then assign one without changing another visit."""
+import json
+import tempfile
+from pathlib import Path
+
+from browser import workspace
+from chapter_scenes import fixture
+from driver import browser, js
+from story import Editor
+
+
+def main():
+    with tempfile.TemporaryDirectory() as td, tempfile.TemporaryFile() as logs, browser() as cmd:
+        tmp=Path(td); root=tmp/'working';chapter,doc=fixture(root);ed=Editor(cmd)
+        def manifest():return json.loads((root/'manifest.json').read_text())
+        def rows():return js(cmd,"return [...document.querySelectorAll('#sceneTable tbody tr')].map(tr=>[...tr.cells].map(td=>td.textContent))")
+        def filter(id,value):
+            js(cmd,"const e=document.getElementById(arguments[0]);e.value=arguments[1];e.dispatchEvent(new Event(e.type==='search'?'input':'change'))",id,value)
+        def sort(i):ed.click(f'#sceneTable th:nth-child({i}) button')
+        before=manifest();chapters=[doc(c) for c in ('chapter:intro',chapter)]
+        with workspace(root,tmp,logs) as url:
+            cmd('/url',{'url':url});ed.idle();ed.click('#homeEditors [data-editor=scenes]')
+            assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Szenenübersicht'
+            assert [r[0] for r in rows()]==['Depot','Galerie','Hof','Kai']
+            assert len({r[1] for r in rows()})==1 and rows()[2][2]=='Erster Besuch, Rückkehr'
+            filter('sceneChapterFilter','-');assert not rows()
+            ed.click('#createScene');ed.fields(**{'sceneName.de':'Hof am Morgen','sceneName.en':'Morning courtyard'})
+            ed.save();ref='scene:hof-am-morgen'
+            defs=manifest()['definitions'];assert set(defs)-set(before['definitions'])=={ref}
+            assert [doc(c) for c in ('chapter:intro',chapter)]==chapters
+            assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Hof am Morgen'
+            assert js(cmd,"return document.querySelector('#launch').disabled")
+            ed.click('#editThisScene');ed.fields(**{'sceneName.de':'Hof bei Nacht'});ed.save()
+            cmd('/refresh',{});ed.idle()
+            assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Hof bei Nacht'
+            ed.click('#toSceneOverview');sort(3)
+            assert rows()[0][0]=='Hof bei Nacht' and rows()[0][2]=='Noch keinem Kapitel zugeordnet'
+            sort(3);assert rows()[-1][0]=='Hof bei Nacht'
+            filter('sceneChapterFilter',chapter);filter('sceneSearch','of');sort(2)
+            assert [r[0] for r in rows()]==['Hof']
+            ed.scene('scene:morning');ed.click('#toSceneOverview')
+            assert [r[0] for r in rows()]==['Hof']
+            assert js(cmd,"return document.querySelector('#sceneChapterFilter').value") == chapter
+            assert js(cmd,"return document.querySelector('#sceneTable th:nth-child(2)').getAttribute('aria-sort')")=='ascending'
+            assert js(cmd,"return document.querySelector('#save').disabled")
+            filter('sceneChapterFilter','-');ed.scene(ref);ed.click('#toSceneOverview')
+            ed.editor('chapters');ed.chapter(chapter);ed.section('scenes');ed.button('Szene zuordnen')
+            ed.fields(existing=ref);ed.save();ed.click(f'#chapterDetail [data-scene="{ref}"] .chapter-link')
+            ed.click('#backContext')
+            assert js(cmd,"return document.querySelector('#localChapterName').textContent")=='Rückkehr'
+            assert js(cmd,"return document.querySelector('#chapterDetail').dataset.section")=='scenes'
+            print('PASS: shared location, shared and standalone scenes, empty list creation, editing, search/filter/sort and both return paths.')
+
+
+if __name__=='__main__':main()

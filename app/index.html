@@ -59,7 +59,8 @@
         <div class="side-heading"><h2 id="settingsNavTitle" data-t="chapters.gameSettings"></h2></div>
         <div class="side-options" id="gameSettingsNav"></div>
       </nav>
-      <section id="sideScenes" hidden><div class="side-heading"><h2 data-t="scene.objects"></h2><span id="objectCount" class="count"></span></div><div id="sceneObjects" class="side-options"></div><details class="fold"><summary data-t="editors.placeAppearance"></summary><div class="side-options"><button class="menu-entry" id="addAppearance" data-t="scene.placeFigure"></button><button class="menu-entry" id="addProp" data-t="objects.place"></button></div></details></section>
+      <nav id="sideSceneOverview" hidden data-t-aria-label="shell.scenes"><div class="side-heading"><h2 data-t="shell.scenes"></h2></div><div class="side-options"><button id="openSceneOverview" class="menu-entry" aria-current="page" data-t="chapters.overview"></button></div></nav>
+      <section id="sideScenes" hidden><div class="side-options chapter-return"><button class="menu-entry" id="toSceneOverview" data-t="scene.toOverview"></button></div><div class="side-heading"><h2 data-t="scene.objects"></h2><span id="objectCount" class="count"></span></div><div id="sceneObjects" class="side-options"></div><details class="fold"><summary data-t="editors.placeAppearance"></summary><div class="side-options"><button class="menu-entry" id="addAppearance" data-t="scene.placeFigure"></button><button class="menu-entry" id="addProp" data-t="objects.place"></button></div></details></section>
       <nav id="sideChapters" hidden aria-labelledby="chapterNavTitle">
         <div class="side-heading"><h2 id="chapterNavTitle" data-t="story.chapters"></h2></div>
         <div class="side-options">
@@ -105,8 +106,16 @@
       </section>
     </div>
     <section id="gameSettingsPage" class="story-record" hidden></section>
+    <section id="sceneOverview" class="story-record" hidden>
+      <div class="chapter-table-actions"><button type="button" class="primary" id="createScene" data-t="chapters.createScene"></button></div>
+      <div class="filterbar">
+        <label data-t="scene.searchTitle"><input type="search" id="sceneSearch"></label>
+        <label data-t="story.chapter"><select id="sceneChapterFilter"></select></label>
+      </div>
+      <div id="sceneTable"></div><p id="noScenes" class="subtle" hidden data-t="scene.noResults"></p>
+    </section>
     <div id="scenePage" hidden>
-      <div class="scene-context"><label><span data-t="shell.currentScene"></span><select id="scenePicker"></select></label><div class="story-buttons"><button id="scenePlace" data-t-title="scene.openPlace"></button><button id="editThisScene" data-t="scene.edit"></button><button id="createScene" data-t="chapters.createScene"></button></div></div>
+      <div class="scene-context"><div class="story-buttons"><button id="scenePlace" data-t-title="scene.openPlace"></button><button id="editThisScene" data-t="scene.edit"></button></div></div>
       <p id="sharedScene" class="warning" hidden></p>
       <section class="board-card"><header class="cardbar"><span><svg><use href="#i-grid"/></svg><span data-t="scene.canvas"></span></span><small id="boardSize"></small></header>
         <div class="mat"><div id="board" data-t-aria-label="scene.canvas"></div><p id="boardEmpty" class="empty" data-t="scene.loading"></p></div>
@@ -117,10 +126,7 @@
       <p class="warning" id="chapterUnavailable" hidden data-t="chapters.rescan"></p>
       <section id="chapterOverview" class="story-record">
         <div class="chapter-table-actions"><button type="button" class="primary" id="createChapter" data-t="story.addChapter"></button></div>
-        <table class="chapter-table" aria-labelledby="pageTitle">
-          <thead><tr><th scope="col" data-t="chapters.order"></th><th scope="col" data-t="chapters.chapterTitle"></th><th scope="col" data-t="shell.scenes"></th></tr></thead>
-          <tbody id="chapterRows"></tbody>
-        </table>
+        <div id="chapterTable"></div>
       </section>
       <section id="chapterSettings" class="story-record" hidden>
         <label for="startChapter" data-t="chapters.startChapter"></label>

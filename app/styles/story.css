@@ -40,9 +40,12 @@
 .story-record > label { margin-block: 12px; }
 
 .chapter-table-actions { display: flex; justify-content: flex-end; margin-bottom: 12px; }
-.chapter-table { width: 100%; border-collapse: collapse; }
-.chapter-table :is(th,td) { text-align: start; padding: 8px; border-bottom: 1px solid var(--gd-border); }
-.chapter-table th { color: var(--gd-muted); font-size: .8125rem; }
+.data-table .sort-heading { padding: 4px; background: transparent; color: inherit; border: 0; text-align: inherit; }
+.data-table th[aria-sort=ascending] .sort-heading::after { content: " ▲"; }
+.data-table th[aria-sort=descending] .sort-heading::after { content: " ▼"; }
+.data-table { width: 100%; border-collapse: collapse; overflow-wrap: anywhere; }
+.data-table :is(th,td) { text-align: start; padding: 8px; border-bottom: 1px solid var(--gd-border); }
+.data-table th { color: var(--gd-muted); font-size: .8125rem; }
 .chapter-table :is(th,td):last-child { text-align: end; }
 .chapter-table td:first-child, .chapter-table td:last-child { width: 1%; font-variant-numeric: tabular-nums; }
 .chapter-order { display: flex; align-items: center; gap: 4px; }
@@ -52,9 +55,6 @@
   text-align: start; padding-inline: 0; border: 0; background: transparent; color: var(--gd-accent-text);
   text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere;
 }
-.chapter-scenes-table, .transition-table { width: 100%; border-collapse: collapse; overflow-wrap: anywhere; }
-.chapter-scenes-table :is(th,td) { text-align: start; padding: 8px; border-bottom: 1px solid var(--gd-border); }
-.chapter-scenes-table th { font-size: .8125rem; color: var(--gd-muted); }
 .chapter-scenes-table tr[data-scene] > td:last-child, .transition-table td:last-child { text-align: end; }
 .chapter-scene-title { display: flex; align-items: flex-start; gap: 8px; }
 .chapter-scene-title small { display: block; color: var(--gd-muted); }

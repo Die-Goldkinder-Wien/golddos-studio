@@ -2,7 +2,8 @@ import {t} from '../i18n.js';
 import {node} from '../display.js';
 import {action} from '../story/form.js';
 import {outgoing} from '../story/transitions.js';
-import {rowDisclosures,table} from './records.js';
+import {rowDisclosures} from './records.js';
+import {table,renderRows} from '../data-table.js';
 
 function transitions(book,chapter,scene,ctl) {
   const box=node('section',null,'transition-panel');
@@ -10,12 +11,12 @@ function transitions(book,chapter,scene,ctl) {
   const exits=outgoing(book,chapter,scene);
   if(!exits.length){box.append(node('p',t('chapters.noTransitions'),'subtle'));return box;}
   const list=table(t('chapters.transitions'),['chapters.trigger','chapters.destination',null],'transition-table');
-  for(const source of exits){
-    const tr=list.tBodies[0].insertRow();tr.insertCell().textContent=source.label;
+  renderRows(list,exits,(tr,source)=>{
+    tr.insertCell().textContent=source.label;
     tr.insertCell().textContent=book.name(source.destination);
     tr.insertCell().append(action(t('chapters.toTrigger'),()=>ctl.visit(source.route,
       ()=>ctl.openCommand('transitionTarget',source.owner,source)),'chapter-link'));
-  }
+  });
   box.append(list);return box;
 }
 
@@ -26,11 +27,11 @@ export function drawChapterScenes(host,book,chapter,ctl,expanded,onExpand) {
   assign.disabled=!book.refs('scene').some(s=>!ch.scenes.includes(s));
   if(assign.disabled)assign.title=t('chapters.noAssignable');
   toolbar.append(assign);
-  const list=table(t('story.chapterScenes'),['chapters.sceneTitle','chapters.location',null],'chapter-scenes-table');
+  const list=table(t('story.chapterScenes'),[{label:'chapters.sceneTitle',value:s=>book.name(s)},'chapters.location',null],'chapter-scenes-table');
   host.replaceChildren(toolbar,list);
   const disclosure=rowDisclosures(onExpand);
-  for(const [i,scene] of ch.scenes.entries()){
-    const name=book.name(scene),tr=list.tBodies[0].insertRow();tr.dataset.scene=scene;
+  renderRows(list,ch.scenes,(tr,scene,i)=>{
+    const name=book.name(scene);tr.dataset.scene=scene;
     const cell=node('div',null,'chapter-scene-title'),copy=node('div');
     const title=action(name,()=>ctl.visit({chapter,scene}),'chapter-link');
     copy.append(title);
@@ -46,5 +47,5 @@ export function drawChapterScenes(host,book,chapter,ctl,expanded,onExpand) {
       expanded:scene===expanded,content:()=>transitions(book,chapter,scene,ctl)});
     toggle.classList.add('scene-disclosure');
     cell.append(toggle,copy);
-  }
+  });
 }

@@ -17,7 +17,7 @@ def main():
         shutil.copytree(ENGINE/'web/content-test',root,ignore=shutil.ignore_patterns('adventure','workshop','sternwarte','probeauftrag'))
         with workspace(root,tmp,log) as url:
             with browser() as cmd:
-                cmd('/url',{'url':url+'?workspace=scenes'})
+                cmd('/url',{'url':url+'?workspace=scenes&scene=scene:a'})
                 out=js(cmd,"""
                   const el=id=>document.getElementById(id);
                   const until=async f=>{const end=Date.now()+15000;while(!f()){if(Date.now()>end)throw Error(document.body.innerText);await new Promise(r=>setTimeout(r,40));}};

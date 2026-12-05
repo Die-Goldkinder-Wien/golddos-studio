@@ -14,16 +14,6 @@ export function chapterTabs(section,tabs,active,choose) {
   return nav;
 }
 
-export function table(label,columns,style) {
-  const el=node('table',null,style),head=el.createTHead().insertRow();
-  el.setAttribute('aria-label',label);
-  for(const key of columns){
-    const th=node('th');th.scope='col';
-    th.append(node('span',t(key??'chapters.actions'),key?'':'sr-only'));head.append(th);
-  }
-  el.createTBody();return el;
-}
-
 // One expanded row per list/page. Only the disclosure is a toggle: the
 // neighbouring record link keeps its own action and accessible name.
 export function rowDisclosures(onExpand) {

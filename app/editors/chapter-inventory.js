@@ -2,7 +2,8 @@ import {t} from '../i18n.js';
 import {node} from '../display.js';
 import {action} from '../story/form.js';
 import {assignableItems,inventoryEntries,ownerConfig} from '../story/inventory.js';
-import {chapterTabs,table} from './records.js';
+import {chapterTabs} from './records.js';
+import {table,renderRows} from '../data-table.js';
 import {describeCall} from './calls.js';
 
 export const inventoryTabs={items:'chapters.inventoryItems',owners:'chapters.owners',recipes:'chapters.recipes'};
@@ -14,7 +15,7 @@ function toolbar(panel,key,open,disabledHint) {
 }
 function listing(panel,tab,columns) {
   const list=table(t(inventoryTabs[tab]),columns,'chapter-table inventory-table');
-  panel.append(list);return list.tBodies[0];
+  panel.append(list);return list;
 }
 const note=(panel,key)=>panel.append(node('p',t(key),'subtle'));
 
@@ -25,37 +26,37 @@ function items(panel,book,ref,ctl) {
   }
   toolbar(panel,'chapters.assignItem',()=>ctl.command('assignItem',ref),!assignableItems(book,ref).length&&'chapters.noAssignableItems');
   const rows=listing(panel,'items',['chapters.item','chapters.description']);
-  for(const {slot,item,shared} of entries){
-    const tr=rows.insertRow(),cell=tr.insertCell(),name=book.name(item);tr.dataset.slot=slot;
+  renderRows(rows,entries,(tr,{slot,item,shared})=>{
+    const cell=tr.insertCell(),name=book.name(item);tr.dataset.slot=slot;
     cell.append(action(name,()=>ctl.visit({view:'objects',ref:item,chapter:ref}),'chapter-link'));
     if(shared||names.get(name)>1)cell.append(node('small',t(shared?'chapters.sharedSlot':'chapters.localSlot',{slot})));
     tr.insertCell().textContent=book.table()[book.get(item).description];
-  }
+  });
   if(!entries.length)note(panel,'chapters.noItems');
 }
 function owners(panel,book,ref,ctl) {
   toolbar(panel,'chapters.createOwner',()=>ctl.command('createOwner',ref));
   const {owners,player}=ownerConfig(book,ref);
   const rows=listing(panel,'owners',['chapters.owner','chapters.capacity','chapters.playerInventory']);
-  for(const [id,owner] of Object.entries(owners)){
-    const tr=rows.insertRow();tr.dataset.owner=id;
+  renderRows(rows,Object.entries(owners),(tr,[id,owner])=>{
+    tr.dataset.owner=id;
     tr.insertCell().append(action(id,()=>ctl.command('editOwner',ref,id),'chapter-link'));
     tr.insertCell().textContent=owner.capacity??t('chapters.unlimited');
     tr.insertCell().textContent=t(id===player?'common.yes':'common.no');
-  }
-  if(!rows.rows.length)note(panel,'chapters.noOwners');
+  });
+  if(!Object.keys(owners).length)note(panel,'chapters.noOwners');
 }
 function recipes(panel,book,ref,ctl) {
   const {slots={},recipes=[]}=book.get(ref).inventory??{};
   toolbar(panel,'chapters.createRecipe',()=>ctl.command('createRecipe',ref),!Object.keys(slots).length&&'chapters.needIngredients');
   const rows=listing(panel,'recipes',['chapters.recipeLabel','chapters.inventoryItems','chapters.condition','chapters.action']);
   const ingredient=slot=>`${book.name(slots[slot])} · ${slot}`;
-  for(const [i,r] of recipes.entries()){
-    const tr=rows.insertRow();tr.dataset.recipe=i;
+  renderRows(rows,recipes,(tr,r,i)=>{
+    tr.dataset.recipe=i;
     tr.insertCell().append(action(book.table()[r.label],()=>ctl.command('editRecipe',ref,i),'chapter-link'));
     tr.insertCell().textContent=`${ingredient(r.a)} + ${ingredient(r.b)}`;
     tr.insertCell().textContent=describeCall(r.when);tr.insertCell().textContent=describeCall(r.action);
-  }
+  });
   if(!recipes.length)note(panel,'chapters.noRecipes');
 }
 

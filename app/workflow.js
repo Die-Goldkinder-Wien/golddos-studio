@@ -54,17 +54,35 @@ async function chapterEvidence(c,chapter,language) {
     }
     [d,location,...library.values()].forEach(collect);
     const paths=Object.fromEntries([...media].filter(([,v])=>v.path).map(([k,v])=>[k,v.path]));
-    const layers=(location.layers??[]).map(l=>({...l,frame:library.get(l.animation)?.frames?.[0]}));
-    const objects=d.objects.map(({id,x,y,width,height,asset,anchor,layer,scale,rotation,depth,label,sprite,entity,action})=>({
-      id,x,y,width,height,asset,anchor,layer,scale,rotation,depth,entity,character:characters.has(entity),labelKey:label,states:sprite?.states,
-      encounter:action?.params?.dialogue??action?.params?.event??action?.params?.view??action?.params?.puzzle
-    }));
     scenes.push({scene,title:title(d.title),titleKey:d.title,location:d.location,entities:[...new Set(d.objects.map(o=>o.entity).filter(Boolean))],
-      board:{width:location.width,height:location.height,background:location.background,layers,objects,paths},textKeys:[...keys]});
+      board:boardData(d,location,library,characters,paths),textKeys:[...keys]});
   }
   const assets=(await pkg.assetRequirements(chapter)).assets;
   const result={chapter,title:title(doc.title),entryScene:doc.entryScene,scenes,contexts,entities,assets,diagnostics:pkg.diagnostics()};
   chapters.set(key,{reads,result});return result;
+}
+function boardData(scene,location,library,characters,paths){
+  const layers=(location.layers??[]).map(l=>({...l,frame:library.get(l.animation)?.frames?.[0]}));
+  const objects=scene.objects.map(({id,x,y,width,height,asset,anchor,layer,scale,rotation,depth,label,sprite,entity,action})=>({
+    id,x,y,width,height,asset,anchor,layer,scale,rotation,depth,entity,character:characters.has(entity),labelKey:label,states:sprite?.states,
+    encounter:action?.params?.dialogue??action?.params?.event??action?.params?.view??action?.params?.puzzle
+  }));
+  return {width:location.width,height:location.height,background:location.background,layers,objects,paths};
+}
+
+// A design surface needs resolved definitions and artwork, not a playable
+// chapter context. Never invent chapter membership or register a test profile.
+export async function standaloneScene(info,scene){
+  const {openPackage}=await import('./web/engine/content.js');
+  const pkg=await openPackage(publishedRoot(info.savedRevision),{mode:'development'});
+  const d=await pkg.definition(scene),location=await pkg.definition(d.location),library=new Map(),characters=new Set();
+  for(const layer of location.layers??[])if(layer.animation)library.set(layer.animation,await pkg.definition(layer.animation));
+  for(const ref of new Set(d.objects.map(o=>o.entity).filter(Boolean)))
+    if((await pkg.definition(ref)).category==='character')characters.add(ref);
+  const board=boardData(d,location,library,characters,{});
+  const images=[board.background,...board.layers.map(l=>l.frame?.asset??l.asset),...board.objects.map(o=>o.asset)];
+  for(const id of new Set(images.filter(Boolean))){const {path}=await pkg.resolveAsset(id);if(path)board.paths[id]=path;}
+  return {scene,title:pkg.lookupText(d.title),location:d.location,board};
 }
 function blocker(report) {
   return Object.assign(Error(report.diagnostics[0]?.message ?? t('validation.preflightFailed')),{code:'VALIDATION_FAILED',report});

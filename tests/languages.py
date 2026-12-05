@@ -38,7 +38,7 @@ def main():
             dark=appearance()
             assert dark['choice']=='dark' and dark['logos']==['GoldDOS-Studio-dark.svg'],dark
             assert text('#pageTitle')=='Startseite' and js(cmd,"return document.querySelector('#scenePage').hidden && !document.querySelector('#editor').value")
-            ed.editor('scenes')
+            ed.editor('scenes');ed.scene('scene:morning')
             switch('en')
             assert text('#languageValue')=='English' and text('#themeValue')=='Dark'
             assert text('#save')=='Save' and text('#pageTitle')=='Speichern'
@@ -89,7 +89,7 @@ def main():
             ed.click('.topbar .brand')
             cmd('/refresh',{});ed.idle()
             assert text('#save')=='Save' and text('#pageTitle')=='Home'
-            ed.editor('scenes'); assert text('#pageTitle')=='Speichern'
+            ed.editor('scenes');ed.scene('scene:morning'); assert text('#pageTitle')=='Speichern'
             assert appearance()==light
             with urlopen(url) as fresh: assert fresh.headers['Content-Language']=='de'
             print('PASS: both Studio logos and local fonts load; Dark / Light / System and DE / EN preserve the draft; preferences survive reload.')

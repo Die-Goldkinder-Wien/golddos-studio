@@ -1,4 +1,12 @@
 {
+  "overview": "Szenenübersicht",
+  "toOverview": "← Zur Szenenübersicht",
+  "searchTitle": "Szenentitel suchen",
+  "allScenes": "Alle Szenen",
+  "withoutChapter": "Ohne Kapitel",
+  "chapters": "Verwendet in Kapiteln",
+  "unassigned": "Noch keinem Kapitel zugeordnet",
+  "noResults": "Keine Szenen gefunden.",
   "play": "Szene spielen",
   "openPlace": "Diesen Schauplatz öffnen",
   "edit": "Szene bearbeiten …",

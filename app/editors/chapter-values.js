@@ -4,7 +4,8 @@ import {action} from '../story/form.js';
 import {chapterValueUses} from '../story/value-uses.js';
 import {describeCall} from './calls.js';
 import {sourceLink} from './progression-action.js';
-import {rowDisclosures,table} from './records.js';
+import {rowDisclosures} from './records.js';
+import {table,renderRows} from '../data-table.js';
 import {flagName,typeName,valueType} from './value-forms.js';
 
 const display=v=>typeof v==='boolean'?t(v?'common.yes':'common.no'):JSON.stringify(v);
@@ -57,9 +58,9 @@ export function drawChapterValues(host,book,ref,ctl,expanded,onExpand) {
     bar.append(action(t('chapters.'+add),()=>ctl.command(add,ref),'primary'));
     const columns=['chapters.identifier',...(flag?[]:['chapters.valueType']),'chapters.initial','chapters.usage'];
     const list=table(title,columns,'chapter-table value-table');list.dataset.values=kind;section.append(list);
-    for(const [key,def] of Object.entries(ch[kind]??{})){
+    renderRows(list,Object.entries(ch[kind]??{}),(tr,[key,def])=>{
       const found=uses[kind].get(key),count=found.writes.length+found.reads.length+found.profiles.length;
-      const tr=list.tBodies[0].insertRow();tr.dataset.value=key;
+      tr.dataset.value=key;
       tr.insertCell().append(action(key,()=>ctl.command(flag?'flags':'variable',ref,key),'chapter-link'));
       if(!flag)tr.insertCell().textContent=typeName(valueType(def.initial));
       tr.insertCell().textContent=flag?flagName(def):display(def.initial);
@@ -68,7 +69,7 @@ export function drawChapterValues(host,book,ref,ctl,expanded,onExpand) {
         expanded:expanded?.kind===kind&&expanded.value===key,content:()=>usePanel(book,ref,ctl,found)});
       summary.append(toggle,node('span',t('chapters.'+(count===0?'unused':count===1?'oneUse':'useCount'),{count})));
       cell.append(summary);
-    }
+    });
     if(!uses[kind].size)section.append(node('p',t(flag?'chapters.noFlags':'chapters.noVariables'),'subtle'));
   }
 }

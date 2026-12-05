@@ -72,6 +72,7 @@ export function placementForm(parent, book, chapter, scene, figure, objects=fals
   const visits = book.game.chapters.flatMap(c => book.get(c).scenes.map(s => [
     JSON.stringify([c, s]), `${book.name(c)} › ${book.name(s)}`
   ]));
+  for(const s of book.refs('scene'))if(!book.chaptersOf(s).length)visits.push([JSON.stringify([null,s]),book.name(s)]);
   const target = select(parent, 'visit', t('figures.visit'), visits, JSON.stringify([chapter, scene]));
   const usage = node('div'); parent.append(usage);
   const showUsage = () => {usage.replaceChildren(); sceneUses(usage, book, JSON.parse(target.value)[1]);};

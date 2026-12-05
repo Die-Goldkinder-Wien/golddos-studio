@@ -19,7 +19,7 @@ def main():
                 assert page.status==200 and b'<article id="puzzle"' in page.read()
             assert not list(root.iterdir())
             sample(root,use_external=False)
-            cmd('/url',{'url':base+'?workspace=scenes'})
+            cmd('/url',{'url':base+'?workspace=scenes&scene=scene:morning'})
             ed = Editor(cmd)
             ed.idle()
             def click(selector):
@@ -81,7 +81,7 @@ def main():
             # Follow the links as an author would, including those into the shared story library.
             for chapter,topic,view,pane in (
                 ('world','chapter','chapters','chapterPage'),('world','location','places','storyPage'),
-                ('world','scene','scenes','scenePage'),('cast','character','figures','storyPage'),
+                ('world','scene','scenes','sceneOverview'),('cast','character','figures','storyPage'),
                 ('cast','object','objects','storyPage'),('conversation','dialogue','dialogues','storyPage'),
                 ('inventory','puzzle','interactions','storyPage'),
                 ('staging','media','media','mediaPage'),('interface','translation','texts','textPage'),

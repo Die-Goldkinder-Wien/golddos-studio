@@ -3,6 +3,7 @@ import {$,node} from '../display.js';
 import {action} from '../story/form.js';
 import {RegularStartDraft,ProfileDraft,NEW_PROFILE} from '../story/profile-draft.js';
 import {profileFields} from './profile-fields.js';
+import {table,renderRows} from '../data-table.js';
 
 const tabs={entry:'chapters.entryTab',inventory:'chapters.startItems',flags:'chapters.flagsTab',objectives:'chapters.objectivesTab'};
 const countText=(n,zero,one,many)=>t(`chapters.${n===0?zero:n===1?one:many}`,{count:n});
@@ -38,15 +39,10 @@ export class ChapterProfiles {
   overview(host) {
     const bar=node('div',null,'chapter-table-actions');
     bar.append(action(t('chapters.addSetup'),()=>this.navigate(NEW_PROFILE),'primary'));
-    const table=node('table',null,'chapter-table profile-table');table.setAttribute('aria-labelledby','pageTitle');
-    const head=table.createTHead().insertRow();
-    for(const key of ['common.name','common.scene','chapters.regularEntry',null]){
-      const th=node('th');th.scope='col';
-      th.append(node('span',t(key??'chapters.actions'),key?'':'sr-only'));head.append(th);
-    }
-    const body=table.createTBody();this.radios=[];
-    for(const id of this.book.get(this.ref).profiles){
-      const tr=body.insertRow(),name=this.book.name(id);tr.dataset.profile=id;
+    const list=table(this.title,['common.name','common.scene',{label:'chapters.regularEntry',sortable:false},null],'chapter-table profile-table');
+    this.radios=[];
+    renderRows(list,this.book.get(this.ref).profiles,(tr,id)=>{
+      const name=this.book.name(id);tr.dataset.profile=id;
       tr.insertCell().append(action(name,()=>this.navigate(id),'chapter-link'));
       tr.insertCell().textContent=this.book.name(this.book.get(id).scene);
       const label=node('label',null,'profile-radio'),radio=node('input');
@@ -56,8 +52,8 @@ export class ChapterProfiles {
       label.append(radio);tr.insertCell().append(label);this.radios.push(radio);
       const test=action(t('chapters.testFromHere'),()=>this.test(this.ref,id));
       test.title=t('chapters.testSavedProfile');tr.insertCell().append(test);
-    }
-    host.replaceChildren(bar,table);
+    });
+    host.replaceChildren(bar,list);
   }
   sync() {
     if(this.last===this.draft.text)return;

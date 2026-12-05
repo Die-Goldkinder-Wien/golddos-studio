@@ -25,7 +25,7 @@ def main():
             return js(cmd,'const end=Date.now()+15000;while(!('+expr+')){if(Date.now()>end)throw Error(document.body.innerText);await new Promise(r=>setTimeout(r,40));}return true;')
         with workspace(root,tmp,logs) as url:
             cmd('/window/rect',{'width':1280,'height':800})
-            cmd('/url',{'url':url+'?workspace=scenes'})
+            cmd('/url',{'url':url+'?workspace=scenes&scene=scene:a'})
             wait("!document.querySelector('#launch').disabled && document.querySelector('#board [data-object=switch] img')?.naturalWidth")
             handle=find('#board [data-object=switch]')
             cmd('/actions',{'actions':[{'id':'mouse','type':'pointer','parameters':{'pointerType':'mouse'},'actions':[

@@ -78,6 +78,9 @@ class Editor:
     def chapter(self, ref):
         self.click(f'#chapterRows [data-ref="{ref}"] .chapter-link')
 
+    def scene(self, ref):
+        self.click(f'#sceneTable [data-scene="{ref}"] .chapter-link')
+
     def section(self, key):
         self.click(f'#sideChapter [data-section="{key}"]')
 
@@ -117,7 +120,7 @@ def main():
         ed=Editor(cmd)
         with workspace(root,tmp,logs) as url:
             cmd('/url',{'url':url})
-            ed.idle();ed.editor('scenes')
+            ed.idle();ed.editor('scenes');ed.scene('scene:morning')
             ed.click('#board [data-object=sissi]');ed.click('#promoteObject');ed.save()
             stored=next(o for o in doc('scene:morning')['objects'] if o['id']=='sissi')
             ref=stored['entity']
@@ -173,7 +176,7 @@ def main():
 
             # A colleague saves after a form opened. Keep that content and the typed form;
             # don't leave behind any of the new dependent files.
-            ed.click('tr[data-scene="scene:morning"] .chapter-link');ed.click('#createScene');ed.fields(**{'sceneName.de':'Staler Entwurf'})
+            ed.editor('scenes');ed.click('#createScene');ed.fields(**{'sceneName.de':'Staler Entwurf'})
             before=set(root.rglob('*.json'))
             game=root/manifest()['definitions'][manifest()['entryGame']]
             external=game.read_bytes()+b'\n';game.write_bytes(external)

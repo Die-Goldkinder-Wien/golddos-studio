@@ -1,5 +1,5 @@
 import {t} from '../i18n.js';
-import {$, node, pretty} from '../display.js';
+import {$, node} from '../display.js';
 import {onMenuChoice} from '../menus.js';
 
 // Public editor IDs are also used by shared handbook links. Clips belong to Media.
@@ -36,7 +36,7 @@ export function markEditor(view) {
 export function available(view,info,scene,language) {
   if(!Object.hasOwn(editors,editorOf(view)))return false;
   if(view==='tools')return !!info; // Also available for folders and projects that need repair.
-  return !!(view==='scenes' ? scene : view==='texts' ? language :
+  return !!(view==='texts' ? language :
     view==='media' ? info?.inventoryRevision : info?.savedRevision && !info.readOnly);
 }
 
@@ -44,18 +44,5 @@ export function updatePicker(info, busy, scene, language) {
   $('editorPicker').inert=!info;
   for (const list of editorLists) for (const button of $(list).children) {
     button.disabled=busy || !available(button.dataset.editor,info,scene,language);
-  }
-}
-
-export function sceneChoices(navigation) {
-  const select = $('scenePicker');
-  select.replaceChildren();
-  for (const chapter of navigation) {
-    const group = document.createElement('optgroup');
-    group.label = chapter.title || pretty(chapter.chapter);
-    for (const scene of chapter.scenes) {
-      group.append(new Option(scene.title || pretty(scene.scene), JSON.stringify([chapter.chapter,scene.scene])));
-    }
-    select.append(group);
   }
 }

@@ -1,4 +1,12 @@
 {
+  "overview": "Scenes overview",
+  "toOverview": "← Back to scenes overview",
+  "searchTitle": "Search scene titles",
+  "allScenes": "All scenes",
+  "withoutChapter": "Without a chapter",
+  "chapters": "Used in chapters",
+  "unassigned": "Not assigned to a chapter yet",
+  "noResults": "No scenes found.",
   "play": "Play scene",
   "openPlace": "Open this location",
   "edit": "Edit scene …",

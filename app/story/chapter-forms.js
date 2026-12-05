@@ -42,10 +42,9 @@ export function chapterForm(parent, book, preferredPlace) {
   return tx => createChapter(tx, {titles: titles(), choice: choice()});
 }
 
-export function createSceneForm(parent,book,ref,_,context) {
-  const chapter=select(parent,'chapter',t('story.chapter'),choices(book,book.game.chapters),context.chapter);
-  const read=freshScene(parent,book,context.location);
-  return tx=>createScene(tx,chapter.value,read());
+export function createSceneForm(parent,book) {
+  const read=freshScene(parent,book);
+  return tx=>({view:'scenes',scene:createScene(tx,read())});
 }
 
 export function assignSceneForm(parent,book,ref) {
