@@ -64,6 +64,7 @@ export class Workbench {
     };
     this.scenes=new SceneOverview(scene=>this.visit({view:'scenes',scene}),()=>this.navigated(false));
     $('openSceneOverview').onclick=()=>this.navigate({view:'scenes'},'menu');
+    $('openLibraryOverview').onclick=()=>$('workspace').focus({preventScroll:true});
     $('toLibraryOverview').onclick=()=>{
       const from=this.trail.at(-1)?.target;
       if(from?.view===this.view&&!from.ref)this.navigate(from,'return');
@@ -158,6 +159,7 @@ export class Workbench {
     const from=this.trail.at(-1);
     const overviewConfig=overviews[this.view],recordDetail=overviewConfig&&!!this.story.selected[this.view];
     $('libraryReturn').hidden=!recordDetail;
+    $('libraryOverviewNav').hidden=!overviewConfig||recordDetail;
     if(recordDetail)$('toLibraryOverview').textContent=t(overviewConfig.back);
     const fromChapterScenes=detail&&from?.target.view==='chapters'&&from.target.detail==='scenes';
     $('sceneOverview').hidden=$('sideSceneOverview').hidden=!overview;
