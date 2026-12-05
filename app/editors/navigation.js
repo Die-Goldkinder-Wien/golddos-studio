@@ -30,12 +30,16 @@ export function markEditor(view) {
   }
 }
 
+export function available(view,info,scene,language) {
+  if(!Object.hasOwn(editors,editorOf(view)))return false;
+  return !!(view==='scenes' ? scene : view==='texts' ? language :
+    view==='media' ? info?.inventoryRevision : info?.savedRevision && !info.readOnly);
+}
+
 export function updatePicker(info, busy, scene, language) {
   $('editorPicker').inert=!info;
   for (const button of $('editorChoices').children) {
-    const view=button.dataset.editor;
-    button.disabled=busy || !(view==='scenes' ? scene : view==='texts' ? language :
-      view==='media' ? info?.inventoryRevision : info?.savedRevision && !info.readOnly);
+    button.disabled=busy || !available(button.dataset.editor,info,scene,language);
   }
 }
 

@@ -55,5 +55,6 @@
   "saving": "Saving …",
   "draftRetained": "Your draft has been kept. Save it to replace the version you compared.",
   "resolveDraft": "Save the open draft or resolve its changes first.",
+  "finishForm": "Save or cancel the open form before leaving this view.",
   "notEditable": "This project cannot be edited."
 }

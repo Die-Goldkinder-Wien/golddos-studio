@@ -55,5 +55,6 @@
   "saving": "Wird gespeichert …",
   "draftRetained": "Dein Entwurf bleibt erhalten. Speichere ihn, um die verglichene Fassung zu ersetzen.",
   "resolveDraft": "Speichere oder kläre zuerst den geöffneten Entwurf.",
+  "finishForm": "Speichere das offene Formular oder brich es ab, bevor du die Ansicht wechselst.",
   "notEditable": "Das Projekt ist nicht bearbeitbar."
 }

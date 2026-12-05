@@ -73,6 +73,7 @@ function inputForm(host,book,old,targets,key){
 
 export function drawView(body,book,ref,ctl){
   const d=book.get(ref),id=Object.hasOwn(d.pages,ctl.detail)?ctl.detail:d.entry,p=d.pages[id];
+  ctl.detail=id;
   body.append(action(t('rules.editView'),()=>ctl.command('view',ref)));
   const current=select(body,'currentPage',t('rules.page'),pages(d),id);
   current.onchange=()=>ctl.select('interactions',ref,current.value);

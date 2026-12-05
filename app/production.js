@@ -21,9 +21,9 @@ export class Production {
     for(const id of ['assetName','assetNotes','reviewStatus'])$(id).oninput=()=>{
       this.noteDirty=this.noteValues()!==this.noteBase;render();
     };
-    for (const id of ['scope','assetSearch','assetType','requirement','availability','productionFilter','assetSort','sharedOnly']) $(id).oninput = () => {this.page=0;this.list();};
-    $('previousAssets').onclick=()=>{this.page--;this.list();};
-    $('nextAssets').onclick=()=>{this.page++;this.list();};
+    for (const id of ['scope','assetSearch','assetType','requirement','availability','productionFilter','assetSort','sharedOnly']) $(id).oninput = () => {this.page=0;this.list();this.onBrowse?.(id==='assetType');};
+    $('previousAssets').onclick=()=>{this.page--;this.list();this.onBrowse?.(false);};
+    $('nextAssets').onclick=()=>{this.page++;this.list();this.onBrowse?.(false);};
     $('downloadAssets').onclick=()=>download('asset-requirements.json',this.matches.map(a=>({...a,...this.metadata.data[a.id],reviewStatus:this.status(a)})));
     $('downloadList').onclick=()=>download('asset-requirements.txt',this.matches.map(a=>`${a.id} · ${a.type} · ${a.availability} · ${a.description}\n${a.uses.map(u=>`  ${u.scene} ${u.source} (${u.role})`).join('\n')}`).join('\n\n'));
     $('assetList').onchange = () => {
@@ -126,9 +126,10 @@ export class Production {
     $('pendingFile').hidden=!f;img.removeAttribute('src');img.hidden=!f?.type.startsWith('image/');
     if(!img.hidden){this.fileURL=URL.createObjectURL(f);img.src=this.fileURL;}
   }
-  focusAsset(id){
+  focusAsset(id,kind=''){
     if(!this.info?.inventoryRevision)return;
     for(const k of ['assetSearch','scope','assetType','requirement','availability','productionFilter'])$(k).value='';
+    if([...$('assetType').options].some(o=>o.value===kind))$('assetType').value=kind;
     $('sharedOnly').checked=false;this.page=0;this.list();
     const i=this.matches.findIndex(a=>a.id===id);if(i<0)return;
     this.page=Math.floor(i/50);this.list();$('assetList').value=id;this.detail();

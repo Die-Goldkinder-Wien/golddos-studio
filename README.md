@@ -68,7 +68,7 @@ Die Farb- und Schriftregeln stehen in [`app/styles/brand.css`](app/styles/brand.
 
 ## Die ersten fünf Minuten
 
-Studio öffnet auf der **Startseite**. Oben unter **Editor** wählst du deinen Arbeitsbereich. Über das Studio-Logo kommst du zurück zur Startseite. Ein Verweis wie **Dialog öffnen** springt direkt zum Gespräch; mit **← Zurück zu …** kommst du zum ausgewählten Auftritt zurück.
+Studio öffnet auf der **Startseite**. Oben unter **Editor** wählst du deinen Arbeitsbereich. Mit **Zurück** und **Vorwärts** im Browser gehst du durch die besuchten Ansichten, auch zwischen Kapitelübersicht, Kapiteldetails und globalen Einstellungen. Die Adresse einer Ansicht lässt sich neu laden oder im Team teilen. Über das Studio-Logo kommst du zurück zur Startseite. Ein Verweis wie **Dialog öffnen** springt direkt zum Gespräch; mit **← Zurück zu …** kommst du zum ausgewählten Auftritt zurück.
 
 | Editor | Was du hier gestaltest |
 |---|---|
@@ -138,6 +138,7 @@ python3 tests/assets.py
 python3 tests/design.py
 python3 tests/story.py  # benötigt eine Engine mit Schema 1.9
 python3 tests/chapter_overview.py  # Kapitel umordnen, Startkapitel wählen, speichern und neu laden
+python3 tests/navigation.py  # Browser-Zurück/Vorwärts, Direktadressen und Entwurfsschutz
 python3 tests/languages.py  # Studio-Sprache wechseln, Spieltext-Entwurf behalten (Schema 1.9)
 python3 tests/handbook.py   # Lesewege, Sprachwechsel, Studio-Links und offener Entwurf
 python3 tests/editors.py    # Neun Editoren, Kontextwechsel und spielbarer Dialogzweig (Schema 1.9)

@@ -15,8 +15,8 @@ export class SceneBoard {
       if(input.value!==''&&input.validity.valid&&Number.isFinite(input.valueAsNumber))this.move({[key]:input.valueAsNumber});
     };
   }
-  show(info,entry,file) {
-    if(this.file!==file)this.selection=null;
+  show(info,entry,file,selected=this.file===file?this.selection:null) {
+    this.selection=entry.board.objects.some(o=>o.id===selected)?selected:null;
     this.info=info;this.entry=entry;this.file=file;this.drawn=null;this.draw();
   }
   url(asset) {

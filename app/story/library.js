@@ -9,8 +9,8 @@ import {sections,commands} from '../editors/catalog.js';
 // Controller for record authoring. Registered commands build a ChangeSet in
 // memory; this is the only submit handler allowed to commit one.
 export class StoryLibrary {
-  constructor({run, context, changed, visit, clean}) {
-    Object.assign(this, {run, context, changed, visit, clean});
+  constructor({run, context, changed, visit, clean, navigated}) {
+    Object.assign(this, {run, context, changed, visit, clean, navigated});
     this.selected = {};this.kinds={};this.details={};
     const dialog = $('storyDialog');
     $('storyForm').onsubmit = event => {
@@ -54,13 +54,18 @@ export class StoryLibrary {
       return book;
     } catch (e) { this.promise = null; throw e; }
   }
-  async enter(view, ref, detail) {
+  async enter(view, ref, detail, kind) {
     await this.ready();
-    this.select(view, ref ?? this.selected[view],detail??(!ref?this.details[view]:null));
+    if(kind)this.kinds[view]=kind;
+    this.draw(view, ref ?? (kind?null:this.selected[view]),detail??(!kind&&!ref?this.details[view]:null));
   }
   select(view, ref, detail) {
-    this.view = view;this.detail=this.details[view]=detail;
+    this.draw(view,ref,detail);this.navigated();
+  }
+  draw(view, ref, detail) {
+    this.view = view;this.detail=detail;
     this.selected[view] = drawLibrary(this.book, view, ref, this);
+    this.details[view]=this.detail;
   }
 
   command(kind, ref, other) {

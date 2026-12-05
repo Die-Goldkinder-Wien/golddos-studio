@@ -87,6 +87,7 @@ def main():
             assert 'Ordnernamen' in text('#message')
             switch('en')
             ed.click('.topbar .brand')
+            cmd('/refresh',{});ed.idle()
             assert text('#save')=='Save' and text('#pageTitle')=='Home'
             ed.editor('scenes'); assert text('#pageTitle')=='Speichern'
             assert appearance()==light

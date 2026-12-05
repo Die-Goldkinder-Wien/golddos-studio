@@ -8,12 +8,12 @@ import { api, inspect, checkDraft, liveDraft, saveDraft } from './workflow.js';
 import {reviewPanel} from './review.js';
 import {Workbench} from './workbench.js';
 import {labelOf} from './display.js';
-import {editors} from './editors/navigation.js';
+import {WorkspaceHistory} from './workspace-history.js';
 import {onMenuChoice} from './menus.js';
 import {syncPreferences} from './preferences.js';
 
 const $ = id => document.getElementById(id);
-let folder = '', draft = null, busy = false, bench, task='';
+let folder = '', draft = null, busy = false, bench, routes, task='';
 const undo=[],redo=[];
 let lastInput=null,lastTime=0;
 const clearEdits=()=>{undo.length=redo.length=0;lastInput=null;};
@@ -103,11 +103,12 @@ async function run(action,description=t('shell.wait'),{keepNotice=false}={}) {
     $('message').dataset.tone='error';present($('message'),message);
     if($('exportDialog').open)present($('exportResult'),message);
     if (error.report) showReport(error.report, () => t('common.draft'));
-  } finally { busy = false; render(); }
+  } finally { busy = false; render(); routes?.idle(); }
 }
 
 const backStack=[];
 const canDiscard = () => !draft?.dirty || window.confirm(t('shell.discardDraft',{path:draft.base.path}));
+const fileAction = action => run(async()=>{if(await action()!==false)routes.record();});
 async function openFile(path,remember=true) {
     if (canDiscard()) {
     const next=new Draft(await api('document',path));
@@ -137,11 +138,32 @@ async function browse(path) {
     const item = document.createElement('li'), button = document.createElement('button');
     const file = [path, entry.name].filter(Boolean).join('/');
     button.textContent = entry.name + (entry.kind === 'directory' ? '/' : '');
-    button.onclick = () => run(() => entry.kind === 'directory' ? browse(file) : openFile(file));
+    button.onclick = () => fileAction(() => entry.kind === 'directory' ? browse(file) : openFile(file));
     item.append(button);
     return item;
   }));
 }
+const files={
+  location:()=>({folder:folder||undefined,file:draft?.base.path}),
+  close:()=>{draft=null;clearEdits();},
+  async restore(target){
+    if(target.file!==draft?.base.path){
+      if(draft?.external)throw problem('shell.resolveDraft');
+      if(target.file){
+        try {if(!await openFile(target.file,false))return false;}
+        catch(error){if(error.code!=='NOT_FOUND')throw error;this.close();}
+      }else{
+        if(!canDiscard())return false;
+        this.close();
+      }
+    }
+    if((target.folder??'')!==folder){
+      try {await browse(target.folder??'');}
+      catch(error){if(error.code!=='NOT_DIRECTORY')throw error;await browse('');}
+    }
+    return true;
+  }
+};
 const check = async () => {
   if(!draft)return;
   const disk = await api('document', draft.base.path);
@@ -176,8 +198,8 @@ $('validate').onclick = () => run(async () => {
   const {report}=await checkDraft(draft,authoring.info,$('validationProfile').value,$('validationScope').value);
   showReport(report,path?()=>t('validation.draftFile',{path}):undefined);
 },t('common.checking'));
-$('openDefinition').onclick = () => run(() => openFile($('definitions').value));
-$('backDefinition').onclick=()=>run(async()=>{if(backStack.length)await openFile(backStack.pop(),false);});
+$('openDefinition').onclick = () => fileAction(() => openFile($('definitions').value));
+$('backDefinition').onclick=()=>fileAction(async()=>{if(backStack.length&&await openFile(backStack.at(-1),false))backStack.pop();});
 $('save').onclick = () => {
   if(!draft?.dirty&&bench.view==='media'){if($('importFile').files.length)$('replaceAsset').click();else if(production.noteDirty)$('saveNotes').click();return;}
   run(async () => {
@@ -219,7 +241,7 @@ $('rescan').onclick = () => run(async () => {
   if(draft){const disk=await api('document',draft.base.path);if(disk.revision!==draft.base.revision&&!draft.dirty)clearEdits();draft.observe(disk);}
   await inspectProject(); await browse(folder);
 });
-$('up').onclick = () => run(() => browse(folder.split('/').slice(0, -1).join('/')));
+$('up').onclick = () => fileAction(() => browse(folder.split('/').slice(0, -1).join('/')));
 window.addEventListener('focus', () => { if (draft) run(check); });
 window.addEventListener('beforeunload', event => {
   if (draft?.dirty||$('importFile').files.length||production.noteDirty||bench?.story.formDirty) { event.preventDefault(); event.returnValue = ''; }
@@ -260,7 +282,7 @@ setInterval(async () => {
 }, 5000);
 window.addEventListener('pagehide', () => preview.close(), { once: true });
 bench=new Workbench({
-  run,open:openFile,draft:()=>draft,edit:editText,production,
+  run,open:openFile,draft:()=>draft,edit:editText,production,files,navigated:push=>routes?.record(push),
   clean:()=>{
     if(draft?.dirty||draft?.external||$('importFile').files.length||production.noteDirty)
       throw problem('shell.resolveDraft');
@@ -268,9 +290,10 @@ bench=new Workbench({
   },
   storyChanged:async target=>{
     if(draft)draft.observe(await api('document',draft.base.path));
-    clearEdits();await inspectProject();await bench.followStory(target);await notifySaved();
+    clearEdits();await inspectProject();if(await bench.followStory(target))routes.record();await notifySaved();
   }
 });
+routes=new WorkspaceHistory(bench,run,()=>busy);
 onMenuChoice($('uiLanguage'),button=>{
   const language=button.value;
   if (!language || language===uiLanguage) return;
@@ -283,14 +306,13 @@ onMenuChoice($('uiLanguage'),button=>{
 reviewPanel({run,refresh:async()=>{if(draft&&!draft.dirty){try{draft=new Draft(await api('document',draft.base.path));}catch{draft=null;}clearEdits();}await inspectProject();await browse(folder);await notifySaved();},project:()=>authoring.info,draft:()=>draft});
 window.addEventListener('studio-diagnostic',event=>run(async()=>{
   const {file,pointer}=event.detail;
+  if(bench.view==='media'&&!production.leaveFile())return;
   if(draft?.base.path!==file&&!await openFile(file))return;
-  bench.showTool('filesTool');render();if(!pointer)return;
+  bench.showTool('filesTool');routes.record();render();if(!pointer)return;
   const choice=[...$('property').options].find(o=>o.text===pointer);
   if(choice){$('property').value=choice.value;$('property').dispatchEvent(new Event('change'));$('property').focus();}
 }));
 run(async () => {
   await inspectProject(); await browse('');
-  const view=new URL(location.href).searchParams.get('workspace');
-  if(bench.info?.savedRevision && Object.hasOwn(editors,view))
-    await bench.switchTo(view);
+  await routes.start();
 });

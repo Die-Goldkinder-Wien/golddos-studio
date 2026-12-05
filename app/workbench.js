@@ -1,6 +1,6 @@
 import {t,present,problem} from './i18n.js';
 import {$,node,pretty,languageName,labelOf} from './display.js';
-import {editors, editorOf, mountPicker, markEditor, updatePicker, sceneChoices} from './editors/navigation.js';
+import {editors, available, mountPicker, markEditor, updatePicker, sceneChoices} from './editors/navigation.js';
 import {closeMenus} from './menus.js';
 import {SceneBoard} from './scene-board.js';
 import {TextCatalog} from './text-catalog.js';
@@ -9,18 +9,18 @@ import {ChapterBrowser} from './editors/chapter-browser.js';
 
 const panes={home:['homePage'],chapters:['chapterPage','sideChapters'],scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPage','sideMedia','mediaInspector'],texts:['textPage','sideTexts'],tools:['toolsPage','sideTools']};
 export class Workbench {
-  constructor({run,open,draft,edit,production,storyChanged,clean}) {
-    Object.assign(this,{run,open,draft,production,view:'home',tool:'filesTool'});
+  constructor({run,open,draft,edit,production,storyChanged,clean,navigated,files}) {
+    Object.assign(this,{run,open,draft,production,navigated,files,view:'home',tool:'filesTool'});
     // Reserve the toolbar's actual height, including its second row on tablets.
     new ResizeObserver(([entry])=>{
       document.documentElement.style.setProperty('--shell-header-height',`${entry.borderBoxSize[0].blockSize}px`);
     }).observe(document.querySelector('.topbar'),{box:'border-box'});
     this.expanded=!matchMedia('(max-width:65rem)').matches;
     this.trail=[];
-    this.board=new SceneBoard({draft,edit,reveal:()=>this.reveal(),selectMedia:id=>this.visit({view:'media',ref:id})});
+    this.board=new SceneBoard({draft,edit,reveal:()=>{this.reveal();navigated(false);},selectMedia:id=>this.visit({view:'media',ref:id})});
     this.texts=new TextCatalog({draft,edit,visit:target=>this.visit(target)});
     this.story = new StoryLibrary({
-      run, clean, changed: storyChanged, visit: target => this.visit(target),
+      run, clean, navigated, changed: storyChanged, visit: target => this.visit(target),
       context: () => {
         const object = this.board.selection;
         const placed = this.entry?.board.objects.find(o => o.id === object);
@@ -28,23 +28,25 @@ export class Workbench {
           entity:placed?.entity, character:placed?.character, encounter:placed?.encounter};
       }
     });
-    this.chapters=new ChapterBrowser({story:this.story,draft,edit,open,navigate:(ref,page)=>run(async()=>{
-      if(await this.switchTo('chapters',ref,page))$('workspace').focus({preventScroll:true});
-    })});
-    mountPicker(view=>run(async()=>{if(await this.switchTo(view)){this.trail=[];this.layout();}}));
-    $('scenePicker').onchange=()=>run(async()=>{
-      const [chapter,scene]=JSON.parse($('scenePicker').value);
-      try { await this.followStory({chapter,scene}); } finally { this.markScene(); }
-    });
+    this.chapters=new ChapterBrowser({story:this.story,draft,edit,open,navigate:(ref,detail)=>this.navigate({view:'chapters',ref,detail})});
+    mountPicker(view=>this.navigate({view},'menu'));
+    document.querySelector('.topbar .brand').onclick=event=>{
+      if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();this.navigate({view:'home'},'menu');
+    };
+    $('scenePicker').onchange=()=>{
+      const [chapter,scene]=JSON.parse($('scenePicker').value);this.navigate({chapter,scene});
+    };
     $('scenePlace').onclick=()=>this.visit({view:'places',ref:this.entry?.location});
     $('mediaClips').onclick=()=>this.visit({view:'clips'});
-    $('backContext').onclick=()=>run(async()=>{
+    $('backContext').onclick=()=>{
       const last=this.trail.at(-1);
-      if(last && await this.followStory(last.target)){this.trail.pop();this.layout();}
-    });
-    production.onPick=()=>this.reveal();
+      if(last)this.navigate(last.target,'return');
+    };
+    production.onPick=()=>{this.reveal();navigated();};
+    production.onBrowse=push=>{if(this.view==='media')navigated(push);};
     production.onFilter=()=>this.markMediaType();
-    document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>this.showTool(b.dataset.tool,true));
+    document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>this.navigate({view:'tools',tool:b.dataset.tool},'menu'));
     document.querySelectorAll('[data-dialog]').forEach(b=>b.onclick=()=>{
       const trigger=b.closest('.menus details')?.querySelector('summary')??b,dialog=$(b.dataset.dialog);
       if(dialog.id==='exportDialog'&&!$('exportName').value){
@@ -57,17 +59,44 @@ export class Workbench {
   }
   scrollInspector(){if(matchMedia('(max-width:59rem)').matches)$('inspector').scrollIntoView({block:'start'});}
   reveal(){this.expanded=true;this.layout();this.scrollInspector();}
-  visit(target) {
+  route() {
+    const view=this.view;
+    if(view==='chapters')return {view,ref:this.chapters.ref||undefined,detail:this.chapters.page==='settings'?'settings':undefined};
+    if(view==='scenes')return {view,chapter:this.chapter?.chapter,scene:this.entry?.scene,object:this.board.selection||undefined};
+    if(view==='texts')return {view,language:this.language};
+    if(view==='media')return {view,ref:this.production.current()?.id,kind:$('assetType').value||undefined};
+    if(view==='tools')return {view,tool:this.tool,...(this.tool==='filesTool'?this.files.location():{})};
+    if(isStoryView(view)){
+      const ref=this.story.selected[view];
+      return {view,ref:ref||undefined,kind:ref?undefined:this.story.kinds[view],detail:this.story.detail||undefined};
+    }
+    return {view};
+  }
+  visit(target) { this.navigate(target,'link'); }
+  navigate(target,mode) {
     this.run(async()=>{
-      const origin=this.view==='scenes' ? {chapter:this.chapter?.chapter,scene:this.entry?.scene,object:this.board.selection}
-        : this.view==='chapters' ? {view:'chapters',ref:this.chapters.ref,detail:this.chapters.page}
-        : {view:this.view,ref:this.view==='media'?this.production.current()?.id:this.story.selected[this.view],detail:this.story.detail};
+      const origin=this.route();
       const name=isStoryView(this.view)&&origin.ref?this.story.book.name(origin.ref):$('pageTitle').textContent;
-      if(await this.followStory(target)){
-        this.trail.push({target:origin,name}); if(this.trail.length>24)this.trail.shift();
-        this.layout();$('workspace').focus({preventScroll:true});
-      }
+      try {
+        if(!await this.followStory(target))return;
+        if(mode==='link'){this.trail.push({target:origin,name});if(this.trail.length>24)this.trail.shift();}
+        if(mode==='return')this.trail.pop();
+        if(mode==='menu')this.trail=[];
+        this.layout();this.navigated();$('workspace').focus({preventScroll:true});
+      } finally {if(this.view==='scenes')this.markScene();}
     });
+  }
+  async restore(target,trail=[]) {
+    if($('storyDialog').open){
+      present($('storyError'),()=>t('shell.finishForm'));throw problem('shell.finishForm');
+    }
+    let dest=target;
+    if(!['home','tools'].includes(dest.view)&&!available(dest.view,this.info,this.entry,this.language))
+      dest={view:'home'};
+    if(!await this.followStory(dest,true))return false;
+    for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+    closeMenus();this.trail=trail.slice(-24);this.layout();
+    return true;
   }
   layout() {
     for(const [view,ids] of Object.entries(panes))for(const id of ids)$(id).hidden=view!==this.view;
@@ -91,9 +120,8 @@ export class Workbench {
       this.view==='scenes'&&this.entry?this.entry.title||pretty(this.entry.scene):title;
     $('noMedia').hidden=!!this.info?.inventoryRevision;
   }
-  showTool(id,focus=false) {
-    if(this.view==='media'&&!this.production.leaveFile())return;
-    this.trail=[];this.tool=id;this.view='tools';this.layout();if(focus)$('workspace').focus({preventScroll:true});
+  showTool(id) {
+    this.trail=[];this.tool=id;this.view='tools';this.layout();
   }
   canLeave(view){
     if(this.view===view)return true;
@@ -101,42 +129,48 @@ export class Workbench {
     if(d?.dirty||d?.external)throw problem('shell.resolveDraft');
     return this.view!=='media'||this.production.leaveFile();
   }
-  async switchTo(view,id,detail) {
-    if(!this.info||!Object.hasOwn(editors,editorOf(view)))return false;
+  async followStory(target,restoring=false) {
+    const {view='scenes',ref,detail,kind,chapter,scene,object,language}=target;
+    if(!this.info)return false;
+    if(view==='tools'||(view==='home'&&!this.info.savedRevision)){
+      if(this.view==='media'&&!this.production.leaveFile())return false;
+      const tool=[...$('sideTools').querySelectorAll('button')].some(b=>b.dataset.tool===target.tool)?target.tool:
+        this.info.project&&this.info.report&&!this.info.savedRevision?'checksTool':'filesTool';
+      if(restoring&&view==='tools'&&tool==='filesTool'&&!await this.files.restore(target))return false;
+      this.showTool(tool);return true;
+    }
+    if(view!=='home'&&!available(view,this.info,this.entry,this.language))return false;
     if(!this.canLeave(view))return false;
     const old=this.view;
-    if(view==='chapters'){
-      if(!await this.chapters.enter(id,detail))return false;
-      this.view=view;this.layout();
+    if(view==='home'){
+      this.files.close();
+    }else if(view==='scenes'){
+      const parent=this.info.navigation.find(c=>c.chapter===chapter&&c.scenes.some(s=>s.scene===scene));
+      if(scene&&!parent&&!restoring)return false;
+      return this.selectScene(parent??this.chapter,parent?.scenes.find(s=>s.scene===scene)??this.entry,scene?object??null:undefined);
+    }else if(view==='texts'){
+      return this.selectLanguage(Object.hasOwn(this.info.candidate.manifest.locales.files,language)?language:this.language);
+    }else if(view==='chapters'){
+      if(!await this.chapters.enter(ref,detail))return false;
     }else if(isStoryView(view)){
-      await this.story.enter(view,id,detail);
-      this.view=view;this.layout();
+      await this.story.enter(view,ref,detail,kind);
+    }else if(view==='media'){
+      if(ref||kind||restoring){
+        if(old!==view||ref!==this.production.current()?.id||(kind??'')!==$('assetType').value){
+          if(old===view&&!this.production.leaveFile())return false;
+          this.production.focusAsset(ref,kind);
+        }
+        if(ref)this.expanded=true;
+      }else if(old!==view){$('scope').value='';this.production.list();}
     }
-    else if(view==='scenes'&&this.entry){if(!await this.selectScene(this.chapter,this.entry))return;}
-    else if(view==='texts'&&this.language){if(!await this.selectLanguage(this.language))return;}
-    else{
-      this.view=view;this.layout();
-      if(view==='media'&&this.info.inventoryRevision){
-        if(id){this.production.focusAsset(id);this.reveal();}
-        else{if(old!=='media')$('scope').value='';this.production.list();}
-      }
-    }
-    return true;
+    this.view=view;this.layout();return true;
   }
-  async followStory({view, ref, detail, chapter, scene, object}) {
-    if (view) return this.switchTo(view, ref, detail);
-    if(!this.canLeave('scenes'))return false;
-    const parent=this.info.navigation.find(c=>c.chapter===chapter && c.scenes.some(s=>s.scene===scene));
-    if (!parent) return;
-    if(!await this.selectScene(parent, parent.scenes.find(s=>s.scene===scene)))return false;
-    if (object) this.board.select(object);
-    return true;
-  }
-  async selectScene(chapter,s) {
+  async selectScene(chapter,s,object) {
     const file=this.info.candidate.manifest.definitions[s.scene];
     if(this.draft()?.base.path!==file&&!await this.open(file))return false;
     this.entry=s;this.chapter=chapter;this.view='scenes';
-    this.syncProfile();this.layout();this.board.show(this.info,s,file);this.markScene();return true;
+    if(object)this.expanded=true;
+    this.syncProfile();this.layout();this.board.show(this.info,s,file,object);this.markScene();return true;
   }
   syncProfile(){
     const sel=$('profile'),choices=(this.info?.contexts??[]).filter(c=>c.scene===this.entry?.scene&&c.chapter===this.chapter?.chapter);
@@ -180,7 +214,7 @@ export class Workbench {
     this.language=locales?.files?.[this.language]?this.language:locales?.default;
     this.texts.language=this.language;this.texts.configure(info);
     $('textLanguages').replaceChildren(...Object.keys(locales?.files??{}).map(lang=>{
-      const b=node('button',()=>languageName(lang));b.dataset.lang=lang;b.setAttribute('aria-current',String(lang===this.language));b.onclick=()=>this.run(()=>this.selectLanguage(lang));return b;
+      const b=node('button',()=>languageName(lang));b.dataset.lang=lang;b.setAttribute('aria-current',String(lang===this.language));b.onclick=()=>this.navigate({view:'texts',language:lang});return b;
     }));
     $('project').textContent=pretty(info.packageId??info.name);
     if((!this.entry&&(first||this.view==='scenes'))||(!info.inventoryRevision&&this.view==='media')||(!this.language&&this.view==='texts')||(!info.savedRevision&&(isStoryView(this.view)||this.view==='chapters'))){
@@ -214,7 +248,7 @@ export class Workbench {
     this.texts.configure(this.info);
     this.board.drawn=null;
     if(this.view==='chapters')this.chapters.draw(true);
-    if(isStoryView(this.view))this.story.select(this.view,this.story.selected[this.view],this.story.detail);
+    if(isStoryView(this.view))this.story.draw(this.view,this.story.selected[this.view],this.story.detail);
     this.layout();
   }
 }

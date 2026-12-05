@@ -110,6 +110,7 @@ export function drawDialogue(body,book,ref,ctl) {
     usage(body,book,ref,ctl);return;
   }
   const id=Object.hasOwn(doc.nodes,ctl.detail)?ctl.detail:doc.entry,line=doc.nodes[id];
+  ctl.detail=id;
   const choose=key=>ctl.select('dialogues',ref,key);
   body.append(action(t('conversations.settings'),()=>ctl.command('dialogue',ref)));
   const picker=select(body,'currentLine',t('conversations.line'),lineChoices(book,doc),id);
