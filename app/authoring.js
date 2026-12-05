@@ -62,6 +62,7 @@ export class Authoring {
     }
     if(this.schema&&this.schemaVersion===info.schemaSet)info.runtimeStatuses=this.schema.$defs.assets?.additionalProperties?.properties?.production?.properties?.status?.enum??[];
     info.characterTemplates=!!info.savedRevision && !!this.schema?.$defs.entity;
+    info.hitAreas=!!(this.schema?.$defs.objectFields??this.schema?.$defs.object)?.properties?.region;
   }
   form(draft, busy, onEdit) {
     const section = $('coordinates');

@@ -50,7 +50,7 @@ export function group(parent, legend) {
 
 export function toggleGroup(box, visible) { box.hidden = box.disabled = !visible; }
 
-export function words(parent, book, name, caption, {key, initial = '', multiline = false} = {}) {
+export function words(parent, book, name, caption, {key, initial = '', multiline = false, required = true} = {}) {
   const inputs = new Map();
   const tags = [book.language, ...book.languages.filter(tag => tag !== book.language)];
   let more;
@@ -63,7 +63,7 @@ export function words(parent, book, name, caption, {key, initial = '', multiline
     const value = key ? book.table(tag)[key] : undefined;
     const language = languageName(tag);
     const field = input(main ? parent : more, `${name}.${tag}`, main ? t('story.projectField',{field:caption,language}) : language,
-      typeof value === 'string' ? value : main ? initial : '', {required: main, multiline});
+      typeof value === 'string' ? value : main ? initial : '', {required: main && required, multiline});
     field.lang = tag;
     inputs.set(tag, field);
   }

@@ -8,7 +8,7 @@ import { api, inspect, checkDraft, liveDraft, saveDraft } from './workflow.js';
 import {reviewPanel} from './review.js';
 import {Workbench} from './workbench.js';
 import {labelOf} from './display.js';
-import {isStoryView} from './story/library.js';
+import {editors} from './editors/navigation.js';
 
 const $ = id => document.getElementById(id);
 let folder = '', draft = null, busy = false, bench, task='';
@@ -34,16 +34,14 @@ function render() {
   if (!busy) $('uiLanguage').value=uiLanguage;
   $('path').textContent = draft?.base.path ?? t('common.noFile');
   const project = authoring.info;
+  $('gameSettings').disabled=busy||!project?.savedRevision||project.readOnly;
   const file=!!$('importFile').files.length,mediaPending=file||production.noteDirty;
-  for(const button of document.querySelectorAll('.spaces [data-view],.menus [data-view]')){
-    const view=button.dataset.view;
-    button.disabled=busy||(isStoryView(view)?!project?.savedRevision:view==='scenes'?!bench?.entry:view==='media'?!project?.inventoryRevision:!bench?.language);
-  }
-  for(const id of ['sceneNav','textLanguages','sceneObjects','objectArt','assetGrid'])$(id).inert=busy;
+  for(const id of ['storyKinds','textLanguages','sceneObjects','objectArt','assetGrid','mediaTypes'])$(id).inert=busy;
   const mediaSave=bench?.view==='media'&&mediaPending&&!draft?.dirty;
   const unsaved=draft?.dirty||mediaPending;
-  for(const id of ['editThisScene','addAppearance','appearanceAction','promoteObject']){
-    const unavailable=id==='addAppearance'&&!project?.characterTemplates;
+  $('editHit').hidden=!project?.hitAreas;
+  for(const id of ['editThisScene','addAppearance','addProp','appearanceAction','editHit','promoteObject','promoteProp']){
+    const unavailable=['addAppearance','addProp'].includes(id)&&!project?.characterTemplates;
     $(id).disabled=busy||!!unsaved||!!draft?.external||!project?.savedRevision||unavailable;
     $(id).title=unsaved?t('common.saveDraftFirst'):unavailable?t('scene.noTemplates'):'';
   }
@@ -86,7 +84,7 @@ function render() {
     $('external').textContent = draft.external.text;
   }
   authoring.form(draft, busy, editText);
-  bench?.render();
+  bench?.render(busy);
   $('textRows').inert=busy;
   for(const id of ['posX','posY'])$(id).disabled=busy||!!project?.readOnly||!!draft?.external;
 }
@@ -292,6 +290,6 @@ window.addEventListener('studio-diagnostic',event=>run(async()=>{
 run(async () => {
   await inspectProject(); await browse('');
   const view=new URL(location.href).searchParams.get('workspace');
-  if(bench.info?.savedRevision && ['chapters','scenes','places','figures','media','texts'].includes(view))
+  if(bench.info?.savedRevision && Object.hasOwn(editors,view))
     await bench.switchTo(view);
 });

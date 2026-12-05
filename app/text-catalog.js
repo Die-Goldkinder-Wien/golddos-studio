@@ -3,11 +3,23 @@ import {$,node,pretty,languageName} from './display.js';
 
 // Each field edits the same revision-checked locale draft as the source editor.
 export class TextCatalog {
-  constructor({draft,edit}) {
-    this.draft=draft;this.edit=edit;this.page=0;
+  constructor({draft,edit,visit}) {
+    this.draft=draft;this.edit=edit;this.visit=visit;this.page=0;
     $('textSearch').oninput=$('textScope').onchange=()=>{this.page=0;this.draw(true);};
     $('prevText').onclick=()=>{this.page--;this.draw(true);};
     $('nextText').onclick=()=>{this.page++;this.draw(true);};
+  }
+  linkConversations(book) {
+    if(this.linked===book)return;
+    this.linked=book;this.links=new Map();this.current=null;
+    for(const ref of book?.refs('dialogue')??[]){
+      for(const [id,line] of Object.entries(book.get(ref).nodes)){
+        for(const key of new Set([line.text,...(line.choices??[]).map(c=>c.label)])){
+          if(!this.links.has(key))this.links.set(key,[]);
+          this.links.get(key).push({name:book.name(ref),view:'dialogues',ref,detail:id});
+        }
+      }
+    }
   }
   configure(info) {
     this.info=info;
@@ -45,6 +57,10 @@ export class TextCatalog {
     for(const [key,value] of rows.slice(this.page*30,this.page*30+30)){
       const missing=!Object.hasOwn(table,key);
       const row=node('div',null,'text-row'),caption=node('small',this.captions.get(key)??pretty(key));caption.title=key;row.append(caption);
+      for(const link of this.links?.get(key)??[]){
+        const open=node('button',t('editors.lineIn',{name:link.name,line:link.detail}),'text-origin');
+        open.onclick=()=>this.visit(link);row.append(open);
+      }
       const note=node('small',t('texts.missing'));note.hidden=!missing;row.append(note);
       const variants=typeof value==='string'?[[null,value]]:Object.entries(value??{}).filter(([k,v])=>k!=='count'&&typeof v==='string');
       for(const [variant,text] of variants){

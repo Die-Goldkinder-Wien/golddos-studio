@@ -3,6 +3,7 @@ import {node} from '../display.js';
 import {createChapter, editChapter, editScene, addScene, detachScene} from './chapters.js';
 import {select, input, group, words, choices, toggleGroup, sceneUses, optional} from './form.js';
 import {slug} from './change-set.js';
+import {sceneSpace} from '../editors/stage.js';
 
 function chooseScene(parent, book, chapter, preferredPlace) {
   const scenes = book.refs('scene').filter(ref => !chapter?.scenes.includes(ref));
@@ -86,9 +87,12 @@ export function sceneForm(parent, book, ref) {
     const events = [['', t('chapters.noEvent')], ...choices(book, book.refs('event'))];
     entries = supported.map(k => [k, select(setup, 'onEnter.' + k, t(`chapters.${k}`,{},k), events, scene.onEnter?.[k])]);
   }
-  return tx => editScene(tx, ref, {titles: titles(), location: location.value,
-    onEnter: entries && Object.fromEntries(entries.filter(([, el]) => el.value).map(([k, el]) => [k, el.value]))
-  });
+  const applySpace=sceneSpace(parent,book,scene);
+  return tx => {
+    const target=editScene(tx, ref, {titles: titles(), location: location.value,
+      onEnter: entries && Object.fromEntries(entries.filter(([, el]) => el.value).map(([k, el]) => [k, el.value]))});
+    applySpace(tx.update(ref));return target;
+  };
 }
 
 export function detachForm(parent, book, chapter, scene) {

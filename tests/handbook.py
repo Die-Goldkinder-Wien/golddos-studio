@@ -80,19 +80,20 @@ def main():
             for chapter,topic,view,pane in (
                 ('world','chapter','chapters','storyPage'),('world','location','places','storyPage'),
                 ('world','scene','scenes','scenePage'),('cast','character','figures','storyPage'),
+                ('cast','object','objects','storyPage'),('conversation','dialogue','dialogues','storyPage'),
+                ('inventory','puzzle','interactions','storyPage'),
                 ('staging','media','media','mediaPage'),('interface','translation','texts','textPage'),
             ):
                 cmd('/url',{'url':f'{book}?chapter={chapter}#{topic}'})
                 click(f'#{topic} .book-tool')
                 assert cmd('/url')==base+'?workspace='+view
                 ed.idle()
-                active = js(cmd,"return document.querySelector('.spaces [aria-current=page]').dataset.view")
-                assert active==('chapters' if view=='scenes' else view)
+                assert js(cmd,"return document.querySelector('#editorPicker').value")==view
                 assert js(cmd,"return !document.getElementById(arguments[0]).hidden",pane)
             cmd('/window',None,'DELETE'); cmd('/window',{'handle':editor})
             assert js(cmd,"return document.querySelector('#editor').value")==draft
             assert js(cmd,"return document.querySelector('#state').dataset.tone")=='dirty'
-            print('PASS: empty folder, both Help entries, reading order, Back, aliases, language/anchor, narrow themes, six workspace links and preserved draft.')
+            print('PASS: empty folder, both Help entries, reading order, Back, aliases, language/anchor, narrow themes, nine editor links and preserved draft.')
 
 
 if __name__=='__main__': main()

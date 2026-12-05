@@ -1,97 +1,62 @@
 import {t} from '../i18n.js';
-import {$, node} from '../display.js';
-import {publishedRoot} from '../workflow.js';
+import {$,node} from '../display.js';
+import {sections} from '../editors/catalog.js';
+import {row,visits,thumbnail} from '../editors/records.js';
 import {action} from './form.js';
 
-export const sections = {
-  chapters: {title: 'story.chapters', add: 'story.addChapter', lead: 'story.chaptersIntro'},
-  places: {title: 'story.places', add: 'story.addPlace', lead: 'story.placesIntro'},
-  figures: {title: 'story.figures', add: 'story.addFigure', lead: 'story.figuresIntro'}
-};
-
-function row(title, detail, actions) {
-  const el = node('div', null, 'story-row');
-  const copy = node('div');
-  copy.append(node('strong', title), node('small', detail));
-  const buttons = node('div', null, 'story-buttons');
-  buttons.append(...actions);
-  el.append(copy, buttons);
-  return el;
-}
-
-function visits(book, scenes, ctl) {
-  const rows = [];
-  for (const scene of scenes) {
-    const chapters = book.chaptersOf(scene);
-    if (!chapters.length) rows.push(row(book.name(scene), t('story.noChapter'), []));
-    for (const chapter of chapters) rows.push(row(book.name(scene), book.name(chapter), [
-      action(t('story.openScene'), () => ctl.visit({chapter, scene}))
-    ]));
+function chapterRecord(body,book,ref,ctl) {
+  const chapter=book.get(ref);
+  body.append(action(t('story.editChapter'),()=>ctl.command('chapter',ref)),action(t('story.addScene'),()=>ctl.command('addScene',ref)),
+    node('h3',t('story.chapterScenes')));
+  for(const scene of chapter.scenes){
+    const start=scene===chapter.entryScene,count=book.chaptersOf(scene).length;
+    const buttons=[action(t('story.openScene'),()=>ctl.visit({chapter:ref,scene}))];
+    if(!start)buttons.push(action(t('story.detach'),()=>ctl.command('detach',ref,scene)));
+    body.append(row(book.name(scene),[start?t('story.entryScene'):'',book.name(book.get(scene).location),
+      count>1?t('story.useCount',{count}):''].filter(Boolean).join(' · '),buttons));
   }
-  return rows.length ? rows : [node('p', t('story.unused'), 'subtle')];
+  if(book.schema.$defs.chapter.properties.objectives)
+    body.append(action(t('chapters.goals'),()=>ctl.command('goals',ref)));
+  const starts=node('details',null,'fold');starts.append(node('summary',t('chapters.startSetups')));
+  for(const p of chapter.profiles)starts.append(row(book.name(p),book.name(book.get(p).scene),[
+    action(t('chapters.startSetup'),()=>ctl.command('profile',ref,p))
+  ]));
+  starts.append(action(t('chapters.addSetup'),()=>ctl.command('profile',ref)));body.append(starts);
+  for(const id of chapter.puzzles??[])body.append(row(book.name(id),t('rules.puzzles'),[
+    action(t('editors.open'),()=>ctl.visit({view:'interactions',ref:id}))
+  ]));
 }
 
-function thumbnail(book, id) {
-  const item = book.info.assets.find(a => a.id === id);
-  const variants = item?.variants.filter(v => v.available) ?? [];
-  const variant = variants.find(v => v.language === book.language) ?? variants.find(v => !v.language) ?? variants[0];
-  if (!variant) return node('p', t('story.noImage'), 'subtle');
-  const img = node('img', null, 'story-image');
-  img.src = new URL(variant.path, publishedRoot(book.info.savedRevision));
-  img.alt = t('story.assignedImage');
-  return img;
+function placeRecord(body,book,ref,ctl){
+  const place=book.get(ref);
+  body.append(action(t('story.editPlace'),()=>ctl.command('place',ref)),thumbnail(book,place.background),
+    node('small',`${t('story.dimensions',place)} · ${t('story.layerCount',{count:place.layers?.length??0})}`),
+    node('h3',t('story.usedIn')),...visits(book,book.scenesAt(ref),ctl));
 }
 
-// Rendering only: no mutation of project documents and no network writes.
-export function drawLibrary(book, view, wanted, ctl) {
-  const config = sections[view];
-  const refs = view === 'chapters' ? book.game.chapters : view === 'places' ? book.refs('location') : book.characters();
-  const ref = refs.includes(wanted) ? wanted : refs[0];
-  $('storySection').textContent = t(config.title);
-  $('storyLead').textContent = t(config.lead);
-  $('newStoryItem').textContent = t(config.add);
-  $('newStoryItem').disabled = view === 'figures' && !book.supports('entity');
-  const list = $('storyList'), body = $('storyRecord');
-  list.replaceChildren(); body.replaceChildren();
-  for (const id of refs) {
-    const button = action(book.name(id), () => ctl.select(view, id));
-    button.dataset.ref = id;
-    button.setAttribute('aria-current', String(id === ref));
-    list.append(button);
+export function drawLibrary(book,view,wanted,ctl) {
+  const section=sections[view],sets=section.groups.map(group=>({...group,refs:group.refs(book)}));
+  const group=sets.find(g=>g.refs.includes(wanted))??sets.find(g=>g.kind===ctl.kinds[view])??sets[0];
+  ctl.kinds[view]=group.kind;ctl.createCommand=group.command;
+  const ref=group.refs.includes(wanted)?wanted:group.refs[0];
+  const kinds=$('storyKinds'),list=$('storyList'),body=$('storyRecord');
+  kinds.replaceChildren();list.replaceChildren();body.replaceChildren();
+  $('storySection').textContent=t(section.title);$('storyLead').textContent=t(section.lead);
+  $('newStoryItem').textContent=t(group.add);$('newStoryItem').disabled=!book.supports(group.kind);
+  if(sets.length>1)for(const g of sets){
+    const b=action(t(g.title),()=>{ctl.kinds[view]=g.kind;ctl.select(view,null);});
+    b.dataset.kind=g.kind;b.setAttribute('aria-pressed',String(g.kind===group.kind));kinds.append(b);
   }
-  if (!ref) {
-    body.append(node('h2', view === 'figures' ? t('story.emptyFigures') : t('story.empty')));
-    body.append(node('p', view === 'figures' ? book.supports('entity')
-      ? t('story.firstFigure')
-      : t('story.olderSchema')
-      : t('story.firstEntry')));
+  if(view==='clips')kinds.append(action(t('editors.allAssets'),()=>ctl.visit({view:'media'})));
+  for(const id of group.refs){
+    const b=action(book.name(id),()=>ctl.select(view,id));b.dataset.ref=id;
+    b.setAttribute('aria-current',String(id===ref));list.append(b);
+  }
+  if(!ref){
+    body.append(node('h2',t('story.empty')),node('p',t(book.supports(group.kind)?'story.firstEntry':'editors.unsupported')));
     return null;
   }
-  body.append(node('span', {chapters:t('story.chapter'),places:t('story.sharedLocation'),figures:t('story.sharedTemplate')}[view], 'eyebrow'));
-  body.append(node('h2', book.name(ref)));
-  const bar = node('div', null, 'story-buttons');
-  body.append(bar);
-  if (view === 'chapters') {
-    const chapter = book.get(ref);
-    bar.append(action(t('story.editChapter'), () => ctl.command('chapter', ref)),
-      action(t('story.addScene'), () => ctl.command('addScene', ref)));
-    body.append(node('h3', t('story.chapterScenes')));
-    for (const scene of chapter.scenes) {
-      const start = scene === chapter.entryScene, count = book.chaptersOf(scene).length;
-      const buttons = [action(t('story.openScene'), () => ctl.visit({chapter: ref, scene}))];
-      if (!start) buttons.push(action(t('story.detach'), () => ctl.command('detach', ref, scene)));
-      const detail = [start ? t('story.entryScene') : '', book.name(book.get(scene).location), count>1 ? t('story.useCount',{count}) : ''].filter(Boolean).join(' · ');
-      body.append(row(book.name(scene), detail, buttons));
-    }
-  } else {
-    const place = view === 'places', doc = book.get(ref);
-    bar.append(action(place ? t('story.editPlace') : t('story.editTemplate'), () => ctl.command(place ? 'place' : 'figure', ref)));
-    if (!place) bar.append(action(t('story.placeInScene'), () => ctl.command('placeFigure', ref)));
-    body.append(thumbnail(book, place ? doc.background : doc.template.asset));
-    const {width, height} = place ? doc : doc.template;
-    const size = t('story.dimensions',{width,height});
-    body.append(node('small', place ? `${size} · ${t('story.layerCount',{count:doc.layers?.length ?? 0})}` : size));
-    body.append(node('h3', t('story.usedIn')), ...visits(book, place ? book.scenesAt(ref) : book.scenesWith(ref), ctl));
-  }
+  body.append(node('span',t(group.title),'eyebrow'),node('h2',book.name(ref)));
+  (section.draw??(view==='chapters'?chapterRecord:placeRecord))(body,book,ref,ctl);
   return ref;
 }

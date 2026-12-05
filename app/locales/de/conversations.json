@@ -1,0 +1,22 @@
+{
+  "lead": "Wähle ein Gespräch und folge seinen Zeilen und Antworten. Eine Sprechrolle kann auch zu einer Stimme außerhalb der Szene gehören.",
+  "create": "Dialog anlegen",
+  "settings": "Gesprächseinstieg und Name",
+  "start": "Erste Zeile",
+  "openings": "Andere Begrüßung je nach Vorgeschichte",
+  "addOpening": "Gesprächseinstieg hinzufügen",
+  "before": "Vor der Zeile", "after": "Nach der Zeile",
+  "line": "Gesprächszeile",
+  "editLine": "Zeile bearbeiten",
+  "next": "Danach weiter mit",
+  "end": "Gespräch beenden",
+  "follow": "Zur Folgezeile",
+  "newLine": "Eine neue Zeile schreiben",
+  "append": "Zeile danach einfügen",
+  "replies": "Antwortmöglichkeiten",
+  "reply": "Antwort des Spielers",
+  "addReply": "Antwort hinzufügen",
+  "editReply": "Antwort bearbeiten",
+  "afterReply": "Nach dieser Antwort",
+  "replacesNext": "Bisher geht es automatisch weiter. Nach dem Hinzufügen einer Antwort entscheidet die Auswahl, welche Zeile folgt."
+}

@@ -68,7 +68,23 @@ Die Farb- und Schriftregeln stehen in [`app/styles/brand.css`](app/styles/brand.
 
 ## Die ersten fünf Minuten
 
-1. **Szenen:** Ein gültiges Spiel öffnet mit seiner ersten Szene. Wähle eine Figur im Bild oder in der Objektliste darunter. Rechts erscheinen ihre Position und ihre Medien. Ziehe die Figur im Bild oder ändere die Koordinaten. Die Szenenfläche ist ein statisches Layout mit Kulisse und Grundbildern; Bewegung, Spielregeln und Interaktionen siehst du über **Szene spielen**.
+Oben unter **Editor** wählst du deinen Arbeitsbereich. Links steht immer die Sammlung des aktuellen Editors. Ein Verweis wie **Dialog öffnen** springt direkt zum Gespräch; mit **← Zurück zu …** kommst du zum ausgewählten Auftritt zurück.
+
+| Editor | Was du hier gestaltest |
+|---|---|
+| Kapitel | Szenenzuordnung, Startsituationen, mitgegebenes Inventar, Aufgaben und Kapitelabschluss |
+| Szenen | Die Auftritte bei diesem Besuch: Platzierung, Klickflächen, Erreichbarkeit, Aktionen und Eingänge |
+| Schauplätze | Gemeinsame Kulissen, Abmessungen, Bilder und Ebenen |
+| Figuren | Steckbrief fürs Team, Aussehen und Bewegungsprobe, Sprechrolle, Auftritte und Dialogzeilen |
+| Gegenstände | Szenenvorlagen wie Lampe oder Fundstück und die Gegenstände im Inventar, jeweils mit eigenem Verhalten |
+| Dialoge | Sprecher, Zeilen, Antworten und Verzweigungen; auch Stimmen ohne sichtbare Figur |
+| Abläufe & Rätsel | Ereignisse mit geordneten Schritten, Bedingungen, Hinweise, Detailseiten und Eingaben |
+| Medien & Animationen | Medienzuordnungen und Einsatzorte; unter **Animationen** auch Bildfolgen und deren Dauer |
+| Texte & Übersetzungen | Wortlaut je Spielsprache; von einer Zeile oder Antwort direkt zum passenden Dialog |
+
+Spieltitel, Einstiegskapitel, Anzeige und Speicherplätze liegen unter **Projekt → Spieleinstellungen**. Welche Bausteine angelegt werden können, richtet sich nach der gewählten GoldDOS-Version.
+
+1. **Szenen:** Ein gültiges Spiel öffnet mit seiner ersten Szene. Wähle eine Figur im Bild oder links in der Liste. Rechts erscheinen ihre Position und ihre Medien. Ziehe die Figur im Bild oder ändere die Koordinaten. Die Szenenfläche ist ein statisches Layout mit Kulisse und Grundbildern; Bewegung, Spielregeln und Interaktionen siehst du über **Szene spielen**.
 2. **Ein Bild austauschen:** Klicke bei der Figur auf das gewünschte Bild. Studio wechselt direkt zu diesem Medium. Wähle die neue Datei, vergleiche die Vorschauen und klicke **Zuordnung speichern**. Bei gemeinsam genutzten Medien gilt die Zuordnung für alle Einsatzorte. Die Mediensammlung bietet außerdem Suche, Filter, Varianten, Freigaben und Sammelbearbeitung.
 3. **Texte:** Wähle links eine Sprache. Suche den Wortlaut oder grenze die Liste auf eine Szene ein. Bearbeite die Zeile und klicke oben **Speichern** (⌘S / Strg+S). Die anderen Sprachdateien bleiben erhalten.
 4. **Spielen:** Wähle die Szene und klicke **Szene spielen**. Die echte Engine öffnet den gespeicherten Stand in einem zweiten Tab, sofern im Projekt ein passendes Einstiegsprofil existiert. Die Verbindung findest du unter **Ansicht → Vorschau verwalten**.
@@ -82,11 +98,11 @@ Der Status neben **Speichern** zeigt Änderungen am offenen Entwurf an. **Bearbe
 
 1. **Schauplätze:** Hier stehen die gemeinsamen Kulissen. Ändere bei Bedarf den Anzeigenamen, wähle das Hintergrundbild und bearbeite Abmessungen oder Bildebenen. „Verwendet in“ zeigt die Szene und das Kapitel jedes Einsatzortes.
 2. **Figuren:** Neue Vorlagen gibt es unter **Figuren → Figur anlegen** (ab Engine-Schema 1.5). Steht die Figur bereits in einer Szene, klicke dort auf sie → **Als Figur übernehmen**. Grundbild, Maße und Animationen werden zur wiederverwendbaren Vorlage. Die bisherige Aktion, Position und die Kennung für laufende Ereignisse bleiben beim ursprünglichen Auftritt.
-3. **Kapitel & Szenen → Kapitel anlegen:** Gib Kapitel- und Szenennamen an und wähle denselben Schauplatz. Studio legt den Spieleinstieg mit an. Weitere Szenen kommen über **Szene hinzufügen** dazu. **Vorhandene Szene mitverwenden** verknüpft dagegen auch die Figuren und Ereignisse: Änderungen an der Szene wirken dann in beiden Kapiteln. **Zuordnung lösen** entfernt nur den Verweis und die zugehörigen Kapiteleinstiege. Die Engine prüft verbliebene Ausgänge.
+3. **Kapitel → Kapitel anlegen:** Gib Kapitel- und Szenennamen an und wähle denselben Schauplatz. Studio legt den Spieleinstieg mit an. Weitere Szenen kommen über **Szene hinzufügen** dazu. **Vorhandene Szene mitverwenden** verknüpft dagegen auch die Figuren und Ereignisse: Änderungen an der Szene wirken dann in beiden Kapiteln. **Zuordnung lösen** entfernt nur den Verweis und die zugehörigen Kapiteleinstiege. Die Engine prüft verbliebene Ausgänge.
 4. In der neuen Szene **Figur platzieren** → die Figur aus Schritt 2 wählen. **Beim Anklicken … → Eigenen Dialog schreiben** erzeugt ein eigenes Gespräch für diesen Auftritt; jede Zeile ist ein Gesprächsschritt. Stattdessen kannst du einen bestehenden, auch verzweigten Dialog, ein Ereignis, einen Szenenwechsel oder die Vorlagenaktion wählen. **Szene bearbeiten** ordnet Ereignisse z. B. für Erstbesuch und Wiedersehen zu.
 5. Unter **Kapitel bearbeiten** wählst du Startszene, Einstiegskapitel des Spiels, Folgekapitel und Startwerte. **Szene spielen** probiert den gewählten Kapiteleinstieg aus. Übersetzungen lassen sich im Formular oder später unter **Texte** ergänzen. Fehlende Pflichtübersetzungen verhindern den Produktionsexport nach den Regeln des Projektschemas.
 
-Neue Laufzeitdefinitionen landen unter `story/<Art>/` im Content Project. `_studio/story-names.json` enthält ausschließlich Editor-Anzeigenamen und Sprechrollen-Zuordnungen. Jede Formularaktion wird als zusammengehörige Änderung geprüft und im Verlauf gespeichert. Wie die Module aufgebaut sind, beschreibt [Story-Autorenwerkzeuge](docs/story-authoring.md).
+Neue Laufzeitdefinitionen landen unter `story/<Art>/` im Content Project. `_studio/story-names.json` enthält die Anzeigenamen fürs Team, Sprechrollen-Zuordnungen und die redaktionellen Figurensteckbriefe. Diese Datei wird nicht ins Spiel exportiert. Jede Formularaktion wird als zusammengehörige Änderung geprüft und im Verlauf gespeichert. Wie die Module aufgebaut sind, beschreibt [Story-Autorenwerkzeuge](docs/story-authoring.md).
 
 ## Vorschläge und Rücknahme
 
@@ -121,6 +137,7 @@ python3 tests/design.py
 python3 tests/story.py  # benötigt eine Engine mit Schema 1.9
 python3 tests/languages.py  # Studio-Sprache wechseln, Spieltext-Entwurf behalten (Schema 1.9)
 python3 tests/handbook.py   # Lesewege, Sprachwechsel, Studio-Links und offener Entwurf
+python3 tests/editors.py    # Neun Editoren, Kontextwechsel und spielbarer Dialogzweig (Schema 1.9)
 ```
 
 Nur die optionalen Browser-/CI-Tests benötigen Python 3 (Standardbibliothek) und einen nativen WebDriver. Standard: Firefox/`geckodriver` (`GECKODRIVER`). Alternativ `STUDIO_BROWSER=chromium` mit `CHROMEDRIVER`, optional `CHROME_BINARY`, oder `STUDIO_BROWSER=webkit` mit `WEBKITDRIVER`/WebKitGTK MiniBrowser. Die Tests arbeiten mit temporären Kopien; keine Schreibvorgänge am Engine-Checkout. Browser und Driver werden nicht mit Studio gestartet.

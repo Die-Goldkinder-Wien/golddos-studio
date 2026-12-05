@@ -148,7 +148,7 @@ try {
             Workspace::relative($m[1]); $f=realpath("$engine/{$m[1]}");
             demand($f && within($f,$engine),'NOT_FOUND','server.noModule',404); serveFile($f,$m[1]);
         }
-        if ($route==='/' || preg_match('~^/(?:[\w-]+\.(?:js|html|css)|story/[\w-]+\.js)$~D',$route)) {
+        if ($route==='/' || preg_match('~^/(?:[\w-]+\.(?:js|html|css)|(?:story|editors)/[\w-]+\.js)$~D',$route)) {
             $name=$route==='/'?'index.html':substr($route,1);
             $file=dirname(__DIR__)."/app/$name";
             if (is_file($file) && str_ends_with($name,'.html')) servePage($file);

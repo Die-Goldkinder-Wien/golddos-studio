@@ -15,6 +15,10 @@
 | Handbuch: Navigation, Suche und Beschriftungen | `handbook.json` |
 | Handbuch: Kapitel, Erklärungen und Beispiele | `handbook/*.json` (eine Datei pro Kapitel) |
 | Story-Bibliothek und Formulare | `story.json`, `chapters.json`, `places.json`, `figures.json`, `dialogue.json` |
+| Editorwahl, Rücksprünge und Animationen | `editors.json` |
+| Figurensteckbrief, Gegenstände und Gesprächsverläufe | `characters.json`, `objects.json`, `conversations.json` |
+| Ablauf-, Bedingungs- und Rätselbearbeitung, Detailseiten | `rules.json` |
+| Klickflächen, Eingänge und Gehbereich | `stage.json` |
 | Szenenfläche, Medien und Textbearbeitung | `scene.json`, `media.json`, `texts.json` |
 | Dateien, Prüfung, Freigabe und Verlauf | `files.json`, `validation.json`, `diagnostics.json`, `review.json` |
 | Vorschau, Spielszenarien und Export | `preview.json`, `scenario.json`, `export.json` |

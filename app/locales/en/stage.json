@@ -1,0 +1,8 @@
+{
+  "shape": "Clickable area & access", "rect": "Rectangle", "polygon": "Outline of corner points",
+  "x": "Horizontal", "y": "Vertical", "width": "Width", "height": "Height", "reach": "Reach", "speed": "Walking speed",
+  "available": "Only usable when …", "visible": "Only visible when …", "approach": "Approach point",
+  "usePoint": "Walk here before acting", "addPoint": "Add corner point",
+  "entrances": "Entrances to this scene", "entrance": "Entrance name", "camera": "Left edge of the camera view",
+  "addEntrance": "Add entrance", "walker": "Player and walking area", "visibleWalker": "Show player character"
+}

@@ -1,26 +1,38 @@
-import {t,present} from './i18n.js';
+import {t,present,problem} from './i18n.js';
 import {$,node,pretty,languageName,labelOf} from './display.js';
-import {publishedRoot} from './workflow.js';
+import {editors, editorOf, mountPicker, updatePicker, sceneChoices} from './editors/navigation.js';
 import {SceneBoard} from './scene-board.js';
 import {TextCatalog} from './text-catalog.js';
 import {StoryLibrary, isStoryView, storyTitle} from './story/library.js';
 
-const panes={scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPage','sideMedia','mediaInspector'],texts:['textPage','sideTexts','textInspector'],tools:['toolsPage']};
+const panes={scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPage','sideMedia','mediaInspector'],texts:['textPage','sideTexts'],tools:['toolsPage','sideTools']};
 export class Workbench {
   constructor({run,open,draft,edit,production,storyChanged,clean}) {
     Object.assign(this,{run,open,draft,production,view:'scenes',tool:'filesTool'});
     this.expanded=!matchMedia('(max-width:65rem)').matches;
-    this.board=new SceneBoard({draft,edit,reveal:()=>this.reveal(),selectMedia:id=>run(()=>this.switchTo('media',id))});
-    this.texts=new TextCatalog({draft,edit});
+    this.trail=[];
+    this.board=new SceneBoard({draft,edit,reveal:()=>this.reveal(),selectMedia:id=>this.visit({view:'media',ref:id})});
+    this.texts=new TextCatalog({draft,edit,visit:target=>this.visit(target)});
     this.story = new StoryLibrary({
-      run, clean, changed: storyChanged, visit: target => run(() => this.followStory(target)),
+      run, clean, changed: storyChanged, visit: target => this.visit(target),
       context: () => {
         const object = this.board.selection;
-        const entity = this.entry?.board.objects.find(o => o.id === object)?.entity;
-        return {chapter: this.chapter?.chapter, scene: this.entry?.scene, location: this.entry?.location, object, entity};
+        const placed = this.entry?.board.objects.find(o => o.id === object);
+        return {chapter: this.chapter?.chapter, scene: this.entry?.scene, location: this.entry?.location, object,
+          entity:placed?.entity, character:placed?.character, encounter:placed?.encounter};
       }
     });
-    $('scenePlace').onclick=()=>this.run(()=>this.switchTo('places',this.entry?.location));
+    mountPicker(view=>run(async()=>{if(await this.switchTo(view)){this.trail=[];this.layout();}}));
+    $('scenePicker').onchange=()=>run(async()=>{
+      const [chapter,scene]=JSON.parse($('scenePicker').value);
+      try { await this.followStory({chapter,scene}); } finally { this.markScene(); }
+    });
+    $('scenePlace').onclick=()=>this.visit({view:'places',ref:this.entry?.location});
+    $('mediaClips').onclick=()=>this.visit({view:'clips'});
+    $('backContext').onclick=()=>run(async()=>{
+      const last=this.trail.at(-1);
+      if(last && await this.followStory(last.target)){this.trail.pop();this.layout();}
+    });
     production.onPick=()=>this.reveal();
     production.onFilter=()=>this.markMediaType();
     const menus=[...document.querySelectorAll('.menus details')];
@@ -33,7 +45,6 @@ export class Workbench {
     document.addEventListener('keydown',e=>{
       if(e.key==='Escape'){const menu=menus.find(m=>m.open);if(menu){menu.open=false;menu.querySelector('summary').focus();}}
     });
-    document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>run(()=>this.switchTo(b.dataset.view)));
     document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>this.showTool(b.dataset.tool,true));
     document.querySelectorAll('[data-dialog]').forEach(b=>b.onclick=()=>{
       const trigger=b.closest('.menus details')?.querySelector('summary')??b,dialog=$(b.dataset.dialog);
@@ -47,16 +58,30 @@ export class Workbench {
   }
   scrollInspector(){if(matchMedia('(max-width:59rem)').matches)$('inspector').scrollIntoView({block:'start'});}
   reveal(){this.expanded=true;this.layout();this.scrollInspector();}
+  visit(target) {
+    this.run(async()=>{
+      const origin=this.view==='scenes' ? {chapter:this.chapter?.chapter,scene:this.entry?.scene,object:this.board.selection}
+        : {view:this.view,ref:this.view==='media'?this.production.current()?.id:this.story.selected[this.view],detail:this.story.detail};
+      const name=isStoryView(this.view)&&origin.ref?this.story.book.name(origin.ref):$('pageTitle').textContent;
+      if(await this.followStory(target)){
+        this.trail.push({target:origin,name}); if(this.trail.length>24)this.trail.shift();
+        this.layout();$('workspace').focus({preventScroll:true});
+      }
+    });
+  }
   layout() {
     for(const [view,ids] of Object.entries(panes))for(const id of ids)$(id).hidden=view!==this.view;
-    const library=isStoryView(this.view),tools=this.view==='tools',expanded=this.expanded&&!tools&&!library;
+    const library=isStoryView(this.view),tools=this.view==='tools',hasInspector=['media','scenes'].includes(this.view),expanded=this.expanded&&hasInspector;
     $('sideStory').hidden=$('storyPage').hidden=$('newStoryItem').hidden=!library;
     $('appframe').classList.toggle('no-inspector',!expanded);$('appframe').classList.toggle('tools',tools);
-    $('inspector').hidden=!expanded;$('toggleInspector').hidden=tools||library;$('toggleInspector').setAttribute('aria-expanded',String(expanded));
+    $('inspector').hidden=!expanded;$('toggleInspector').hidden=!hasInspector;$('toggleInspector').setAttribute('aria-expanded',String(expanded));
     $('launch').hidden=this.view!=='scenes';
-    document.querySelectorAll('.spaces [data-view]').forEach(b=>{if(b.dataset.view===(this.view==='scenes'?'chapters':this.view))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+    $('menuInspector').disabled=!hasInspector;
+    $('editorPicker').value=tools?'':editorOf(this.view);
+    $('backContext').hidden=!this.trail.length;
+    if(this.trail.length)$('backContext').textContent=t('editors.back',{name:this.trail.at(-1).name});
     for(const b of document.querySelectorAll('.toolnav button')){const on=tools&&b.dataset.tool===this.tool;$(b.dataset.tool).hidden=!on;b.setAttribute('aria-current',String(on));}
-    const title=library?storyTitle(this.view):t(`shell.${this.view}`);
+    const title=library?storyTitle(this.view):t(editors[this.view]??'shell.tools');
     $('breadcrumb').textContent=this.view==='scenes'&&this.chapter
       ? t('shell.chapterCrumb',{name:this.chapter.title||pretty(this.chapter.chapter)})
       : t('shell.workspaceCrumb',{name:title});
@@ -65,14 +90,20 @@ export class Workbench {
   }
   showTool(id,focus=false) {
     if(this.view==='media'&&!this.production.leaveFile())return;
-    this.tool=id;this.view='tools';this.layout();if(focus)$('workspace').focus({preventScroll:true});
+    this.trail=[];this.tool=id;this.view='tools';this.layout();if(focus)$('workspace').focus({preventScroll:true});
   }
-  async switchTo(view,id) {
-    if(!this.info)return;
-    if(this.view==='media'&&view!=='media'&&!this.production.leaveFile())return;
+  canLeave(view){
+    if(this.view===view)return true;
+    const d=this.draft();
+    if(d?.dirty||d?.external)throw problem('shell.resolveDraft');
+    return this.view!=='media'||this.production.leaveFile();
+  }
+  async switchTo(view,id,detail) {
+    if(!this.info||!Object.hasOwn(editors,editorOf(view)))return false;
+    if(!this.canLeave(view))return false;
     const old=this.view;
     if(isStoryView(view)){
-      await this.story.enter(view,id);
+      await this.story.enter(view,id,detail);
       this.view=view;this.layout();
     }
     else if(view==='scenes'&&this.entry){if(!await this.selectScene(this.chapter,this.entry))return;}
@@ -84,13 +115,16 @@ export class Workbench {
         else{if(old!=='media')$('scope').value='';this.production.list();}
       }
     }
+    return true;
   }
-  async followStory({view, ref, chapter, scene, object}) {
-    if (view) return this.switchTo(view, ref);
+  async followStory({view, ref, detail, chapter, scene, object}) {
+    if (view) return this.switchTo(view, ref, detail);
+    if(!this.canLeave('scenes'))return false;
     const parent=this.info.navigation.find(c=>c.chapter===chapter && c.scenes.some(s=>s.scene===scene));
     if (!parent) return;
-    await this.selectScene(parent, parent.scenes.find(s=>s.scene===scene));
+    if(!await this.selectScene(parent, parent.scenes.find(s=>s.scene===scene)))return false;
     if (object) this.board.select(object);
+    return true;
   }
   async selectScene(chapter,s) {
     const file=this.info.candidate.manifest.definitions[s.scene];
@@ -104,7 +138,7 @@ export class Workbench {
     sel.value=c?JSON.stringify(c):'';
   }
   markScene(){
-    for(const b of $('sceneNav').querySelectorAll('.scene-link'))b.setAttribute('aria-current',String(b.dataset.scene===this.entry?.scene&&b.dataset.chapter===this.chapter?.chapter));
+    $('scenePicker').value=JSON.stringify([this.chapter?.chapter,this.entry?.scene]);
     const owners=(this.info.navigation??[]).filter(c=>c.scenes.some(s=>s.scene===this.entry?.scene));
     $('sharedScene').hidden=owners.length<2;
     $('sharedScene').textContent=owners.length>1?t('scene.shared',{chapters:owners.map(c=>c.title||pretty(c.chapter)).join(', ')}):'';
@@ -113,10 +147,15 @@ export class Workbench {
   }
   async selectLanguage(tag) {
     const file=this.info.candidate.manifest.locales.files[tag];
+    await this.linkTexts();
     if(this.draft()?.base.path!==file&&!await this.open(file))return false;
     if(tag!==this.language)this.texts.page=0;
     this.language=this.texts.language=tag;this.view='texts';this.layout();this.texts.draw(true);
     for(const b of $('textLanguages').children)b.setAttribute('aria-current',String(b.dataset.lang===tag));return true;
+  }
+  async linkTexts(){
+    const hasDialogue=this.info.savedRevision&&!this.info.readOnly&&this.info.definitions?.some(d=>d.ref.startsWith('dialogue:'));
+    this.texts.linkConversations(hasDialogue?await this.story.ready():null);
   }
   markMediaType(){for(const b of $('mediaTypes').children)b.setAttribute('aria-current',String(b.dataset.type===$('assetType').value));}
   async load(info) {
@@ -126,19 +165,7 @@ export class Workbench {
     const old=this.entry?.scene,oldChapter=this.chapter?.chapter;
     this.chapter=navigation.find(c=>c.chapter===oldChapter)??navigation.find(c=>c.chapter===info.entryChapter)??navigation[0];
     this.entry=this.chapter?.scenes.find(s=>s.scene===old)??this.chapter?.scenes.find(s=>s.scene===this.chapter.entryScene)??this.chapter?.scenes[0];
-    $('sceneCount').textContent=navigation.reduce((n,c)=>n+c.scenes.length,0);
-    const nav=$('sceneNav');nav.replaceChildren();
-    for(const c of navigation){
-      const chapterButton=node('button',c.title||pretty(c.chapter),'chapter-label');
-      chapterButton.title=t('story.manageChapter');chapterButton.onclick=()=>this.run(()=>this.switchTo('chapters',c.chapter));nav.append(chapterButton);
-      for(const s of c.scenes){
-        const btn=node('button',null,'scene-link');btn.dataset.scene=s.scene;btn.dataset.chapter=c.chapter;
-        const b=s.board,path=b.paths[b.layers.at(-1)?.asset]??b.paths[b.background];
-        if(path){const img=node('img');img.alt='';img.loading='lazy';img.src=new URL(path,publishedRoot(info.savedRevision));btn.append(img);}
-        else btn.append(node('span','◇','scene-mini'));
-        btn.append(node('span',s.title||pretty(s.scene)));btn.onclick=()=>this.run(()=>this.selectScene(c,s));nav.append(btn);
-      }
-    }
+    sceneChoices(navigation);
     this.markScene();
     $('mediaTypes').replaceChildren(...['',...new Set((info.assets??[]).map(a=>a.type))].map(type=>{
       const b=node('button',()=>type?labelOf(type):t('shell.allMedia'));b.dataset.type=type;
@@ -159,10 +186,15 @@ export class Workbench {
       if(!this.draft()||first||(!this.draft().dirty&&this.draft().base.path!==file))await this.open(file);
       this.syncProfile();this.board.show(info,this.entry,file);
     }
-    else if(isStoryView(this.view)) await this.story.enter(this.view);
+    else if(isStoryView(this.view)) await this.story.enter(this.view,undefined,this.story.detail);
+    else if(this.view==='texts')await this.linkTexts();
     this.layout();
   }
-  render(){
+  render(busy){
+    updatePicker(this.view,this.info,busy,this.entry,this.language);
+    $('mediaClips').disabled=busy||!this.info?.savedRevision||this.info.readOnly;
+    $('scenePicker').disabled=busy;
+    $('backContext').disabled=busy;
     if(this.view==='scenes'&&this.entry)this.board.draw();
     if(this.view==='texts')this.texts.draw();
   }
@@ -170,10 +202,9 @@ export class Workbench {
   relabel(){
     if (!this.info) return;
     this.markScene();
-    for (const b of $('sceneNav').querySelectorAll('.chapter-label')) b.title=t('story.manageChapter');
     this.texts.configure(this.info);
     this.board.drawn=null;
-    if(isStoryView(this.view))this.story.select(this.view,this.story.selected[this.view]);
+    if(isStoryView(this.view))this.story.select(this.view,this.story.selected[this.view],this.story.detail);
     this.layout();
   }
 }

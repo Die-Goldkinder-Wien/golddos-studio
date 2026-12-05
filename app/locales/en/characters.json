@@ -1,0 +1,21 @@
+{
+  "lead": "Design a character and connect their appearances with their speaking role.",
+  "profile": "Character profile",
+  "look": "Appearance & movement",
+  "role": "Speaking role",
+  "roles": "Speakers",
+  "appearances": "Appearances & conversations",
+  "personality": "Personality",
+  "motivation": "Motivation",
+  "voice": "Characteristic way of speaking",
+  "private": "These notes are for the writing team. They do not appear in the game.",
+  "noNote": "No note yet.",
+  "editNotes": "Edit character profile",
+  "silent": "No speaking role",
+  "createRole": "Create a speaking role",
+  "linkRole": "Assign speaking role",
+  "editRole": "Edit speaker name",
+  "openRole": "Open speaker",
+  "speakingPose": "Movement while speaking",
+  "noPose": "No special speaking movement"
+}

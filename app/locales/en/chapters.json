@@ -1,4 +1,12 @@
 {
+  "goals": "Objectives & completion", "goalType": "Objective type", "requiredGoal": "Required objective", "extraGoal": "Optional objective",
+  "addGoal": "Add objective", "completion": "Complete the chapter", "explicit": "Through an action", "automatic": "Automatically after earning objectives",
+  "startSetup": "Edit starting situation", "startSetups": "Starting situations", "addSetup": "Add starting situation",
+  "mainEntry": "Use for normal chapter entry?", "startItems": "Items supplied at entry", "addItem": "Supply item",
+  "gameSettings": "Game settings", "gameTitle": "Game title", "startChapter": "Starting chapter", "displayMode": "In-game display",
+  "flow": "Reserve space around the scene", "overlay": "Overlay the scene",
+  "saveSlots": "Save slots", "addSlot": "Add save slot", "autoSave": "Save automatically to this slot?",
+  "manualSave": "Allow manual saving?", "oneAuto": "Choose at most one slot for autosave.",
   "source": "How do you want to add the scene?",
   "newScene": "Create a new scene at a location",
   "shareScene": "Share an existing scene",

@@ -3,17 +3,15 @@ import {diagnosticText} from '../diagnostics.js';
 import {$} from '../display.js';
 import {StoryBook} from './book.js';
 import {ChangeSet} from './change-set.js';
-import {chapterForm, sceneForm, addSceneForm, detachForm} from './chapter-forms.js';
-import {placeForm} from './place-form.js';
-import {figureForm, placementForm, promotionForm, interactionForm} from './figure-forms.js';
-import {drawLibrary, sections} from './library-view.js';
+import {drawLibrary} from './library-view.js';
+import {sections,commands} from '../editors/catalog.js';
 
-// Controller for chapter/world authoring. Commands below build a ChangeSet in
+// Controller for record authoring. Registered commands build a ChangeSet in
 // memory; this is the only submit handler allowed to commit one.
 export class StoryLibrary {
   constructor({run, context, changed, visit, clean}) {
     Object.assign(this, {run, context, changed, visit, clean});
-    this.selected = {};
+    this.selected = {};this.kinds={};this.details={};
     const dialog = $('storyDialog');
     $('storyForm').onsubmit = event => {
       event.preventDefault();
@@ -23,14 +21,22 @@ export class StoryLibrary {
     dialog.oncancel = event => {if (this.saving) event.preventDefault();};
     dialog.onclose = () => {this.session = null; this.formDirty = false;};
     $('storyForm').oninput = () => {this.formDirty = true;};
-    $('newStoryItem').onclick = () => this.command({chapters:'chapter', places:'place', figures:'figure'}[this.view]);
+    $('newStoryItem').onclick = () => this.command(this.createCommand);
+    $('gameSettings').onclick=()=>this.command('game');
     $('editThisScene').onclick = () => this.command('scene', this.context().scene);
     $('addAppearance').onclick = () => this.command('placeFigure');
+    $('addProp').onclick=()=>this.command('placeProp');
     $('promoteObject').onclick = () => this.command('promote');
+    $('promoteProp').onclick=()=>this.command('promoteProp');
     $('appearanceAction').onclick = () => this.command('interaction');
+    $('editHit').onclick=()=>this.command('hit',this.context().scene,this.context().object);
     $('editObjectFigure').onclick = () => {
-      const {entity} = this.context();
-      if (entity) this.visit({view: 'figures', ref: entity});
+      const {entity,character} = this.context();
+      if (entity) this.visit({view: character?'figures':'objects', ref: entity});
+    };
+    $('openEncounter').onclick=()=>{
+      const {encounter}=this.context();
+      if(encounter)this.visit({view:encounter.startsWith('dialogue:')?'dialogues':'interactions',ref:encounter});
     };
   }
 
@@ -48,12 +54,12 @@ export class StoryLibrary {
       return book;
     } catch (e) { this.promise = null; throw e; }
   }
-  async enter(view, ref) {
+  async enter(view, ref, detail) {
     await this.ready();
-    this.select(view, ref ?? this.selected[view]);
+    this.select(view, ref ?? this.selected[view],detail??(!ref?this.details[view]:null));
   }
-  select(view, ref) {
-    this.view = view;
+  select(view, ref, detail) {
+    this.view = view;this.detail=this.details[view]=detail;
     this.selected[view] = drawLibrary(this.book, view, ref, this);
   }
 
@@ -61,37 +67,14 @@ export class StoryLibrary {
     this.run(async () => {
       this.clean();
       const book = await this.ready();
-      const {chapter, scene, location, object} = this.context();
+      const context=this.context();
       const host = $('storyFields');
       host.replaceChildren();
-      let title, build;
-      switch (kind) {
-        case 'chapter':
-          title = ref ? t('story.editChapter') : t('story.addChapter');
-          build = chapterForm(host, book, ref, location); break;
-        case 'scene':
-          title = t('story.editScene'); build = sceneForm(host, book, ref); break;
-        case 'addScene':
-          title = t('story.addScene'); build = addSceneForm(host, book, ref, location); break;
-        case 'detach':
-          title = t('story.detach'); build = detachForm(host, book, ref, other); break;
-        case 'place':
-          title = ref ? t('story.editPlace') : t('story.addPlace');
-          build = placeForm(host, book, ref); break;
-        case 'figure':
-          title = ref ? t('story.editFigure') : t('story.addFigure');
-          build = figureForm(host, book, ref); break;
-        case 'placeFigure':
-          title = t('story.placeFigure'); build = placementForm(host, book, chapter, scene, ref); break;
-        case 'promote':
-          title = t('story.promote'); build = promotionForm(host, book, scene, object); break;
-        case 'interaction':
-          title = t('story.interaction'); build = interactionForm(host, book, scene, object); break;
-        default: throw problem('story.unknownAction');
-      }
-      this.session = {book, build, chapter};
+      if(!Object.hasOwn(commands,kind))throw problem('story.unknownAction');
+      const [edit,form,create]=commands[kind];
+      this.session={book,build:form(host,book,ref,other,context),chapter:context.chapter};
       this.formDirty = false;
-      $('storyTitle').textContent = title;
+      $('storyTitle').textContent = t(!ref&&create?create:edit);
       $('storyError').textContent = '';
       $('storySubmit').textContent = kind === 'detach' ? t('story.detach') : t('common.save');
       $('storyDialog').showModal();

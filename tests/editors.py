@@ -1,0 +1,105 @@
+"""Author a pickup, a speaking character, a branching dialogue and a puzzle across editors."""
+import json
+import tempfile
+from pathlib import Path
+from urllib.parse import urljoin
+from browser import workspace
+from driver import browser, js
+from story import Editor, sample
+
+
+def main():
+    with tempfile.TemporaryDirectory(prefix='studio-editors-') as td, tempfile.TemporaryFile() as logs, browser() as cmd:
+        tmp=Path(td); root=tmp/'sample'; sample(root)
+        def doc(ref):
+            manifest=json.loads((root/'manifest.json').read_text())
+            return json.loads((root/manifest['definitions'][ref]).read_text())
+        ed=Editor(cmd)
+        def fields(**values): ed.fields(**values)
+        def kind(name): ed.click(f'#storyKinds [data-kind="{name}"]')
+        def current(): return js(cmd,"return document.querySelector('#editorPicker').value")
+        with workspace(root,tmp,logs) as url:
+            cmd('/url',{'url':url}); ed.wait("!document.querySelector('#launch').disabled")
+            assert js(cmd,"return [...document.querySelector('#editorPicker').options].filter(o=>o.value).length")==9
+            draft=js(cmd,"const e=document.querySelector('#editor');e.value+='\\n';e.dispatchEvent(new Event('input'));return e.value")
+            ed.editor('objects')
+            assert current()=='scenes' and js(cmd,"return document.querySelector('#editor').value")==draft
+            ed.click('.menus details:nth-child(2) summary');ed.click('#undoEdit')
+            ed.editor('media');ed.click('#mediaClips');ed.click('#newStoryItem')
+            fields(name='Winken',frameDuration='120');ed.save()
+            assert doc('animation:winken')['frames'][0]['ms']==120 and current()=='media'
+            ed.editor('figures');ed.click('#newStoryItem')
+            fields(figureName='Mira',stateName='Winken')
+            js(cmd,"const b=[...document.querySelectorAll('#storyFields button')].find(e=>e.textContent===arguments[0]);if(!b)throw Error('Missing button');b.click()", 'Zustand hinzufügen')
+            ed.save();ed.click('[data-section=profile]');ed.button('Steckbrief bearbeiten')
+            fields(personality='Geduldig',motivation='Die Tür öffnen',voice='Stellt Gegenfragen');ed.save()
+            ed.click('[data-section=role]');ed.button('Sprechrolle zuordnen');fields(speaker='new')
+            fields(**{'roleName.de':'Mira','roleName.en':'Mira','speaking':'winken'});ed.save()
+            assert doc('entity:mira')['template']['sprite']['speaker']=='speaker:mira'
+            assert json.loads((root/'_studio/story-names.json').read_text())['characters']['entity:mira']['personality']=='Geduldig'
+
+            ed.editor('dialogues');ed.click('#newStoryItem')
+            fields(**{'name':'Am Fenster','speaker':'speaker:mira','line.de':'Wer ist da?','line.en':'Who is there?'});ed.save()
+            ed.button('Antwort hinzufügen')
+            fields(**{'reply.de':'Nur ich.','reply.en':'Just me.','line.de':'Komm herein.','line.en':'Come in.'});ed.save()
+            d=doc('dialogue:am-fenster');choice=d['nodes'][d['entry']]['choices'][0]
+            assert d['nodes'][choice['next']]['speaker']=='speaker:mira'
+            ed.editor('figures');ed.click('[data-section=appearances]');ed.button('Dialog öffnen')
+            assert current()=='dialogues' and js(cmd,"return document.querySelector('[name=currentLine]').value")==d['entry']
+            ed.click('#backContext');assert current()=='figures'
+
+            ed.editor('objects');kind('item');ed.click('#newStoryItem')
+            fields(**{'name.de':'Schlüssel','name.en':'Key','description.de':'Aus Messing','description.en':'Made of brass','states':'alt\npoliert'})
+            ed.save();item='item:schlussel';assert doc(item)['states']==['alt','poliert']
+            kind('entity');ed.click('#newStoryItem')
+            fields(**{'name':'Fundschlüssel','category':'collectible','label.de':'Aufheben','label.en':'Pick up',
+                      'message.de':'Ein Schlüssel.','message.en':'A key.'});ed.save()
+            ed.button('In Szene platzieren');ed.save();assert current()=='scenes'
+            ed.click('#appearanceAction');fields(mode='pickup',item=item);ed.save()
+            placed=next(o for o in doc('scene:morning')['objects'] if o.get('entity')=='entity:fundschlussel')
+            pickup=doc(placed['action']['params']['event'])
+            slot=pickup['effects'][0]['params']['slot']
+            assert pickup['once'] and doc('chapter:intro')['inventory']['slots'][slot]==item
+            ed.click('#openEncounter');assert current()=='interactions';ed.click('#backContext')
+            assert js(cmd,"return document.querySelector('#sceneObjects [aria-pressed=true]').dataset.object")==placed['id']
+
+            ed.click('#editHit');fields(shape='rect',width='48',height='40');ed.save()
+            hit=next(o for o in doc('scene:morning')['objects'] if o['id']==placed['id'])['region']
+            assert (hit['width'],hit['height'])==(48,40)
+            ed.editor('interactions');kind('view');ed.click('#newStoryItem')
+            fields(**{'name.de':'Notiz','name.en':'Note','pageText.de':'Hinter dem Fenster.','pageText.en':'Behind the window.'});ed.save()
+            ed.button('Seite hinzufügen');fields(**{'pageText.de':'Die Rückseite','pageText.en':'The reverse'});ed.save()
+            assert len(doc('view:notiz')['pages'])==2
+            kind('puzzle');ed.click('#newStoryItem')
+            fields(**{'name.de':'Tür öffnen','name.en':'Open door','key':'arrival-title','incomplete.de':'Noch nicht.',
+                      'incomplete.en':'Not yet.','message.de':'Offen!','message.en':'Open!'});ed.save()
+            p=doc('puzzle:tur-offnen')
+            assert p['when']=={'type':'core:flag','params':{'key':'arrival-title','value':True}}
+            assert 'puzzle:tur-offnen' in doc('chapter:intro')['puzzles']
+            ed.editor('chapters');ed.button('Ziele & Abschluss')
+            js(cmd,"[...document.querySelectorAll('#storyFields button')].find(e=>e.textContent==='Ziel hinzufügen').click()")
+            fields(**{'objective.de':'Brief finden','objective.en':'Find the letter','optional':'yes'});ed.save()
+            assert doc('chapter:intro')['objectives']['brief-finden']['optional']
+            ed.editor('scenes');ed.click('#sceneObjects [data-object=sissi]')
+            ed.click('#appearanceAction');fields(mode='existing',dialogue='dialogue:am-fenster');ed.save()
+            ed.click('#openEncounter');assert current()=='dialogues'
+            ed.editor('texts')
+            ed.click('.text-row .text-origin');assert current()=='dialogues'
+            ed.click('#backContext');assert current()=='texts'
+            ed.click('.menus details:first-child summary');ed.click('#gameSettings')
+            fields(**{'title.de':'Der Besuch','title.en':'The visit','layout':'overlay'});ed.save()
+            assert doc('game:sample')['hud']['layout']['mode']=='overlay'
+            report=js(cmd,"const w=await import('./workflow.js');return await w.exportSaved(await w.inspect(),'nine-editors');")
+            assert set(report['verifiedLanguages'])=={'de','en'}
+            assert not (Path(report['destination'])/'_studio').exists()
+            release=urljoin(cmd('/url'),report['preview'])
+            cmd('/url',{'url':release+'?chapter=chapter:intro&lang=en'})
+            ed.wait("document.querySelector('button[data-id=sissi]') && !document.querySelector('button[data-id=sissi]').disabled")
+            js(cmd,"document.querySelector('button[data-id=sissi]').click()")
+            ed.wait("document.querySelector('[data-ui=line]')?.textContent==='Who is there?'")
+            js(cmd,"[...document.querySelectorAll('dialog[open] button')].find(b=>b.textContent==='Just me.').click()")
+            ed.wait("document.querySelector('[data-ui=line]')?.textContent==='Come in.'")
+            print('PASS: nine editors; character design, timed animation, inventory pickup, hit area, objectives, puzzle, detail pages, contextual return and English dialogue branch in the exported game.')
+
+
+if __name__=='__main__':main()

@@ -62,7 +62,7 @@ export class StoryBook {
   name(ref) {
     const doc = this.files.get(this.manifest.definitions[ref])?.data;
     if (!doc) return pretty(ref);
-    const key = doc.title ?? (doc.kind === 'speaker' ? doc.name : null);
+    const key = doc.title ?? (['speaker','item'].includes(doc.kind) ? doc.name : null);
     const title = key ? this.table()[key] : null;
     return (typeof title === 'string' && title) || this.files.get(NAMES_FILE).data.names[ref] || pretty(doc.id);
   }
@@ -76,6 +76,11 @@ export class StoryBook {
     return this.refs('scene').filter(ref => parents.every(ch => this.get(ch).scenes.includes(ref)));
   }
   characters() { return this.refs('entity').filter(ref => this.get(ref).category === 'character'); }
+  objects() { return this.refs('entity').filter(ref => this.get(ref).category !== 'character'); }
+  usesOf(value) {
+    const has = part => part===value || (!!part && typeof part==='object' && Object.values(part).some(has));
+    return Object.keys(this.manifest.definitions).filter(ref=>ref!==value && has(this.get(ref)));
+  }
   speakerOf(ref) {
     const saved = this.files.get(NAMES_FILE).data.speakers?.[ref];
     return this.get(ref).template.sprite?.speaker ?? (Object.hasOwn(this.manifest.definitions, saved) ? saved : null);

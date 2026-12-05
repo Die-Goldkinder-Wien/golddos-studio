@@ -1,0 +1,21 @@
+{
+  "lead": "Entwirf eine Figur und verknüpfe ihre Auftritte mit ihrer Sprechrolle.",
+  "profile": "Steckbrief",
+  "look": "Aussehen & Bewegung",
+  "role": "Sprechrolle",
+  "roles": "Sprechrollen",
+  "appearances": "Auftritte & Gespräche",
+  "personality": "Persönlichkeit",
+  "motivation": "Motivation",
+  "voice": "Typische Ausdrucksweise",
+  "private": "Diese Notizen sind für das Autorenteam. Sie erscheinen nicht im Spiel.",
+  "noNote": "Noch keine Notiz.",
+  "editNotes": "Steckbrief bearbeiten",
+  "silent": "Keine Sprechrolle",
+  "createRole": "Neue Sprechrolle anlegen",
+  "linkRole": "Sprechrolle zuordnen",
+  "editRole": "Sprechernamen bearbeiten",
+  "openRole": "Sprechrolle öffnen",
+  "speakingPose": "Bewegung beim Sprechen",
+  "noPose": "Keine besondere Sprechbewegung"
+}

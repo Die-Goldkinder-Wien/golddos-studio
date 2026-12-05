@@ -1,6 +1,6 @@
 {
   "heading": "From draft to game",
-  "scenes": "Select a scene on the left, then click an object on the scene canvas. Its position and images appear under Properties.",
+  "scenes": "Choose Scenes in the editor picker at the top, then choose a scene. Its appearances are listed on the left. Click one in the list or on the canvas to edit its position, artwork and action.",
   "media": "Choose an image to see where it is used and replace its file if needed.",
   "texts": "Choose a game language, find the text and edit it directly in the list.",
   "savePlay": "Saving and playing",

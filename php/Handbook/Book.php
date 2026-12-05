@@ -11,7 +11,9 @@ final class Book {
     public const EDITORS = [
         'chapter'=>['chapters','story.chapters'], 'location'=>['places','story.places'],
         'scene'=>['scenes','shell.currentScene'], 'character'=>['figures','story.figures'],
-        'media'=>['media','shell.media'], 'translation'=>['texts','shell.texts'],
+        'object'=>['objects','editors.objects'], 'dialogue'=>['dialogues','editors.dialogues'],
+        'event'=>['interactions','editors.interactions'], 'puzzle'=>['interactions','editors.interactions'],
+        'item'=>['objects','editors.objects'], 'media'=>['media','editors.media'], 'translation'=>['texts','editors.texts'],
     ];
     public readonly array $chapters;
     public readonly array $topics;

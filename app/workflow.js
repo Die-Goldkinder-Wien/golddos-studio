@@ -55,8 +55,9 @@ async function chapterEvidence(c,chapter,language) {
     [d,location,...library.values()].forEach(collect);
     const paths=Object.fromEntries([...media].filter(([,v])=>v.path).map(([k,v])=>[k,v.path]));
     const layers=(location.layers??[]).map(l=>({...l,frame:library.get(l.animation)?.frames?.[0]}));
-    const objects=d.objects.map(({id,x,y,width,height,asset,anchor,layer,scale,rotation,depth,label,sprite,entity})=>({
-      id,x,y,width,height,asset,anchor,layer,scale,rotation,depth,entity,character:characters.has(entity),labelKey:label,states:sprite?.states
+    const objects=d.objects.map(({id,x,y,width,height,asset,anchor,layer,scale,rotation,depth,label,sprite,entity,action})=>({
+      id,x,y,width,height,asset,anchor,layer,scale,rotation,depth,entity,character:characters.has(entity),labelKey:label,states:sprite?.states,
+      encounter:action?.params?.dialogue??action?.params?.event??action?.params?.view??action?.params?.puzzle
     }));
     scenes.push({scene,title:title(d.title),titleKey:d.title,location:d.location,entities:[...new Set(d.objects.map(o=>o.entity).filter(Boolean))],
       board:{width:location.width,height:location.height,background:location.background,layers,objects,paths},textKeys:[...keys]});

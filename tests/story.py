@@ -70,6 +70,9 @@ class Editor:
             if(!b)throw Error('Missing button: '+arguments[0]);b.click();""", text)
         self.idle()
 
+    def editor(self, view):
+        self.click(f'#editorPicker option[value="{view}"]')
+
     def fields(self, **values):
         js(self.cmd, """for(const [k,v] of Object.entries(arguments[0])){
             const el=document.querySelector('#storyFields [name="'+k+'"]');
@@ -101,13 +104,13 @@ def main():
             ref=stored['entity']
             resolved={**doc(ref)['template'],**stored};del resolved['entity']
             assert resolved==original, 'Promotion changed the original appearance'
-            ed.click('.spaces [data-view=chapters]');ed.click('#newStoryItem')
+            ed.editor('chapters');ed.click('#newStoryItem')
             ed.fields(**{'chapterName.de':'Rückkehr','chapterName.en':'Return','sceneName.de':'Am Tor','sceneName.en':'At the gate'})
             ed.save()
             target=json.loads(js(cmd,"return document.querySelector('#profile').value"))
             chapter,scene=target['chapter'],target['scene']
             assert doc(scene)['location']==intro['location'] and doc(target['profile'])['chapter']==chapter
-            ed.click('#addAppearance');ed.save()
+            ed.click('#sideScenes .fold summary');ed.click('#addAppearance');ed.save()
             ed.click('#appearanceAction')
             ed.fields(**{'line.de':'Wir treffen uns am Tor.\nBis morgen!','line.en':'Meet me at the gate.\nUntil tomorrow!',
                          'actionLabel.de':'Am Tor sprechen','actionLabel.en':'Talk at the gate'})
@@ -118,27 +121,27 @@ def main():
             print('PASS: existing appearance promoted without changing its behaviour; second chapter/scene/profile and independent dialogue saved.')
 
             # Create an independent location, switch only this visit to it and back.
-            ed.click('.spaces [data-view=places]');ed.button('Schauplatz bearbeiten')
+            ed.editor('places');ed.button('Schauplatz bearbeiten')
             ed.fields(placeName='Werkstättenhof');ed.save()
             assert json.loads((root/'_studio/story-names.json').read_text())['names'][intro['location']]=='Werkstättenhof'
             uses=js(cmd,"return document.querySelector('#storyRecord').innerText")
             assert scene_title in uses and 'Am Tor' in uses,uses
             ed.click('#newStoryItem');ed.fields(placeName='Depot',width='800',height='400');ed.save()
             assert doc('location:depot')['width']==800
-            ed.click('.spaces [data-view=figures]');ed.click('#newStoryItem')
+            ed.editor('figures');ed.click('#newStoryItem')
             ed.fields(figureName='Kollegin',width='55',height='110');ed.save()
             ed.button('Vorlage bearbeiten');ed.fields(height='125');ed.save()
             assert doc('entity:kollegin')['template']['height']==125
-            ed.click('.spaces [data-view=chapters]');ed.click(f'#storyList [data-ref="{chapter}"]')
+            ed.editor('chapters');ed.click(f'#storyList [data-ref="{chapter}"]')
             ed.button('Szene öffnen');ed.click('#editThisScene');ed.fields(place='location:depot');ed.save()
             assert doc(scene)['location']=='location:depot' and doc('scene:morning')['location']==intro['location']
             ed.click('#editThisScene');ed.fields(place=intro['location']);ed.save()
 
-            ed.click('.spaces [data-view=chapters]');ed.click('#storyList [data-ref="chapter:intro"]')
+            ed.editor('chapters');ed.click('#storyList [data-ref="chapter:intro"]')
             ed.button('Szene hinzufügen');ed.fields(source='existing',existing=scene);ed.save()
             assert set(doc('chapter:intro')['scenes'])=={'scene:morning',scene}
             assert js(cmd,"return !document.querySelector('#sharedScene').hidden")
-            ed.click('.spaces [data-view=chapters]');ed.click('#storyList [data-ref="chapter:intro"]')
+            ed.editor('chapters');ed.click('#storyList [data-ref="chapter:intro"]')
             old_start=doc('chapter:intro')['entryProfile']
             ed.button('Kapitel bearbeiten');ed.fields(start=scene);ed.save()
             assert doc(doc('chapter:intro')['entryProfile'])['scene']==scene

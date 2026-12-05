@@ -1,5 +1,6 @@
 import {problem} from '../i18n.js';
 import {findObject, speakerFor} from './figures.js';
+import {pickup} from './inventory.js';
 
 // Defaults written to GAME locale files: always use the project's language tag.
 const dialogueControls = {
@@ -7,7 +8,7 @@ const dialogueControls = {
   en: ['Continue', 'End conversation']
 };
 
-function ensureControls(tx) {
+export function ensureControls(tx) {
   for (const [tag, path] of Object.entries(tx.manifest.locales.files)) {
     const defaults = dialogueControls[tag.split('-')[0]] ?? (tag === tx.book.language ? dialogueControls.en : null);
     if (!defaults) continue;
@@ -47,6 +48,13 @@ export function changeInteraction(tx, scene, id, input) {
   // explicit referrer. A new local label must get its own key.
   if (input.labels) obj.label = tx.text(scene, `${id}.aktion`, input.labels, obj.label);
   switch (input.mode) {
+    case 'pickup':
+      pickup(tx,scene,obj,input.item);break;
+    case 'view':
+    case 'puzzle': {
+      const type=input.mode==='view'?'core:open-view':'core:solve';
+      tx.capability(type);obj.action={type,params:{[input.mode]:input.target}};break;
+    }
     case 'inherit':
       if (!obj.entity) throw problem('dialogue.noTemplate');
       delete obj.action;

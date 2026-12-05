@@ -1,0 +1,22 @@
+{
+  "lead": "Choose a conversation and follow its lines and replies. A speaker can also be a voice from outside the scene.",
+  "create": "Create dialogue",
+  "settings": "Conversation opening and name",
+  "start": "Opening line",
+  "openings": "Other greetings based on previous events",
+  "addOpening": "Add conditional opening",
+  "before": "Before the line", "after": "After the line",
+  "line": "Dialogue line",
+  "editLine": "Edit line",
+  "next": "Continue with",
+  "end": "End conversation",
+  "follow": "Go to next line",
+  "newLine": "Write a new line",
+  "append": "Insert a line after this one",
+  "replies": "Reply choices",
+  "reply": "Player reply",
+  "addReply": "Add reply",
+  "editReply": "Edit reply",
+  "afterReply": "After this reply",
+  "replacesNext": "This line currently continues automatically. After you add a reply, the choice determines which line follows."
+}

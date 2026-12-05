@@ -56,17 +56,19 @@ export function figureForm(parent, book, ref) {
   return tx => saveFigure(tx, ref, {name: name.value, asset: art.value, width: w.value, height: h.value, sprite: sprite(), speakerNames: speakerNames?.()});
 }
 
-export function promotionForm(parent, book, scene, id) {
+export function promotionForm(parent, book, scene, id, prop=false) {
   sceneUses(parent, book, scene);
   parent.append(node('p', t('figures.promoteHint',{name:pretty(id)})));
   const name = input(parent, 'figureName', t('figures.templateName'), pretty(id));
-  return tx => promoteFigure(tx, scene, id, name.value);
+  const category=prop&&select(parent,'category',t('objects.role'),['object','collectible','area','exit'].map(k=>[k,t(`objects.${k}`)]));
+  return tx => promoteFigure(tx, scene, id, name.value,prop?category.value:'character');
 }
 
-export function placementForm(parent, book, chapter, scene, figure) {
-  const characters = book.characters();
-  if (!characters.length) throw problem('figures.noTemplates');
-  const actor = select(parent, 'figure', t('figures.template'), choices(book, characters), figure);
+export function placementForm(parent, book, chapter, scene, figure, objects=false) {
+  const prop = objects || (figure && book.get(figure).category!=='character');
+  const characters = prop ? book.objects() : book.characters();
+  if (!characters.length) throw problem(prop?'objects.noProps':'figures.noTemplates');
+  const actor = select(parent, 'figure', t(prop?'editors.prop':'figures.template'), choices(book, characters), figure);
   const visits = book.game.chapters.flatMap(c => book.get(c).scenes.map(s => [
     JSON.stringify([c, s]), `${book.name(c)} › ${book.name(s)}`
   ]));
@@ -100,6 +102,10 @@ export function interactionForm(parent, book, scene, id) {
   if (book.refs('dialogue').length) modes.push(['existing', t('dialogue.existing')]);
   if (book.info.capabilities.some(c => c.id === 'core:feedback')) modes.push(['feedback', t('dialogue.feedback')]);
   if (book.refs('event').length) modes.push(['event', t('dialogue.event')]);
+  const puzzles=book.refs('puzzle').filter(r=>book.chaptersOf(scene).every(c=>book.get(c).puzzles?.includes(r)));
+  if (book.refs('view').length)modes.push(['view',t('rules.open-view')]);
+  if (puzzles.length)modes.push(['puzzle',t('rules.solve')]);
+  if (book.refs('item').length)modes.push(['pickup',t('objects.pickup')]);
   if (book.exitsFrom(scene).length) modes.push(['transition', t('dialogue.transition')]);
   if (obj.entity) modes.push(['inherit', t('dialogue.inherit')]);
   if (!modes.length) throw problem('dialogue.unsupported');
@@ -115,6 +121,10 @@ export function interactionForm(parent, book, scene, id) {
   const message = words(short, book, 'message', t('dialogue.message'), {key: currentText, multiline: true});
   const evt = group(parent);
   const event = select(evt, 'event', t('dialogue.selectEvent'), choices(book, book.refs('event')), current?.params.event);
+  const detail=group(parent),view=select(detail,'view',t('rules.param-view'),choices(book,book.refs('view')),current?.params.view);
+  const solve=group(parent),puzzle=select(solve,'puzzle',t('rules.param-puzzle'),choices(book,puzzles),current?.params.puzzle);
+  const take=group(parent),item=select(take,'item',t('objects.items'),choices(book,book.refs('item')));
+  take.append(node('p',t('objects.pickupHint'),'subtle'));
   const exit = group(parent);
   const destination = select(exit, 'destination', t('dialogue.destination'), choices(book, book.exitsFrom(scene)), current?.params.scene);
   const change = () => {
@@ -122,6 +132,7 @@ export function interactionForm(parent, book, scene, id) {
     toggleGroup(reuse, mode.value === 'existing');
     toggleGroup(short, mode.value === 'feedback');
     toggleGroup(evt, mode.value === 'event');
+    toggleGroup(detail,mode.value==='view');toggleGroup(solve,mode.value==='puzzle');toggleGroup(take,mode.value==='pickup');
     toggleGroup(exit, mode.value === 'transition');
   };
   mode.onchange = change; change();
@@ -130,6 +141,7 @@ export function interactionForm(parent, book, scene, id) {
     const changed = book.languages.some(tag => names[tag] !== (book.table(tag)[labelKey] ?? ''));
     return changeInteraction(tx, scene, id, {
       mode: mode.value, speaker: speaker.value, dialogue: dialogue.value, event: event.value, destination: destination.value,
+      item:item.value,target:mode.value==='view'?view.value:puzzle.value,
       words: mode.value === 'new' ? lines() : message(), labels: changed ? names : undefined
     });
   };

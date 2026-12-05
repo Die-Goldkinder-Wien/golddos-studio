@@ -45,17 +45,17 @@ def main():
                 name=>document.fonts.load('16px "Liberation '+name+' Web"','GoldDOS')));
                 return faces.every(group=>group.length && group.every(face=>face.status==='loaded'));""")
             ed.click('#storyCancel')
-            ed.click('.spaces [data-view=chapters]'); ed.click('#newStoryItem')
+            ed.editor('chapters'); ed.click('#newStoryItem')
             assert text('#storyTitle')=='Create chapter' and 'Chapter name · German' in text('#storyFields')
             assert js(cmd,"return document.querySelector('[name=\"chapterName.de\"]').lang")== 'de'
             ed.click('#storyCancel')
 
-            ed.click('.spaces [data-view=media]')
+            ed.editor('media')
             js(cmd,"const dt=new DataTransfer();dt.items.add(new File(['proof'],'proof.svg',{type:'image/svg+xml'}));const el=document.querySelector('#importFile');el.files=dt.files;el.dispatchEvent(new Event('change'));")
             switch('de')
             assert js(cmd,"return document.querySelector('#importFile').files[0].name")=='proof.svg'
             ed.click('#discardFile')
-            ed.click('.spaces [data-view=texts]'); ed.click('#textLanguages [data-lang=en]')
+            ed.editor('texts'); ed.click('#textLanguages [data-lang=en]')
             field = 'textarea[data-key="'+key+'"]'
             js(cmd,"const search=document.querySelector('#textSearch');search.value=arguments[0];search.dispatchEvent(new Event('input'));",key)
             js(cmd,"const el=document.querySelector(arguments[0]);el.value='A different visit';el.dispatchEvent(new Event('input'));",field)

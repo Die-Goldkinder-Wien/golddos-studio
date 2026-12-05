@@ -1,5 +1,13 @@
 {
   "source": "Wie soll die Szene entstehen?",
+  "goals": "Ziele & Abschluss", "goalType": "Art des Ziels", "requiredGoal": "Pflichtziel", "extraGoal": "Freiwilliges Ziel",
+  "addGoal": "Ziel hinzufügen", "completion": "Kapitel abschließen", "explicit": "Durch eine Handlung", "automatic": "Automatisch nach Erreichen der Ziele",
+  "startSetup": "Startsituation bearbeiten", "startSetups": "Startsituationen", "addSetup": "Startsituation hinzufügen",
+  "mainEntry": "Für den normalen Kapitelstart verwenden?", "startItems": "Gegenstände beim Einstieg", "addItem": "Gegenstand mitgeben",
+  "gameSettings": "Spieleinstellungen", "gameTitle": "Spieltitel", "startChapter": "Einstiegskapitel", "displayMode": "Spielanzeige",
+  "flow": "Platz neben der Szene reservieren", "overlay": "Über die Szene legen",
+  "saveSlots": "Speicherplätze", "addSlot": "Speicherplatz hinzufügen", "autoSave": "Automatisch auf diesem Platz speichern?",
+  "manualSave": "Manuelles Speichern erlauben?", "oneAuto": "Wähle höchstens einen Platz für automatisches Speichern.",
   "newScene": "Neue Szene an einem Schauplatz anlegen",
   "shareScene": "Vorhandene Szene mitverwenden",
   "newName": "Name der neuen Szene",

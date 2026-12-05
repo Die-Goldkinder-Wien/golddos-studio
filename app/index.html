@@ -30,14 +30,17 @@
 <header class="topbar">
   <!-- brand -->
   <nav class="menus" data-t-aria-label="shell.menu">
-    <details><summary data-t="common.project"></summary><div class="menu"><button data-dialog="exportDialog" data-t="export.menu"></button><button id="rescan" data-t="shell.rescan"></button><hr><button data-tool="filesTool" data-t="shell.filesMenu"></button><button data-tool="checksTool" data-t="shell.reportMenu"></button></div></details>
+    <details><summary data-t="common.project"></summary><div class="menu"><button id="gameSettings" data-t="chapters.gameSettings"></button><button data-dialog="exportDialog" data-t="export.menu"></button><button id="rescan" data-t="shell.rescan"></button><hr><button data-tool="filesTool" data-t="shell.filesMenu"></button><button data-tool="checksTool" data-t="shell.reportMenu"></button></div></details>
     <details><summary data-t="shell.edit"></summary><div class="menu"><button id="undoEdit" data-t="shell.undo"></button><button id="redoEdit" data-t="shell.redo"></button><hr><button id="menuSave" data-t="shell.saveChanges"></button><button data-tool="historyTool" data-t="shell.historyMenu"></button></div></details>
-    <details><summary data-t="shell.view"></summary><div class="menu"><button data-view="chapters" data-t="shell.chapterOverview"></button><button data-view="scenes" data-t="shell.currentScene"></button><button data-view="places" data-t="story.places"></button><button data-view="figures" data-t="story.figures"></button><button data-view="media" data-t="shell.media"></button><button data-view="texts" data-t="shell.texts"></button><hr><button id="menuInspector" data-t="shell.toggleInspector"></button><button data-tool="previewTool" data-t="shell.previewMenu"></button></div></details>
+    <details><summary data-t="shell.view"></summary><div class="menu"><button id="menuInspector" data-t="shell.toggleInspector"></button><button data-tool="previewTool" data-t="shell.previewMenu"></button></div></details>
     <details><summary data-t="shell.help"></summary><div class="menu">
       <button data-dialog="helpDialog" data-t="shell.howTo"></button>
       <a href="./handbook" target="_blank" rel="noopener" data-t-title="handbook.newTab" data-t="handbook.title"></a>
     </div></details>
   </nav>
+  <label class="editor-switch"><span data-t="editors.editor"></span><span class="menu-select">
+    <select id="editorPicker" disabled><option value="" disabled hidden data-t="editors.choose"></option></select>
+  </span></label>
   <div class="preferences">
     <!-- preferences -->
   </div>
@@ -46,33 +49,26 @@
 <div class="appframe" id="appframe">
   <aside class="sidebar" data-t-aria-label="shell.navigation">
     <div class="project-card"><span class="project-sign" aria-hidden="true">&gt;_</span><div><span class="eyebrow" data-t="common.currentProject"></span><strong id="project" data-t="common.opening"></strong></div></div>
-    <nav class="spaces" data-t-aria-label="shell.workspaces">
-      <button data-view="chapters" aria-current="page"><svg><use href="#i-scenes"/></svg><span data-t="story.chapters"></span></button>
-      <button data-view="places"><svg><use href="#i-place"/></svg><span data-t="story.places"></span></button>
-      <button data-view="figures"><svg><use href="#i-figure"/></svg><span data-t="story.figures"></span></button>
-      <button data-view="media"><svg><use href="#i-media"/></svg><span data-t="shell.media"></span></button>
-      <button data-view="texts"><svg><use href="#i-text"/></svg><span data-t="shell.texts"></span></button>
-    </nav>
-    <section class="side-section" id="sideScenes"><div class="side-heading"><h2 data-t="story.chapters"></h2><span id="sceneCount" class="count"></span></div><div id="sceneNav"></div></section>
-    <section class="side-section" id="sideStory" hidden><div class="side-heading"><h2 id="storySection" data-t="shell.library"></h2></div><div id="storyList" class="side-options"></div></section>
-    <section class="side-section" id="sideMedia" hidden><div class="side-heading"><h2 data-t="shell.collection"></h2></div><div id="mediaTypes" class="side-options"></div></section>
+    <section class="side-section" id="sideScenes"><div class="side-heading"><h2 data-t="scene.objects"></h2><span id="objectCount" class="count"></span></div><div id="sceneObjects" class="side-options"></div><details class="fold"><summary data-t="editors.placeAppearance"></summary><div class="side-options"><button id="addAppearance" data-t="scene.placeFigure"></button><button id="addProp" data-t="objects.place"></button></div></details></section>
+    <section class="side-section" id="sideStory" hidden><div class="side-heading"><h2 id="storySection" data-t="shell.library"></h2></div><div id="storyKinds" class="kind-picker"></div><div id="storyList" class="side-options"></div></section>
+    <section class="side-section" id="sideMedia" hidden><div class="side-heading"><h2 data-t="shell.collection"></h2></div><div id="mediaTypes" class="side-options"></div><button id="mediaClips" data-t="editors.clips"></button></section>
     <section class="side-section" id="sideTexts" hidden><div class="side-heading"><h2 data-t="shell.gameLanguages"></h2></div><div id="textLanguages" class="side-options"></div></section>
-    <div class="side-foot"><button data-dialog="helpDialog"><span aria-hidden="true">?</span> <span data-t="shell.quickGuide"></span></button></div>
+    <nav class="toolnav side-options" id="sideTools" hidden data-t-aria-label="shell.tools"><button data-tool="filesTool" data-t="files.tab"></button><button data-tool="checksTool" data-t="validation.tab"></button><button data-tool="previewTool" data-t="common.preview"></button><button data-tool="historyTool" data-t="review.changes"></button></nav>
   </aside>
   <main id="workspace" tabindex="-1">
+    <button id="backContext" class="context-back" hidden></button>
     <header class="workspace-head"><div class="head-titles"><p class="crumb" id="breadcrumb" data-t="shell.initialCrumb"></p><h1 id="pageTitle" data-t="shell.scenes"></h1></div>
       <div class="actions"><button id="newStoryItem" class="primary" hidden></button><button id="launch" class="primary" disabled><svg><use href="#i-play"/></svg><span data-t="scene.play"></span></button>
       <button id="toggleInspector" aria-controls="inspector" aria-expanded="true" data-t-aria-label="shell.inspectorHint" data-t-title="shell.inspectorHint"><svg><use href="#i-panel"/></svg></button></div></header>
     <p id="message" class="notice" role="status"></p>
     <div id="conflictBar" class="warning" hidden><span data-t="shell.externalChange"></span> <button data-tool="filesTool" data-t="shell.compare"></button></div>
     <div id="scenePage">
-      <div class="scene-context"><button id="scenePlace" data-t-title="scene.openPlace"></button><button id="editThisScene" data-t="scene.edit"></button></div>
+      <div class="scene-context"><label><span data-t="shell.currentScene"></span><select id="scenePicker"></select></label><div class="story-buttons"><button id="scenePlace" data-t-title="scene.openPlace"></button><button id="editThisScene" data-t="scene.edit"></button></div></div>
       <p id="sharedScene" class="warning" hidden></p>
       <section class="board-card"><header class="cardbar"><span><svg><use href="#i-grid"/></svg><span data-t="scene.canvas"></span></span><small id="boardSize"></small></header>
         <div class="mat"><div id="board" data-t-aria-label="scene.canvas"></div><p id="boardEmpty" class="empty" data-t="scene.loading"></p></div>
         <footer class="cardbar"><small id="boardHint" data-t="scene.selectToEdit"></small><span class="badge" data-t="scene.still"></span></footer>
       </section>
-      <section class="section-block"><div class="section-heading"><h2 data-t="scene.objects"></h2><span class="count" id="objectCount"></span><button id="addAppearance" data-t="scene.placeFigure"></button></div><div id="sceneObjects" class="object-list"></div></section>
     </div>
     <div id="storyPage" hidden><p id="storyLead" class="lead"></p><section id="storyRecord" class="story-record"></section></div>
     <div id="mediaPage" hidden>
@@ -90,11 +86,11 @@
         <details class="fold"><summary data-t="media.lists"></summary><button id="downloadAssets" data-t="media.downloadJson"></button> <button id="downloadList" data-t="media.downloadText"></button></details>
       </section>
     </div>
-    <div id="textPage" hidden><p class="lead" data-t="texts.intro"></p>
+    <div id="textPage" hidden><h2 id="localeName"></h2><p class="lead" data-t="texts.intro"></p>
       <div class="filterbar"><label class="search" data-t="texts.search"><input id="textSearch" type="search" data-t-placeholder="texts.searchHint"></label><label data-t="common.scope"><select id="textScope"></select></label></div>
       <p id="textCount" class="subtle"></p><div id="textRows" class="text-list"></div><div class="pager"><button id="prevText" data-t="common.back"></button><button id="nextText" data-t="common.next"></button></div>
     </div>
-    <div id="toolsPage" hidden><div class="toolnav"><button data-tool="filesTool" data-t="files.tab"></button><button data-tool="checksTool" data-t="validation.tab"></button><button data-tool="previewTool" data-t="common.preview"></button><button data-tool="historyTool" data-t="review.changes"></button></div>
+    <div id="toolsPage" hidden>
       <section id="filesTool" class="toolcard"><h2 data-t="files.title"></h2><section id="authoring" hidden><div id="chapterTree"></div>
         <label data-t="files.definition"><select id="definitions"></select></label><button id="openDefinition" data-t="files.open"></button> <button id="backDefinition" data-t="files.previous"></button></section>
         <details class="fold"><summary data-t="files.browse"></summary><p id="folder">/</p><button id="up" data-t="files.up"></button><ul id="files"></ul></details>
@@ -128,7 +124,7 @@
   <aside id="inspector" class="inspector" data-t-aria-label="common.properties"><header class="inspector-head"><svg><use href="#i-panel"/></svg><h2 data-t="common.properties"></h2></header>
     <section id="sceneInspector"><span class="eyebrow" data-t="scene.selection"></span><h3 id="selectedName" data-t="common.scene"></h3><p id="selectedHint" class="subtle"></p>
       <div id="objectPosition" hidden><h4 data-t="scene.position"></h4><div class="form-grid"><label data-t="scene.horizontal"><input id="posX" type="number" step="any"></label><label data-t="scene.vertical"><input id="posY" type="number" step="any"></label></div></div>
-      <div id="appearanceTools" hidden><h4 data-t="scene.appearance"></h4><button id="appearanceAction" data-t="scene.onClick"></button><button id="promoteObject" hidden data-t="scene.promote"></button><button id="editObjectFigure" hidden data-t="scene.openTemplate"></button></div>
+      <div id="appearanceTools" hidden><h4 data-t="scene.appearance"></h4><button id="appearanceAction" data-t="scene.onClick"></button><button id="editHit" data-t="stage.shape"></button><button id="openEncounter" hidden></button><button id="promoteObject" hidden data-t="scene.promote"></button><button id="promoteProp" hidden data-t="objects.promote"></button><button id="editObjectFigure" hidden data-t="scene.openTemplate"></button></div>
       <h4 data-t="scene.mediaUsed"></h4><div id="objectArt" class="art-list"></div>
     </section>
     <section id="mediaInspector" hidden><p id="mediaPrompt" class="subtle" data-t="media.pick"></p><fieldset id="assetDetail" hidden><legend class="sr-only" data-t="media.properties"></legend>
@@ -140,7 +136,6 @@
       <details class="fold"><summary data-t="media.details"></summary><pre id="uses"></pre><label data-t="media.displayName"><input id="assetName" maxlength="200"></label><div id="runtimeControl" hidden><label data-t="media.runtimeStatus"><select id="runtimeStatus"></select></label><button id="setRuntimeStatus" data-t="media.saveStatus"></button></div><label data-t="media.review"><select id="reviewStatus"></select></label><label data-t="media.notes"><textarea id="assetNotes" maxlength="8000"></textarea></label><button id="saveNotes" data-t="media.saveNotes"></button><p id="notesProblem" role="status"></p></details>
       <details class="fold"><summary data-t="media.batch"></summary><button id="queueAsset" data-t="media.queue"></button><pre id="batchList"></pre><button id="applyBatch" data-t="common.saveList"></button><button id="clearBatch" data-t="media.clear"></button><label data-t="media.bulk"><select multiple id="bulkAssets"></select></label><button id="bulkNotes" data-t="media.applyReview"></button></details>
     </fieldset></section>
-    <section id="textInspector" hidden><span class="eyebrow" data-t="texts.translation"></span><h3 id="localeName"></h3><p class="subtle" data-t="texts.instructions"></p><h4 data-t="labels.placeholder"></h4><p class="subtle" data-t="texts.placeholders"></p></section>
   </aside>
 </div>
 <dialog id="storyDialog" aria-labelledby="storyTitle">

@@ -1,0 +1,8 @@
+{
+  "shape": "Klickfläche & Erreichbarkeit", "rect": "Rechteck", "polygon": "Umriss aus Eckpunkten",
+  "x": "Horizontal", "y": "Vertikal", "width": "Breite", "height": "Höhe", "reach": "Reichweite", "speed": "Gehgeschwindigkeit",
+  "available": "Nur benutzbar, wenn …", "visible": "Nur sichtbar, wenn …", "approach": "Annäherungspunkt",
+  "usePoint": "Vor der Aktion hingehen", "addPoint": "Eckpunkt hinzufügen",
+  "entrances": "Eingänge in diese Szene", "entrance": "Name des Eingangs", "camera": "Linker Rand des Bildausschnitts",
+  "addEntrance": "Eingang hinzufügen", "walker": "Spielfigur & Gehbereich", "visibleWalker": "Spielfigur anzeigen"
+}

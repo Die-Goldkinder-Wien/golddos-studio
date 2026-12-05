@@ -104,8 +104,11 @@ export class SceneBoard {
     $('selectedHint').textContent=selected?t('scene.objectHint'):t('scene.sceneHint');
     $('objectPosition').hidden=!selected;
     $('appearanceTools').hidden=!selected;
-    $('promoteObject').hidden=!selected||!!selected.entity||!this.info.characterTemplates;
-    $('editObjectFigure').hidden=!selected?.character;
+    $('promoteProp').hidden=$('promoteObject').hidden=!selected||!!selected.entity||!this.info.characterTemplates;
+    $('editObjectFigure').hidden=!selected?.entity;
+    $('editObjectFigure').textContent=t(selected?.character?'scene.openTemplate':'editors.openObject');
+    $('openEncounter').hidden=!selected?.encounter;
+    $('openEncounter').textContent=t(selected?.encounter?.startsWith('dialogue:')?'editors.openDialogue':'editors.openInteraction');
     if(selected){for(const [id,k] of [['posX','x'],['posY','y']])if($(id)!==document.activeElement||Number($(id).value)!==selected[k])$(id).value=selected[k];}
     const uses=new Map(),secondary=new Map();
     const add=(id,role)=>{if(id&&!uses.has(id))uses.set(id,role);};
