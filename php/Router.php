@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace Studio;
 require_once __DIR__.'/Project.php';
+require_once __DIR__.'/Page.php';
 
 if (!isset($studioRoute) && PHP_SAPI !== 'cli-server') { http_response_code(404); exit; }
 ini_set('display_errors','0');
@@ -63,6 +64,10 @@ try {
     }
     if ($method==='GET' && preg_match('~^/locales/(de|en)\.json$~D',$route,$match)) {
         respond(uiBundle($match[1]));
+    }
+    // Installation assets, also available on the setup screen before a project is configured.
+    if ($method==='GET' && preg_match('~^/(?:styles/[\w-]+\.css|brand/GoldDOS(?:-Studio)?-(?:dark|light)\.svg|fonts/liberation/[\w-]+(?:\.[\w-]+)?\.(?:woff2|css)|theme\.js)$~D',$route)) {
+        serveFile(dirname(__DIR__).'/app'.$route,basename($route));
     }
     $config=settings(isset($studioRoute));
     demand(!empty($config['project']),'NO_PROJECT','server.projectMissing');
@@ -177,12 +182,7 @@ try {
 } catch (\Throwable $e) {
     http_response_code($e instanceof Problem?$e->status:500);
     if (isset($studioRoute) && $studioRoute === '/') {
-        header('Content-Type: text/html; charset=utf-8');
-        echo '<!doctype html><html lang="',uiLanguage(),'"><meta charset="utf-8"><title>GoldDOS Studio</title>',
-            '<p><a lang="de" href="?ui=de">Deutsch</a> / <a lang="en" href="?ui=en">English</a></p>',
-            '<h1>',escaped(ui('server.setupTitle')),'</h1><p>',escaped($e->getMessage()),
-            '</p><p>',escaped(ui('server.setupHint')),'</p></html>';
-        exit;
+        servePage(dirname(__DIR__).'/app/setup.html',$e->getMessage());
     }
     respond(['error'=>['code'=>$e instanceof Problem?$e->id:'IO_ERROR','message'=>$e->getMessage(),
         'messageKey'=>$e instanceof Problem?$e->messageKey:null,'values'=>$e instanceof Problem?(object)$e->values:(object)[],

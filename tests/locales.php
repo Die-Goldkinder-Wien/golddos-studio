@@ -22,7 +22,7 @@ $de = signatures('de');
 $en = signatures('en');
 $different = array_diff_assoc($de, $en) + array_diff_assoc($en, $de);
 if (!$de || $different) throw new RuntimeException('Catalogue mismatch: '.implode(', ', array_keys($different)));
-foreach (glob(__DIR__.'/../app/*.html') as $file) {
+foreach ([...glob(__DIR__.'/../app/*.html'), ...glob(__DIR__.'/../app/fragments/*.html')] as $file) {
     preg_match_all('/\bdata-t(?:-[a-z-]+)?="([^"]+)"/', file_get_contents($file), $matches);
     foreach ($matches[1] as $key) if (!isset($de[$key])) throw new RuntimeException("$file: $key");
 }

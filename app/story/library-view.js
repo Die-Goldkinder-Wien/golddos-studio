@@ -74,7 +74,7 @@ export function drawLibrary(book, view, wanted, ctl) {
   if (view === 'chapters') {
     const chapter = book.get(ref);
     bar.append(action(t('story.editChapter'), () => ctl.command('chapter', ref)),
-      action(t('story.addScene'), () => ctl.command('addScene', ref), 'primary'));
+      action(t('story.addScene'), () => ctl.command('addScene', ref)));
     body.append(node('h3', t('story.chapterScenes')));
     for (const scene of chapter.scenes) {
       const start = scene === chapter.entryScene, count = book.chaptersOf(scene).length;
@@ -86,7 +86,7 @@ export function drawLibrary(book, view, wanted, ctl) {
   } else {
     const place = view === 'places', doc = book.get(ref);
     bar.append(action(place ? t('story.editPlace') : t('story.editTemplate'), () => ctl.command(place ? 'place' : 'figure', ref)));
-    if (!place) bar.append(action(t('story.placeInScene'), () => ctl.command('placeFigure', ref), 'primary'));
+    if (!place) bar.append(action(t('story.placeInScene'), () => ctl.command('placeFigure', ref)));
     body.append(thumbnail(book, place ? doc.background : doc.template.asset));
     const {width, height} = place ? doc : doc.template;
     const size = t('story.dimensions',{width,height});

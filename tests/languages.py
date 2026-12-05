@@ -1,4 +1,4 @@
-"""Switch Studio languages on a live draft, then save only the selected GAME language."""
+"""Switch personal UI preferences on a live draft, then save only the selected GAME language."""
 import json
 import tempfile
 from pathlib import Path
@@ -25,12 +25,25 @@ def main():
             ed.wait("!document.querySelector('#launch').disabled")
             def switch(lang): ed.click(f'[data-ui-language={lang}]')
             def text(sel): return js(cmd,'return document.querySelector(arguments[0]).textContent',sel)
+            def appearance(mode=None):
+                return js(cmd,"""
+                    const select=document.querySelector('#uiTheme');
+                    if(arguments[0]){ select.value=arguments[0]; select.dispatchEvent(new Event('change')); }
+                    const visible=[...document.querySelectorAll('.brand img')].filter(el=>el.getClientRects().length);
+                    return {choice:select.value, logos:visible.map(el=>el.src.split('/').pop()),
+                        canvas:getComputedStyle(document.documentElement).backgroundColor};
+                """,mode)
+            dark=appearance()
+            assert dark['choice']=='dark' and dark['logos']==['GoldDOS-Studio-dark.svg'],dark
             switch('en')
             assert text('#save')=='Save' and text('#pageTitle')=='Speichern'
             assert js(cmd,"return document.documentElement.lang==='en' && document.querySelector('#toggleInspector').getAttribute('aria-label')==='Show or hide properties'")
             ed.click('#board [data-object=sissi]'); ed.click('#appearanceAction')
             assert text('#storyTitle')=='Action for this appearance'
             assert text('[name=mode] option[value=new]')=='Write a new dialogue'
+            assert js(cmd,"""const faces=await Promise.all(['Sans','Mono','Serif'].map(
+                name=>document.fonts.load('16px "Liberation '+name+' Web"','GoldDOS')));
+                return faces.every(group=>group.length && group.every(face=>face.status==='loaded'));""")
             ed.click('#storyCancel')
             ed.click('.spaces [data-view=chapters]'); ed.click('#newStoryItem')
             assert text('#storyTitle')=='Create chapter' and 'Chapter name · German' in text('#storyFields')
@@ -46,6 +59,12 @@ def main():
             field = 'textarea[data-key="'+key+'"]'
             js(cmd,"const search=document.querySelector('#textSearch');search.value=arguments[0];search.dispatchEvent(new Event('input'));",key)
             js(cmd,"const el=document.querySelector(arguments[0]);el.value='A different visit';el.dispatchEvent(new Event('input'));",field)
+            light=appearance('light')
+            assert light['logos']==['GoldDOS-Studio-light.svg'] and light['canvas']!=dark['canvas'], light
+            system=appearance('system')
+            expected=dark if js(cmd,"return matchMedia('(prefers-color-scheme: dark)').matches") else light
+            assert (system['canvas'],system['logos'])==(expected['canvas'],expected['logos'])
+            appearance('light')
             switch('en')
             assert text('#state')=='Unsaved draft' and text('#localeName')=='English'
             assert js(cmd,"return document.querySelector(arguments[0]).value",field)=='A different visit'
@@ -64,8 +83,9 @@ def main():
             cmd('/url',{'url':url})
             ed.wait("!document.querySelector('#launch').disabled")
             assert text('#save')=='Save' and text('#pageTitle')=='Speichern'
+            assert appearance()==light
             with urlopen(url) as fresh: assert fresh.headers['Content-Language']=='de'
-            print('PASS: personal Studio language survives reload; artwork selection and English game draft survive the switch; only the chosen game file is saved.')
+            print('PASS: both Studio logos and local fonts load; Dark / Light / System and DE / EN preserve the draft; preferences survive reload.')
 
 
 if __name__=='__main__': main()

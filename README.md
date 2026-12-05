@@ -50,6 +50,12 @@ Oben neben **Hilfe** wählst du **Deutsch** oder **English**. Studio merkt sich 
 
 Die Übersetzungen liegen in [`app/locales/de/`](app/locales/de/) und [`app/locales/en/`](app/locales/en/), jeweils nach Arbeitsbereich sortiert. **JSON ändern und die Seite neu laden genügt.** Ein Beispiel und die Dateiübersicht stehen [direkt bei den Sprachdateien](app/locales/README.md).
 
+## Darstellung
+
+Neben der Sprachwahl steht **Darstellung → Dunkel / Hell / System**. Studio startet im dunklen GoldDOS-Design. **System** folgt dem Farbschema des Geräts; die Auswahl wird je Browser und Studio-Pfad gespeichert. Das Umschalten funktioniert auch bei offenem Entwurf. Die Spielvorschau und der Export verwenden weiterhin das Design des Spiels.
+
+Die Farb- und Schriftregeln stehen in [`app/styles/brand.css`](app/styles/brand.css), die freigegebenen SVGs in [`app/brand/`](app/brand/). Liberation Sans Web, Mono Web und Serif Web werden lokal mitgeliefert. Weitere Details: [Studio-Design pflegen](docs/appearance.md).
+
 ## Die ersten fünf Minuten
 
 1. **Szenen:** Ein gültiges Spiel öffnet mit seiner ersten Szene. Wähle eine Figur im Bild oder in der Objektliste darunter. Rechts erscheinen ihre Position und ihre Medien. Ziehe die Figur im Bild oder ändere die Koordinaten. Die Szenenfläche ist ein statisches Layout mit Kulisse und Grundbildern; Bewegung, Spielregeln und Interaktionen siehst du über **Szene spielen**.

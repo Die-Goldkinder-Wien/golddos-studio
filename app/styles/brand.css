@@ -1,0 +1,83 @@
+/* GoldDOS / Modern Objectivity. Fonts and approved SVGs ship with Studio. */
+@import url("../fonts/liberation/LiberationSansWeb.css");
+@import url("../fonts/liberation/LiberationMonoWeb.css");
+@import url("../fonts/liberation/LiberationSerifWeb.css");
+
+/* Paired colours are (light, dark). On the scenario page only the report
+   carries data-theme; the actual game keeps its own presentation. */
+[data-theme] {
+  color-scheme: dark;
+  --gd-font: "Liberation Sans Web", "Liberation Sans", Arial, sans-serif;
+  --gd-mono: "Liberation Mono Web", "Liberation Mono", monospace;
+  --gd-serif: "Liberation Serif Web", "Liberation Serif", Georgia, serif;
+  --gd-unit: 4px;
+  --gd-control: 44px;
+
+  --gd-gold: #d7a20e;
+  --gd-gold-light: #eab52c;
+  --gd-gold-deep: #ba8203;
+  --gd-on-gold: #101010;
+  --gd-canvas: light-dark(#f4f1e9, #101010);
+  --gd-surface: light-dark(#fffdf7, #171717);
+  --gd-panel: light-dark(#f4f1e9, #202020);
+  --gd-raised: light-dark(#e9e5db, #2a2a29);
+  --gd-field: light-dark(#fffefa, #101010);
+  --gd-text: light-dark(#171717, #f4f3ee);
+  --gd-muted: light-dark(#555249, #b7b6b0);
+  --gd-border: light-dark(#cdc8ba, #393938);
+  --gd-control-border: light-dark(#807b6f, #77736a);
+  --gd-accent-text: light-dark(#745100, #eab52c);
+  --gd-selected: light-dark(#f6eac5, #30291b);
+  --gd-focus: light-dark(#704b00, #ffe083);
+  --gd-success: light-dark(#246143, #91c6aa);
+  --gd-warning: light-dark(#72551d, #dac692);
+  --gd-danger: light-dark(#963b32, #f09d92);
+  --gd-shadow: light-dark(#d7d2c5, #080808);
+  --gd-scrim: rgb(0 0 0 / 65%);
+  --gd-stage: #101010;
+  --gd-grid: light-dark(#dcd6c7, #2c2922);
+  --gd-check-a: light-dark(#faf9f5, #212121);
+  --gd-check-b: light-dark(#e6e3db, #2d2d2c);
+
+  --dark-logo: block;
+  --light-logo: none;
+}
+[data-theme="light"] { color-scheme: light; --dark-logo: none; --light-logo: block; }
+[data-theme="system"] { color-scheme: light dark; }
+@media (prefers-color-scheme: light) {
+  [data-theme="system"] { --dark-logo: none; --light-logo: block; }
+}
+
+html[data-theme] { background: var(--gd-canvas); color: var(--gd-text); }
+html[data-theme] body { margin: 0; font: 0.9375rem/1.6 var(--gd-font); }
+[data-theme] ::selection { background: var(--gd-gold); color: var(--gd-on-gold); }
+[data-theme] :focus-visible { outline: 3px solid var(--gd-focus); outline-offset: 3px; }
+
+.brand { display: inline-flex; align-items: center; max-width: 100%; }
+.brand img { width: 232px; max-width: 100%; height: auto; }
+.brand .on-dark { display: var(--dark-logo); }
+.brand .on-light { display: var(--light-logo); }
+
+.theme-picker {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0;
+  color: var(--gd-muted); font: 0.75rem/1.4 var(--gd-mono);
+}
+.theme-picker select {
+  box-sizing: border-box; width: auto; min-height: var(--gd-control); padding: 4px 8px;
+  border: 1px solid var(--gd-control-border); border-radius: 0;
+  background: var(--gd-field); color: var(--gd-text); font: inherit; cursor: pointer;
+}
+
+/* Standalone Studio surfaces: setup, CI landing page and the scenario report. */
+.studio-sheet {
+  box-sizing: border-box; max-width: 56rem; margin: clamp(16px, 5vw, 64px) auto;
+  padding: clamp(16px, 4vw, 40px); border: 1px solid var(--gd-border); border-top: 4px solid var(--gd-gold);
+  background: var(--gd-surface); color: var(--gd-text); font: 0.9375rem/1.6 var(--gd-font);
+  overflow-wrap: anywhere;
+}
+.studio-sheet h1 { font: 700 clamp(1.5rem, 3vw, 2.75rem)/1.12 var(--gd-font); margin: 24px 0 12px; }
+.studio-sheet pre { white-space: pre-wrap; font: 0.8125rem/1.5 var(--gd-mono); }
+.studio-sheet .setup-problem { color: var(--gd-danger); }
+.studio-sheet footer { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; border-top: 1px solid var(--gd-border); padding-top: 16px; }
+.studio-sheet a { color: var(--gd-accent-text); }
+.studio-sheet summary { cursor: pointer; }

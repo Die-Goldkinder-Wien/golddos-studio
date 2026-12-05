@@ -1,0 +1,23 @@
+/* Shared chapter, location and character records */
+.story-record {
+  max-width: 64rem; padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--gd-border); background: var(--gd-surface);
+}
+.story-record h2 { font-size: 1.75rem; margin: 4px 0 16px; }
+.story-record h3 { margin: 24px 0 8px; }
+.story-row, .scene-context {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.story-row { padding: 12px 0; border-top: 1px solid var(--gd-border); overflow-wrap: anywhere; }
+.story-row small, .story-image { display: block; }
+.story-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.story-image { max-width: 100%; max-height: 192px; margin: 16px 0 4px; object-fit: contain; background: var(--gd-panel); }
+.scene-context { color: var(--gd-muted); margin: 0 0 12px; font-size: .875rem; }
+.section-heading #addAppearance { margin-inline-start: auto; }
+#appearanceTools button { display: block; margin: 8px 0; }
+#storyDialog { width: min(36rem, calc(100vw - 32px)); }
+#storyDialog footer { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--gd-border); padding-top: 16px; margin-top: 20px; }
+#storyError:empty { display: none; }
+.story-fields { margin: 12px 0; background: var(--gd-panel); }
+.story-fields legend { color: var(--gd-accent-text); }
+#storyFields :is(textarea[name^="line."], textarea[name^="message."]) { font: 1.125rem/1.45 var(--gd-serif); }

@@ -36,16 +36,3 @@ function ui(string $key, array $values = []): string {
 function escaped(string $s): string {
     return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
-
-/** Render the Studio's own marked HTML slots, including labels before JS starts. */
-function servePage(string $file): never {
-    $page = str_replace('lang="{ui}"', 'lang="'.uiLanguage().'"', file_get_contents($file));
-    $page = preg_replace_callback('~\bdata-t-(aria-label|title|alt|placeholder)="([\w.-]+)"~',
-        fn($m) => $m[0].' '.$m[1].'="'.escaped(ui($m[2])).'"', $page);
-    $page = preg_replace_callback('~\bdata-t="([\w.-]+)"[^<>]*>~',
-        fn($m) => $m[0].escaped(ui($m[1])), $page);
-    header('Content-Type: text/html; charset=utf-8');
-    header('Content-Language: '.uiLanguage());
-    echo $page;
-    exit;
-}

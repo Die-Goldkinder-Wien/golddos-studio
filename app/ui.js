@@ -51,7 +51,7 @@ function render() {
   }
   $('storyRecord').inert=$('storyList').inert=busy;
   $('state').textContent = busy?task:draft?.external?t('shell.fileChanged'):draft?.dirty?t('shell.unsavedDraft'):mediaPending?t('shell.unsavedMedia'):project?.readOnly?t('shell.readOnly'):project?t('common.saved'):t('common.opening');
-  $('state').dataset.tone=draft?.external?'error':unsaved?'dirty':'saved';
+  $('state').dataset.tone=busy?'busy':draft?.external?'error':unsaved?'dirty':!project||project.readOnly?'neutral':'saved';
   $('replaceAsset').disabled=busy||!file||!!draft?.dirty||!production.current();
   $('importFile').disabled=busy||!!draft?.dirty||!!project?.readOnly||production.noteDirty;
   for(const id of ['assetName','assetNotes','reviewStatus'])$(id).disabled=busy||file||!!draft?.dirty;

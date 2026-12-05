@@ -1,0 +1,84 @@
+/* Scene stage and object inspector */
+.board-card { border: 1px solid var(--gd-control-border); box-shadow: 4px 4px 0 var(--gd-shadow); }
+.cardbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 12px 16px; background: var(--gd-surface);
+}
+.cardbar > span:first-child { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.cardbar svg, #boardSize { color: var(--gd-accent-text); }
+#boardSize { font: .75rem var(--gd-mono); }
+.mat {
+  display: grid; place-items: center; min-height: clamp(200px, 30vw, 480px); padding: clamp(12px, 2vw, 32px);
+  border-block: 1px solid var(--gd-border); background-color: var(--gd-panel);
+  background-image: linear-gradient(var(--gd-grid) 1px, transparent 1px), linear-gradient(90deg, var(--gd-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+#board { position: relative; isolation: isolate; overflow: hidden; width: 100%; background: var(--gd-stage); }
+#board:empty { display: none; }
+#board .plane { position: absolute; display: block; margin: 0; padding: 0; min-height: 0; border: 0; background: transparent; }
+#board .plane > img { display: block; width: 100%; height: 100%; pointer-events: none; }
+#board .sprite { touch-action: none; cursor: grab; }
+#board .sprite:active { cursor: grabbing; }
+#board .sprite:focus-visible, #board .sprite:hover, #board .sprite[aria-pressed="true"] {
+  outline: 2px solid var(--gd-gold-light); outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--gd-stage);
+}
+#board .missing-art { background: var(--gd-panel); border: 1px dashed var(--gd-warning); }
+.section-block { margin-top: 32px; }
+.section-heading { margin-bottom: 12px; flex-wrap: wrap; }
+.object-list, .art-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.object-chip, .art-link { display: flex; align-items: center; gap: 8px; text-align: start; overflow-wrap: anywhere; }
+.object-chip { padding: 4px 12px 4px 4px; }
+.object-chip[aria-pressed="true"] { border-color: var(--gd-accent-text); background: var(--gd-selected); }
+.object-chip img, .art-thumb { width: 36px; height: 36px; object-fit: contain; background: var(--gd-panel); }
+.inspector .art-list { display: grid; }
+.art-link { width: 100%; padding: 4px; }
+.art-link span { min-width: 0; }
+.art-link small { display: block; color: var(--gd-muted); font-weight: 400; }
+.art-link::after { content: "›"; margin-inline-start: auto; padding: 0 8px; color: var(--gd-accent-text); }
+
+/* Media collection, full-colour thumbnails and pending assignments */
+.asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(144px, 100%), 1fr)); gap: 12px; margin: 12px 0; }
+.asset-tile { min-width: 0; overflow: hidden; padding: 0; text-align: start; border-color: var(--gd-border); }
+.asset-tile[aria-pressed="true"] { border-color: var(--gd-accent-text); box-shadow: inset 0 -3px var(--gd-gold); }
+.tile-art, .asset-preview {
+  display: grid; place-items: center;
+  background: repeating-conic-gradient(var(--gd-check-a) 0 25%, var(--gd-check-b) 0 50%) 0 0 / 16px 16px;
+}
+.tile-art { height: 96px; font: 1.5rem var(--gd-mono); color: var(--gd-muted); }
+.tile-art img, .asset-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.tile-art img { width: 100%; height: 96px; }
+.tile-copy { display: block; padding: 8px 12px 12px; overflow-wrap: anywhere; }
+.tile-copy small { display: block; margin-top: 4px; font: .6875rem/1.5 var(--gd-mono); }
+#assetDetail { border: 0; margin: 0; padding: 0; }
+.asset-preview { margin: 12px 0 4px; overflow: hidden; }
+.asset-preview img { max-height: 180px; }
+.asset-preview audio, #modelCanvas { max-width: 100%; }
+#frameParts img { max-width: 80px; max-height: 64px; }
+#pendingFile { padding: 12px; border-inline-start: 3px solid var(--gd-warning); background: var(--gd-panel); }
+#pendingImage { display: block; max-width: 100%; max-height: 160px; margin: 8px auto; }
+#notesProblem { color: var(--gd-danger); }
+#imageInfo, #frameNumber { font: .75rem/1.5 var(--gd-mono); overflow-wrap: anywhere; }
+.inspector label, .toolcard label, .fold label { margin: 12px 0; }
+.pager { display: flex; justify-content: flex-end; gap: 8px; margin: 12px 0; }
+.pager:has(button:first-child:disabled):has(button:last-child:disabled) { display: none; }
+
+/* Game text and technical editors have distinct type roles. */
+.text-list { display: grid; gap: 8px; margin-top: 12px; }
+.text-row { border: 1px solid var(--gd-border); background: var(--gd-surface); padding: 12px 16px; }
+.text-row small { overflow-wrap: anywhere; }
+.text-row textarea { font: 1.125rem/1.45 var(--gd-serif); min-height: 48px; }
+.toolnav { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; }
+.toolnav [aria-current="true"] { background: var(--gd-selected); box-shadow: inset 0 -3px var(--gd-gold); }
+.toolcard { max-width: 72rem; padding: clamp(16px, 2.5vw, 32px); background: var(--gd-surface); border: 1px solid var(--gd-border); }
+.toolcard h2, .toolcard h3 { margin: 12px 0; }
+.toolcard button, .fold button { margin: 4px 0; }
+.toolcard pre, .inspector pre {
+  white-space: pre-wrap; overflow-wrap: anywhere; max-height: 20rem; overflow: auto;
+  padding: 12px; border: 1px solid var(--gd-border); background: var(--gd-field); font-size: .8125rem;
+}
+.toolcard code, #path, #folder { overflow-wrap: anywhere; }
+#path, #folder, #editor, #proposal, #scenarioDefs, #newText, #revisions, #property { font-family: var(--gd-mono); }
+#editor { min-height: 288px; line-height: 1.5; }
+#files { list-style: none; padding: 0; }
+#fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.toolcard output { display: block; }
