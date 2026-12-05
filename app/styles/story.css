@@ -48,6 +48,7 @@
 .data-table th { color: var(--gd-muted); font-size: .8125rem; }
 .chapter-table :is(th,td):last-child { text-align: end; }
 .chapter-table td:first-child, .chapter-table td:last-child { width: 1%; font-variant-numeric: tabular-nums; }
+#chapterTable :is(th,td):last-child { width: 6rem; white-space: nowrap; }
 .chapter-order { display: flex; align-items: center; gap: 4px; }
 .chapter-order span { min-width: 2ch; }
 .chapter-order button { min-width: var(--gd-control); padding-inline: 4px; }
