@@ -5,10 +5,10 @@ import {onMenuChoice} from '../menus.js';
 // Public editor IDs are also used by shared handbook links. Clips belong to Media;
 // file/validation tools are reached from the project menus.
 export const editors = {
+  'game-settings':'chapters.gameSettings',
   chapters:'story.chapters', scenes:'shell.scenes', places:'story.places',
   figures:'story.figures', objects:'editors.objects', dialogues:'editors.dialogues',
-  interactions:'editors.interactions', media:'editors.media', texts:'editors.texts',
-  'game-settings':'chapters.gameSettings'
+  interactions:'editors.interactions', media:'editors.media', texts:'editors.texts'
 };
 export const editorOf = view => view==='clips' ? 'media' : view;
 
