@@ -19,7 +19,7 @@
   <a href="./handbook?index=az"><?= label('allTerms') ?> →</a>
 <?php else: $alphabet=$book->alphabet(); ?>
   <nav class="book-letters" aria-label="<?= label('letters') ?>">
-    <?php foreach (array_keys($alphabet) as $letter): ?><a href="#letter-<?= escaped($letter) ?>"><?= escaped($letter) ?></a><?php endforeach; ?>
+    <?php foreach (array_keys($alphabet) as $letter): ?><a class="menu-entry" href="#letter-<?= escaped($letter) ?>"><?= escaped($letter) ?></a><?php endforeach; ?>
   </nav>
   <?php foreach ($alphabet as $letter=>$terms): ?>
   <section class="book-letter" id="letter-<?= escaped($letter) ?>">

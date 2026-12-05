@@ -24,9 +24,9 @@ export class ChapterProfiles {
     if(!this.profile){this.overview(host);this.sync();return;}
     const nav=$('profileSections');nav.replaceChildren();this.hints={};
     for(const key of this.supported){
-      const b=action(null,()=>this.navigate(this.profile,key)),hint=node('small');
+      const b=action(null,()=>this.navigate(this.profile,key),'menu-entry'),hint=node('small');
       b.dataset.profileTab=key;b.setAttribute('aria-current',String(key===this.tab));
-      b.append(node('span',t(tabs[key])),hint);nav.append(b);this.hints[key]=hint;
+      const label=node('span',t(tabs[key]));label.append(hint);b.append(label);nav.append(b);this.hints[key]=hint;
     }
     $('testProfile').disabled=this.profile===NEW_PROFILE;
     $('testProfile').onclick=()=>this.test(this.ref,this.profile);

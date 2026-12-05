@@ -53,7 +53,7 @@ export function drawCharacter(body,book,ref,ctl) {
   const tab=tabs.includes(ctl.detail)?ctl.detail:'profile', nav=node('div',null,'record-tabs');
   ctl.detail=tab;
   for(const k of tabs){
-    const b=action(t(`characters.${k}`),()=>ctl.select('figures',ref,k));
+    const b=action(t(`characters.${k}`),()=>ctl.select('figures',ref,k),'menu-entry');
     b.dataset.section=k;b.setAttribute('aria-pressed',String(tab===k));nav.append(b);
   }
   body.append(nav);

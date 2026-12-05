@@ -21,12 +21,12 @@ export function drawLibrary(book,view,wanted,ctl) {
   $('storySection').textContent=t(section.title);$('storyLead').textContent=t(section.lead);
   $('newStoryItem').textContent=t(group.add);$('newStoryItem').disabled=!book.supports(group.kind);
   if(sets.length>1)for(const g of sets){
-    const b=action(t(g.title),()=>{ctl.kinds[view]=g.kind;ctl.select(view,null);});
+    const b=action(t(g.title),()=>{ctl.kinds[view]=g.kind;ctl.select(view,null);},'menu-entry');
     b.dataset.kind=g.kind;b.setAttribute('aria-pressed',String(g.kind===group.kind));kinds.append(b);
   }
-  if(view==='clips')kinds.append(action(t('editors.allAssets'),()=>ctl.visit({view:'media'})));
+  if(view==='clips')kinds.append(action(t('editors.allAssets'),()=>ctl.visit({view:'media'}),'menu-entry'));
   for(const id of group.refs){
-    const b=action(book.name(id),()=>ctl.select(view,id));b.dataset.ref=id;
+    const b=action(book.name(id),()=>ctl.select(view,id),'menu-entry');b.dataset.ref=id;
     b.setAttribute('aria-current',String(id===ref));list.append(b);
   }
   if(!ref){

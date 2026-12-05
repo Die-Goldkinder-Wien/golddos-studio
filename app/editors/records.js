@@ -7,7 +7,7 @@ export function chapterTabs(section,tabs,active,choose) {
   const nav=node('nav',null,`record-tabs chapter-tabs ${section}-tabs`);
   nav.setAttribute('aria-labelledby','pageTitle');
   for(const [id,key] of Object.entries(tabs)){
-    const b=action(t(key),()=>choose(id));b.dataset[section+'Tab']=id;
+    const b=action(t(key),()=>choose(id),'menu-entry');b.dataset[section+'Tab']=id;
     if(id===active)b.setAttribute('aria-current','page');
     nav.append(b);
   }

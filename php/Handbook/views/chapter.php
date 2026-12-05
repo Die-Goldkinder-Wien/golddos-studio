@@ -9,7 +9,7 @@
   <nav class="book-toc" aria-labelledby="topics-label">
     <h2 id="topics-label"><?= label('onPage') ?></h2>
     <ul><?php foreach ($lesson['topics'] as $id=>$topic): ?>
-      <li><a href="#<?= $id ?>"><?= escaped($topic['title']) ?></a></li>
+      <li><a class="menu-entry" href="#<?= $id ?>"><?= escaped($topic['title']) ?></a></li>
     <?php endforeach; ?></ul>
   </nav>
   <div class="book-prose">
@@ -37,11 +37,11 @@
 </div>
 <nav class="book-turn" aria-label="<?= label('readingOrder') ?>">
   <?php if ($position>0): $previous=Book::ORDER[$position-1]; ?>
-  <a rel="prev" href="./handbook?chapter=<?= $previous ?>"><small>← <?= label('previous') ?></small><?= escaped($book->chapters[$previous]['title']) ?></a>
+  <a class="menu-entry" rel="prev" href="./handbook?chapter=<?= $previous ?>"><span><small>← <?= label('previous') ?></small><?= escaped($book->chapters[$previous]['title']) ?></span></a>
   <?php endif; ?>
   <?php if (isset(Book::ORDER[$position+1])): $next=Book::ORDER[$position+1]; ?>
-  <a rel="next" href="./handbook?chapter=<?= $next ?>"><small><?= label('next') ?> →</small><?= escaped($book->chapters[$next]['title']) ?></a>
+  <a class="menu-entry" rel="next" href="./handbook?chapter=<?= $next ?>"><span><small><?= label('next') ?> →</small><?= escaped($book->chapters[$next]['title']) ?></span></a>
   <?php else: ?>
-  <a href="./handbook?index=az"><?= label('allTerms') ?> →</a>
+  <a class="menu-entry" href="./handbook?index=az"><?= label('allTerms') ?> →</a>
   <?php endif; ?>
 </nav>

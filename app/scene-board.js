@@ -95,8 +95,8 @@ export class SceneBoard {
     stack.sort((a,c)=>(a.o.layer??0)-(c.o.layer??0)||(a.type==='object')-(c.type==='object')||(a.o.depth??a.o.y)-(c.o.depth??c.o.y));
     for(const {o,type} of stack)plane(o,type);
     for(const o of objects){
-      const chip=node('button',null,'object-chip');chip.dataset.object=o.id;chip.setAttribute('aria-pressed',String(this.selection===o.id));
-      const url=this.url(o.asset);if(url)chip.append(image(url));
+      const chip=node('button',null,'menu-entry');chip.dataset.object=o.id;chip.setAttribute('aria-pressed',String(this.selection===o.id));
+      const url=this.url(o.asset);if(url){const img=image(url);img.className='art-thumb';chip.append(img);}
       chip.append(node('span',nameOf(o)));chip.onclick=()=>this.select(o.id);$('sceneObjects').append(chip);
     }
     if(!objects.length)$('sceneObjects').append(node('p',t('scene.empty'),'subtle'));

@@ -145,7 +145,7 @@ export class Workbench {
     markEditor(this.view);
     $('backContext').hidden=!this.trail.length;
     if(this.trail.length)$('backContext').textContent=t('editors.back',{name:this.trail.at(-1).name});
-    for(const b of document.querySelectorAll('.toolnav button')){const on=tools&&b.dataset.tool===this.tool;$(b.dataset.tool).hidden=!on;b.setAttribute('aria-current',String(on));}
+    for(const b of document.querySelectorAll('#sideTools [data-tool]')){const on=tools&&b.dataset.tool===this.tool;$(b.dataset.tool).hidden=!on;b.setAttribute('aria-current',String(on));}
     const title=home?t('shell.startPage'):library?storyTitle(this.view):t(editors[this.view]??'shell.tools');
     $('breadcrumb').hidden=home;
     $('breadcrumb').textContent=local?t('shell.chapterCrumb',{name:this.chapters.book.name(this.chapters.ref)}):this.view==='scenes'&&this.chapter
@@ -251,13 +251,13 @@ export class Workbench {
     sceneChoices(navigation);
     this.markScene();
     $('mediaTypes').replaceChildren(...['',...new Set((info.assets??[]).map(a=>a.type))].map(type=>{
-      const b=node('button',()=>type?labelOf(type):t('shell.allMedia'));b.dataset.type=type;
+      const b=node('button',()=>type?labelOf(type):t('shell.allMedia'),'menu-entry');b.dataset.type=type;
       b.onclick=()=>{$('assetType').value=type;$('assetType').dispatchEvent(new Event('input'));};return b;
     }));this.markMediaType();
     this.language=locales?.files?.[this.language]?this.language:locales?.default;
     this.texts.language=this.language;this.texts.configure(info);
     $('textLanguages').replaceChildren(...Object.keys(locales?.files??{}).map(lang=>{
-      const b=node('button',()=>languageName(lang));b.dataset.lang=lang;b.setAttribute('aria-current',String(lang===this.language));b.onclick=()=>this.navigate({view:'texts',language:lang});return b;
+      const b=node('button',()=>languageName(lang),'menu-entry');b.dataset.lang=lang;b.setAttribute('aria-current',String(lang===this.language));b.onclick=()=>this.navigate({view:'texts',language:lang});return b;
     }));
     const projectName=pretty(info.packageId??info.name);
     $('project').textContent=projectName;

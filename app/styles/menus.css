@@ -14,21 +14,30 @@
   background: var(--gd-raised); color: var(--gd-accent-text);
 }
 .menu {
+  display: grid;
   box-sizing: border-box; position: absolute; top: 100%; inset-inline-start: 0; z-index: 5; min-width: 15rem;
   padding: 4px; border: 1px solid var(--gd-control-border); border-top: 2px solid var(--gd-gold);
   box-shadow: 4px 4px 0 var(--gd-shadow); background: var(--gd-surface);
 }
-.menu button, .menu a {
-  box-sizing: border-box; width: 100%; min-height: var(--gd-control); padding: 8px 12px;
-  border: 1px solid transparent; border-radius: 0; background: transparent; color: var(--gd-text);
-  text-align: start; font: inherit; line-height: 1.35;
+/* Shared by dropdowns, sidebars and local tabs. Containers only arrange entries. */
+.menu-entry {
+  box-sizing: border-box; display: flex; align-items: center; gap: 12px;
+  min-width: 0; min-height: var(--gd-control); padding: 8px 12px;
+  border: 1px solid transparent; border-inline-start-width: 3px; border-radius: 0;
+  color: var(--gd-text); background: transparent; font: 400 .9375rem/1.35 var(--gd-font);
+  text-align: start; text-decoration: none; overflow-wrap: anywhere; cursor: pointer;
 }
-.menu button { display: block; cursor: pointer; }
-.menu button:disabled { color: var(--gd-muted); cursor: not-allowed; }
-.menu a { display: flex; align-items: center; text-decoration: none; }
-.menu a[target="_blank"]::after { content: "↗"; margin-inline-start: auto; color: var(--gd-muted); }
-.menu button:enabled:hover, .menu a:hover { background: var(--gd-raised); border-color: var(--gd-gold-deep); }
-.menu button[aria-current] { font-weight: 700; background: var(--gd-selected); border-inline-start-color: var(--gd-gold); }
+.menu-entry:where(:not(:disabled)):hover { background: var(--gd-raised); }
+.menu-entry:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"]) {
+  background: var(--gd-selected); font-weight: 700; border-inline-start-color: var(--gd-gold);
+}
+.menu-entry:focus-visible { outline: 3px solid var(--gd-focus); outline-offset: -3px; }
+.menu-entry:disabled { color: var(--gd-muted); opacity: .65; cursor: not-allowed; }
+.menu-entry[target="_blank"]::after { content: "↗"; margin-inline-start: auto; color: var(--gd-muted); }
+.menu-entry small { display: block; font-size: .75rem; font-weight: 400; color: var(--gd-muted); }
+@media (forced-colors: active) {
+  .menu-entry:focus-visible { outline-color: Highlight; }
+}
 .menu hr { border: 0; border-top: 1px solid var(--gd-border); margin: 4px; }
 
 .preferences { display: flex; align-items: center; gap: 4px; max-width: 100%; }

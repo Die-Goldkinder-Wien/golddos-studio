@@ -51,14 +51,6 @@
   color: var(--gd-accent-text); background: var(--gd-panel); border: 1px solid var(--gd-border); font: 700 1rem var(--gd-mono);
 }
 .side-options { display: grid; gap: 4px; }
-.side-options button {
-  width: 100%; display: flex; align-items: center; gap: 12px; text-align: start; overflow-wrap: anywhere;
-  border: 1px solid transparent; border-inline-start: 3px solid transparent; background: transparent;
-}
-.side-options button { font-weight: 400; }
-.side-options [aria-current="true"], .side-options [aria-pressed="true"] {
-  background: var(--gd-selected); border-inline-start-color: var(--gd-gold); font-weight: 700;
-}
 .side-heading, .section-heading, .inspector-head { display: flex; align-items: center; gap: 8px; }
 .side-heading { justify-content: space-between; margin: 0 4px 8px; }
 .side-heading h2 {
@@ -112,6 +104,6 @@
   #workspace { padding-inline-start: var(--shell-start); }
   .project-card { display: none; }
   .side-options { display: flex; gap: 4px; overflow-x: auto; }
-  .side-options button { flex: none; width: auto; max-width: 75vw; }
+  .side-options > * { flex: none; max-width: 75vw; }
   .workspace-head { margin-bottom: 16px; }
 }

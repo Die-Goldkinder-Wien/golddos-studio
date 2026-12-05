@@ -22,7 +22,7 @@ export class ChapterBrowser {
     this.openProfile=(profile,tab)=>navigate({ref:this.ref,detail:'profiles',profile,tab});
     $('toProfiles').onclick=()=>this.openProfile();
     for(const [section,key] of Object.entries(sections)){
-      const b=action(()=>t(key),()=>navigate({ref:this.ref,detail:section}));
+      const b=action(()=>t(key),()=>navigate({ref:this.ref,detail:section}),'menu-entry');
       b.dataset.section=section;$('chapterSections').append(b);
     }
     $('sideChapter').querySelector('[data-section=media]').onclick=()=>navigate({ref:this.ref,detail:'media'});

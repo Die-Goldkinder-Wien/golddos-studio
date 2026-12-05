@@ -10,7 +10,7 @@ export class GameSettings {
   constructor({story,edit,navigate,assetName}){
     Object.assign(this,{story,edit,assetName,serial:0});
     for(const [page,label] of Object.entries(pages)){
-      const b=action(()=>t(label),()=>navigate(page));
+      const b=action(()=>t(label),()=>navigate(page),'menu-entry');
       b.dataset.page=page;$('gameSettingsNav').append(b);
     }
   }

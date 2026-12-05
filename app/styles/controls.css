@@ -26,20 +26,20 @@ svg:not(.symbols) {
 
 button, input, textarea, select, summary { font: inherit; border-radius: 0; }
 button, summary, select { touch-action: manipulation; }
-button {
+button:where(:not(.menu-entry)) {
   min-height: var(--gd-control); padding: 8px 12px; cursor: pointer;
   background: var(--gd-surface); color: var(--gd-text); border: 1px solid var(--gd-control-border);
   font-weight: 700; line-height: 1.35;
 }
-button svg { margin-inline-end: 4px; }
-button:hover:enabled { background: var(--gd-raised); border-color: var(--gd-gold-deep); }
+button:where(:not(.menu-entry)) svg { margin-inline-end: 4px; }
+button:where(:not(.menu-entry)):hover:enabled { background: var(--gd-raised); border-color: var(--gd-gold-deep); }
 button.primary, .save:enabled {
   background: var(--gd-gold); color: var(--gd-on-gold); border-color: var(--gd-gold);
 }
 button.primary:hover:enabled, .save:hover:enabled { background: var(--gd-gold-light); border-color: var(--gd-gold-light); }
 button.primary:active:enabled, .save:active:enabled { background: var(--gd-gold-deep); }
 button.primary use[href="#i-play"] { fill: currentColor; }
-button:disabled, button.primary:disabled {
+button:where(:not(.menu-entry)):disabled, button.primary:disabled {
   background: var(--gd-panel); border-color: var(--gd-border); color: var(--gd-muted);
   opacity: .65; cursor: not-allowed;
 }

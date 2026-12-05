@@ -7,11 +7,10 @@
 .book-bar .brand { width: 12rem; margin-inline-end: auto; }
 .book-bar .preferences { margin-inline-start: auto; }
 .book-bar nav, .book-footer { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-.book-bar nav a, .book-footer a, .book-tool {
+.book-footer a, .book-tool {
   display: inline-flex; align-items: center; min-height: var(--gd-control);
 }
-.book-bar nav a { color: var(--gd-text); }
-.book-bar nav a:hover, .book a:hover, .book-footer a:hover { text-decoration-thickness: 2px; }
+.book a:hover, .book-footer a:hover { text-decoration-thickness: 2px; }
 .book-footer { margin-block-start: 40px; border-block: 1px solid var(--gd-border); }
 .book-footer a:last-child { margin-inline-start: auto; }
 
@@ -48,7 +47,7 @@
   border: 1px solid var(--gd-border); color: var(--gd-text); background: var(--gd-surface); text-decoration: none;
 }
 .book-contents a:hover { border-color: var(--gd-gold-deep); background: var(--gd-selected); }
-.book-contents small, .book-turn small { display: block; line-height: 1.45; }
+.book-contents small { display: block; line-height: 1.45; }
 .chapter-number { flex: none; white-space: nowrap; color: var(--gd-accent-text); }
 .book-note { color: var(--gd-muted); max-width: 72ch; }
 
@@ -59,7 +58,6 @@
 .book-toc { padding: 12px 16px; border-inline-start: 3px solid var(--gd-gold); background: var(--gd-surface); }
 .book-toc h2 { font-size: 1.125rem; }
 .book-toc ul { margin: 8px 0 0; }
-.book-toc a { display: block; padding-block: 4px; }
 .book-walk h2 { margin-block: 4px 12px; }
 .book-walk ol { padding-inline-start: 1.5em; margin: 0; }
 .book-walk li + li { margin-top: 8px; }
@@ -76,18 +74,13 @@
 .book-check details { margin-top: 8px; }
 .book-check summary { min-height: var(--gd-control); padding-block: 8px; color: var(--gd-accent-text); cursor: pointer; }
 .book-turn { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 24px; }
-.book-turn a { padding-block: 8px; }
-.book-turn a:last-child { margin-inline-start: auto; text-align: end; }
+.book-turn a:last-child { margin-inline-start: auto; }
 
 .book-search { max-width: 56ch; margin-block-end: 20px; }
 .book-start .book-search { margin-block-end: 12px; }
 .book-search > div { display: flex; gap: 8px; margin-top: 4px; }
 .book-search input { flex: 1; }
 .book-letters { display: flex; flex-wrap: wrap; gap: 4px; margin-block: 20px; }
-.book-letters a {
-  display: grid; place-items: center; min-width: var(--gd-control); min-height: var(--gd-control);
-  border: 1px solid var(--gd-border); background: var(--gd-surface); font-weight: 700;
-}
 .book-letter { border-top: 1px solid var(--gd-border); padding-block: 16px; scroll-margin-top: 12px; }
 .book-letter ul { columns: 2 17rem; margin: 8px 0 0; }
 .book-letter li { break-inside: avoid; }

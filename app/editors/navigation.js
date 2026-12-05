@@ -16,7 +16,7 @@ const editorLists=['editorChoices','homeEditors'];
 export function mountPicker(change) {
   const picker = $('editorPicker');
   for (const list of editorLists) for (const [view,key] of Object.entries(editors)) {
-    const button=node('button',()=>t(key));
+    const button=node('button',()=>t(key),'menu-entry');
     button.type='button';button.dataset.editor=view;
     if(list==='homeEditors')button.onclick=()=>change(view);
     $(list).append(button);

@@ -8,7 +8,7 @@ function languageButtons(string $current): string {
     foreach (uiLanguages() as $code => $name) {
         $tag = escaped($code);
         $selected = $code === $current ? ' aria-current="true"' : '';
-        $buttons[] = "<button type=\"submit\" name=\"ui\" value=\"$tag\" lang=\"$tag\"$selected>".escaped($name).'</button>';
+        $buttons[] = "<button class=\"menu-entry\" type=\"submit\" name=\"ui\" value=\"$tag\" lang=\"$tag\"$selected>".escaped($name).'</button>';
     }
     return implode("\n", $buttons);
 }
