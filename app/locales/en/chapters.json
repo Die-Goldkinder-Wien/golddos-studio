@@ -6,7 +6,15 @@
   "playerAccessibleHint": "Players can start this chapter from the chapter selection screen.",
   "legacyTitles": "For this game version, chapter titles are displayed in Studio.",
   "test": "Test chapter", "mediaList": "Media list", "noMedia": "This chapter needs no media.",
-  "setStartScene": "Set starting scene", "regularEntry": "Regular chapter entry",
+  "regularEntry": "Regular chapter entry",
+  "sceneTitle": "Scene title", "assignScene": "Assign scene", "createScene": "Create scene",
+  "noAssignable": "All project scenes are assigned to this chapter. Create new scenes in the scene editor.",
+  "alsoIn": "Also in: {chapters}", "actions": "Actions",
+  "transitions": "Transitions", "toggleTransitions": "Show or hide transitions from “{name}”",
+  "noTransitions": "No transitions configured", "trigger": "Trigger", "destination": "Destination scene",
+  "toTrigger": "Go to trigger", "editTransition": "Edit transition",
+  "stepNumber": "Step {number}", "dialogueEnd": "Finish the conversation “{name}”", "goalReached": "Objective “{name}” achieved",
+  "sharedTrigger": "You are editing the transition in “{name}”. The change applies wherever this definition is used.",
   "inventory": "Inventory", "manageItems": "Manage inventory items", "noItems": "No inventory items are assigned to this chapter.",
   "managePuzzles": "Manage puzzles", "noPuzzles": "No puzzles are assigned to this chapter.",
   "editGoals": "Edit objectives & completion", "values": "Flags & variables", "flags": "Flags", "editFlags": "Edit chapter flags",
@@ -61,5 +69,5 @@
   "notMember": "This scene is not part of the selected chapter.",
   "choosePlace": "Choose a location.",
   "alreadyAssigned": "This scene cannot be assigned twice.",
-  "changeEntry": "Choose another starting scene for this chapter first."
+  "changeEntry": "First choose a regular entry in a different scene under “Starting situations”."
 }

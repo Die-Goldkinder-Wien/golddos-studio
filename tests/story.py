@@ -141,27 +141,26 @@ def main():
             ed.button('Vorlage bearbeiten');ed.fields(height='125');ed.save()
             assert doc('entity:kollegin')['template']['height']==125
             ed.editor('chapters');ed.chapter(chapter);ed.section('scenes')
-            ed.button('Szene öffnen');ed.click('#editThisScene');ed.fields(place='location:depot');ed.save()
+            ed.click(f'tr[data-scene="{scene}"] .chapter-link');ed.click('#editThisScene');ed.fields(place='location:depot');ed.save()
             assert doc(scene)['location']=='location:depot' and doc('scene:morning')['location']==intro['location']
             ed.click('#editThisScene');ed.fields(place=intro['location']);ed.save()
 
             ed.editor('chapters');ed.chapter('chapter:intro');ed.section('scenes')
-            ed.button('Szene hinzufügen');ed.fields(source='existing',existing=scene);ed.save()
+            ed.button('Szene zuordnen');ed.fields(existing=scene);ed.save()
             assert set(doc('chapter:intro')['scenes'])=={'scene:morning',scene}
-            assert js(cmd,"return !document.querySelector('#sharedScene').hidden")
-            ed.editor('chapters');ed.chapter('chapter:intro');ed.section('scenes')
+            assert 'Auch in:' in js(cmd,"return document.querySelector('#chapterDetail').innerText")
             old_start=doc('chapter:intro')['entryProfile']
-            ed.button('Startszene festlegen');ed.fields(start=scene);ed.save()
+            ed.section('profiles');ed.button('Startsituation hinzufügen');ed.fields(name='Zweiter Einstieg',startScene=scene,mainEntry='yes');ed.save()
             assert doc(doc('chapter:intro')['entryProfile'])['scene']==scene
-            ed.button('Startszene festlegen');ed.fields(start='scene:morning');ed.save()
+            ed.click(f'[data-profile="{old_start}"] button');ed.fields(mainEntry='yes');ed.save()
             assert doc('chapter:intro')['entryProfile']==old_start
-            ed.button('Zuordnung lösen');ed.save()
+            ed.section('scenes');ed.click(f'tr[data-scene="{scene}"] td:last-child button');ed.save()
             assert doc('chapter:intro')['scenes']==['scene:morning'] and doc(chapter)['scenes']==[scene]
             assert doc(doc('chapter:intro')['entryProfile'])['scene']=='scene:morning'
 
             # A colleague saves after a form opened. Keep that content and the typed form;
             # don't leave behind any of the new dependent files.
-            ed.button('Szene hinzufügen');ed.fields(**{'sceneName.de':'Staler Entwurf'})
+            ed.click('tr[data-scene="scene:morning"] .chapter-link');ed.click('#createScene');ed.fields(**{'sceneName.de':'Staler Entwurf'})
             before=set(root.rglob('*.json'))
             game=root/manifest()['definitions'][manifest()['entryGame']]
             external=game.read_bytes()+b'\n';game.write_bytes(external)

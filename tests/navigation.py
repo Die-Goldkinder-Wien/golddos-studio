@@ -31,14 +31,15 @@ def main():
             travel('forward',home,'Startseite');travel('forward',overview,'Kapitelübersicht')
             travel('forward',detail,'Einstellungen');travel('forward',scenes,'Szenen')
 
-            ed.button('Szene hinzufügen');ed.fields(**{'sceneName.de':'Offenes Formular'})
+            ed.section('profiles');profiles=cmd('/url')
+            ed.button('Startsituation bearbeiten');ed.fields(name='Offenes Formular')
             cmd('/back',{})
-            ed.wait("document.querySelector('#storyError').textContent && location.href==="+repr(scenes))
-            assert js(cmd,"return document.querySelector('#storyDialog').open && document.querySelector('[name=\"sceneName.de\"]').value")== 'Offenes Formular'
+            ed.wait("document.querySelector('#storyError').textContent && location.href==="+repr(profiles))
+            assert js(cmd,"return document.querySelector('#storyDialog').open && document.querySelector('#storyFields [name=name]').value")== 'Offenes Formular'
             ed.click('#storyCancel')
 
             # A different branch after Back drops the old Forward destination.
-            ed.button('Szene öffnen')
+            travel('back',scenes,'Szenen');ed.click('tr[data-scene="scene:morning"] .chapter-link')
             ed.click('#board [data-object=sissi]');scene=cmd('/url')
             ed.click('#scenePlace');place=cmd('/url')
             travel('back',scene,'Hof')

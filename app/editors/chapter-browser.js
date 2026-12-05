@@ -3,6 +3,7 @@ import {$,node} from '../display.js';
 import {action} from '../story/form.js';
 import {ChapterSettings} from './chapter-settings.js';
 import {sections,drawChapterSection} from './chapter-sections.js';
+import {drawChapterScenes} from './chapter-scenes.js';
 
 // Order and starting chapter belong to the same game document. Bind both pages
 // to Studio's normal file draft so Save, Undo and conflict checks stay shared.
@@ -29,7 +30,7 @@ export class ChapterBrowser {
     };
   }
 
-  async enter(ref, page) {
+  async enter(ref, page, expandedScene) {
     const book=await this.story.ready();
     const file=book.manifest.definitions[book.manifest.entryGame];
     ref=book.game.chapters.includes(ref)?ref:null;
@@ -40,6 +41,7 @@ export class ChapterBrowser {
     this.book=book;this.file=file;
     this.ref=ref;
     this.page=ref?(Object.hasOwn(sections,page)||page==='media'?page:'settings'):page==='settings'?'settings':'overview';
+    this.expandedScene=this.page==='scenes'&&book.get(ref).scenes.includes(expandedScene)?expandedScene:undefined;
     if(ref&&this.page==='settings'){
       if(this.settings?.ref!==ref||(this.settings.book!==book&&!this.settings.dirty))this.settings=new ChapterSettings(book,ref);
     }else this.settings=null;
@@ -49,6 +51,16 @@ export class ChapterBrowser {
 
   get heading() {
     return this.ref?t(sections[this.page]??'chapters.mediaList'):t(this.page==='settings'?'chapters.globalSettings':'shell.chapterOverview');
+  }
+  focusExpanded() {
+    const toggle=$('chapterDetail').querySelector('.scene-disclosure[aria-expanded=true]');
+    // Navigation keeps the pane inert until it settles. Bring the restored row
+    // into view afterwards, also in chapters taller than the viewport.
+    if(toggle)requestAnimationFrame(()=>{
+      if(toggle.isConnected&&!toggle.closest('[hidden],[inert]')){
+        toggle.focus({preventScroll:true});toggle.scrollIntoView({block:'nearest'});
+      }
+    });
   }
   get entry() {
     if(!this.ref)return null;
@@ -97,6 +109,9 @@ export class ChapterBrowser {
         for(const b of $('sideChapter').querySelectorAll('[data-section]'))
           b.setAttribute('aria-current',String(b.dataset.section===this.page));
         if(this.settings)this.settings.mount($('chapterDetail'),this.edit);
+        else if(this.page==='scenes')drawChapterScenes($('chapterDetail'),this.book,this.ref,this.story,this.expandedScene,scene=>{
+          this.expandedScene=scene||undefined;this.story.navigated(false);
+        });
         else drawChapterSection($('chapterDetail'),this.book,this.ref,this.page,this.story);
       }else if(this.settings)this.settings.sync();
       return;

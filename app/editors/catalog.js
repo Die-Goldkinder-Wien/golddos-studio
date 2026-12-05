@@ -7,8 +7,9 @@ import {drawSequence,eventForm,puzzleForm} from './sequences.js';
 import {drawView,viewForm,pageForm} from './detail-views.js';
 import {drawAnimation,animationForm} from './animation.js';
 import {objectivesForm,profileForm,gameForm} from './progression.js';
+import {transitionTargetForm} from './transition-target.js';
 import {hitForm} from './stage.js';
-import {chapterForm,startSceneForm,flagsForm,sceneForm,addSceneForm,detachForm} from '../story/chapter-forms.js';
+import {chapterForm,createSceneForm,flagsForm,sceneForm,assignSceneForm,detachForm} from '../story/chapter-forms.js';
 import {placeForm} from '../story/place-form.js';
 import {figureForm,placementForm,promotionForm,interactionForm} from '../story/figure-forms.js';
 
@@ -38,9 +39,10 @@ export const sections={
 // record reference, optional detail and current scene context.
 export const commands={
   chapter:['story.addChapter',(h,b,ref,_,c)=>chapterForm(h,b,c.location)],
-  startScene:['chapters.setStartScene',startSceneForm],flags:['chapters.editFlags',flagsForm],
+  flags:['chapters.editFlags',flagsForm],
   scene:['story.editScene',sceneForm],
-  addScene:['story.addScene',(h,b,ref,_,c)=>addSceneForm(h,b,ref,c.location)],
+  assignScene:['chapters.assignScene',assignSceneForm],createScene:['chapters.createScene',createSceneForm],
+  transitionTarget:['chapters.editTransition',transitionTargetForm],
   detach:['story.detach',detachForm],place:['story.editPlace',placeForm,'story.addPlace'],
   figure:['story.editFigure',figureForm,'story.addFigure'],
   placeFigure:['story.placeFigure',(h,b,ref,_,c)=>placementForm(h,b,c.chapter,c.scene,ref)],

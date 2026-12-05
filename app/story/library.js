@@ -20,10 +20,11 @@ export class StoryLibrary {
     $('storyCancel').onclick = () => {if (!this.saving) dialog.close();};
     dialog.oncancel = event => {if (this.saving) event.preventDefault();};
     dialog.onclose = () => {this.session = null; this.formDirty = false;};
-    $('storyForm').oninput = () => {this.formDirty = true;};
+    $('storyForm').oninput = $('storyForm').onchange = () => {this.formDirty = true;};
     $('newStoryItem').onclick = () => this.command(this.createCommand);
     $('gameSettings').onclick=()=>this.command('game');
     $('editThisScene').onclick = () => this.command('scene', this.context().scene);
+    $('createScene').onclick = () => this.command('createScene');
     $('addAppearance').onclick = () => this.command('placeFigure');
     $('addProp').onclick=()=>this.command('placeProp');
     $('promoteObject').onclick = () => this.command('promote');
@@ -69,22 +70,23 @@ export class StoryLibrary {
   }
 
   command(kind, ref, other) {
-    this.run(async () => {
-      this.clean();
-      const book = await this.ready();
-      const context=this.context();
-      const host = $('storyFields');
-      host.replaceChildren();
-      if(!Object.hasOwn(commands,kind))throw problem('story.unknownAction');
-      const [edit,form,create]=commands[kind];
-      this.session={book,build:form(host,book,ref,other,context),context};
-      this.formDirty = false;
-      $('storyTitle').textContent = t(!ref&&create?create:edit);
-      $('storyError').textContent = '';
-      $('storySubmit').textContent = kind === 'detach' ? t('story.detach') : t('common.save');
-      $('storyDialog').showModal();
-      host.querySelector('input:not(:disabled), select:not(:disabled), textarea:not(:disabled)')?.focus();
-    });
+    this.run(()=>this.openCommand(kind,ref,other));
+  }
+  async openCommand(kind,ref,other) {
+    this.clean();
+    const book = await this.ready();
+    const context=this.context();
+    const host = $('storyFields');
+    host.replaceChildren();
+    if(!Object.hasOwn(commands,kind))throw problem('story.unknownAction');
+    const [edit,form,create]=commands[kind];
+    this.session={kind,book,build:form(host,book,ref,other,context),context};
+    this.formDirty = false;
+    $('storyTitle').textContent = t(!ref&&create?create:edit);
+    $('storyError').textContent = '';
+    $('storySubmit').textContent = kind === 'detach' ? t('story.detach') : t('common.save');
+    $('storyDialog').showModal();
+    host.querySelector('input:not(:disabled), select:not(:disabled), textarea:not(:disabled)')?.focus();
   }
 
   async submit() {

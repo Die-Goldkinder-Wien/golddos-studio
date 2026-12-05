@@ -6,7 +6,15 @@
   "playerAccessibleHint": "Spielende können dieses Kapitel über die Kapitelauswahl starten.",
   "legacyTitles": "Bei dieser Spielversion werden die Kapiteltitel in Studio angezeigt.",
   "test": "Kapitel testen", "mediaList": "Medienliste", "noMedia": "Dieses Kapitel benötigt keine Medien.",
-  "setStartScene": "Startszene festlegen", "regularEntry": "Regulärer Kapiteleinstieg",
+  "regularEntry": "Regulärer Kapiteleinstieg",
+  "sceneTitle": "Szenentitel", "assignScene": "Szene zuordnen", "createScene": "Szene anlegen",
+  "noAssignable": "Alle Projektszenen sind diesem Kapitel zugeordnet. Neue Szenen legst du im Szeneneditor an.",
+  "alsoIn": "Auch in: {chapters}", "actions": "Aktionen",
+  "transitions": "Übergänge", "toggleTransitions": "Übergänge von „{name}“ ein- oder ausklappen",
+  "noTransitions": "Keine Übergänge eingerichtet", "trigger": "Auslöser", "destination": "Zielszene",
+  "toTrigger": "Zum Auslöser", "editTransition": "Übergang bearbeiten",
+  "stepNumber": "Schritt {number}", "dialogueEnd": "Gespräch „{name}“ beenden", "goalReached": "Ziel „{name}“ erreicht",
+  "sharedTrigger": "Du bearbeitest den Übergang in „{name}“. Die Änderung gilt an allen Einsatzorten dieser Definition.",
   "inventory": "Inventar", "manageItems": "Inventargegenstände verwalten", "noItems": "Diesem Kapitel sind keine Inventargegenstände zugeordnet.",
   "managePuzzles": "Rätsel verwalten", "noPuzzles": "Diesem Kapitel sind keine Rätsel zugeordnet.",
   "editGoals": "Ziele & Abschluss bearbeiten", "values": "Schalter & Variablen", "flags": "Schalter", "editFlags": "Kapitelschalter bearbeiten",
@@ -61,5 +69,5 @@
   "notMember": "Diese Szene gehört nicht zum gewählten Kapitel.",
   "choosePlace": "Wähle einen Schauplatz.",
   "alreadyAssigned": "Diese Szene kann nicht erneut zugewiesen werden.",
-  "changeEntry": "Wähle zuerst eine andere Startszene für dieses Kapitel."
+  "changeEntry": "Wähle unter „Startsituationen“ zuerst einen regulären Einstieg in einer anderen Szene."
 }

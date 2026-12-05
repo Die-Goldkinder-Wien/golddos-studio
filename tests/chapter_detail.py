@@ -129,7 +129,7 @@ def main():
                     ed.section('profiles');assert 'Regulärer Kapiteleinstieg' in text('#chapterDetail')
                     ed.button('Startsituation bearbeiten');ed.fields(mainEntry='yes');ed.save()
                     assert (doc(ref)['entryProfile'],doc(ref)['entryScene'])==('profile:walk','scene:walk')
-                    ed.section('scenes');ed.button('Startszene festlegen');ed.fields(start='scene:dock');ed.save()
+                    ed.click('[data-profile="profile:dock"] button');ed.fields(mainEntry='yes');ed.save()
                     assert (doc(ref)['entryProfile'],doc(ref)['entryScene'])==('profile:dock','scene:dock')
                     ed.section('media');assets=text('#chapterDetail');assert 'asset:water' in assets and 'asset:room' not in assets and 'asset:actor' not in assets
                     # The unrelated scene editor and first listed test profile both point elsewhere.

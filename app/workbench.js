@@ -20,7 +20,7 @@ export class Workbench {
     this.board=new SceneBoard({draft,edit,reveal:()=>{this.reveal();navigated(false);},selectMedia:id=>this.visit({view:'media',ref:id})});
     this.texts=new TextCatalog({draft,edit,visit:target=>this.visit(target)});
     this.story = new StoryLibrary({
-      run, clean, navigated, changed: storyChanged, visit: target => this.visit(target),
+      run, clean, navigated, changed: storyChanged, visit: (target,edit) => this.visit(target,edit),
        context: () => {
         const scope=this.view==='chapters'?this.chapters.ref:isStoryView(this.view)?this.scopeChapter:null;
         if(scope&&this.story.book.game.chapters.includes(scope)){
@@ -67,7 +67,7 @@ export class Workbench {
   route() {
     const view=this.view;
     if(view==='chapters')return {view,ref:this.chapters.ref||undefined,
-      detail:this.chapters.page===(this.chapters.ref?'settings':'overview')?undefined:this.chapters.page};
+      detail:this.chapters.page===(this.chapters.ref?'settings':'overview')?undefined:this.chapters.page,scene:this.chapters.expandedScene};
     if(view==='scenes')return {view,chapter:this.chapter?.chapter,scene:this.entry?.scene,object:this.board.selection||undefined};
     if(view==='texts')return {view,language:this.language};
     if(view==='media')return {view,ref:this.production.current()?.id,kind:$('assetType').value||undefined};
@@ -78,11 +78,11 @@ export class Workbench {
     }
     return {view};
   }
-  visit(target) {
+  visit(target,edit) {
     if(isStoryView(this.view)&&isStoryView(target.view)&&this.scopeChapter)target={chapter:this.scopeChapter,...target};
-    this.navigate(target,'link');
+    this.navigate(target,'link',edit);
   }
-  navigate(target,mode) {
+  navigate(target,mode,edit) {
     this.run(async()=>{
       const origin=this.route();
       const name=this.view==='chapters'&&origin.ref?this.chapters.book.name(origin.ref):
@@ -93,11 +93,13 @@ export class Workbench {
         if(mode==='return')this.trail.pop();
         if(mode==='menu')this.trail=[];
         this.layout();this.navigated();$('workspace').focus({preventScroll:true});
+        if(mode==='return'&&this.view==='chapters'&&this.chapters.expandedScene)this.chapters.focusExpanded();
+        if(edit)await edit(); // explicit user activation only; never replay a form on history traversal
       } finally {if(this.view==='scenes')this.markScene();}
     });
   }
   async restore(target,trail=[]) {
-    if($('storyDialog').open){
+    if($('storyDialog').open&&(this.story.session?.kind!=='transitionTarget'||this.story.formDirty)){
       present($('storyError'),()=>t('shell.finishForm'));throw problem('shell.finishForm');
     }
     let dest=target;
@@ -106,6 +108,7 @@ export class Workbench {
     if(!await this.followStory(dest,true))return false;
     for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
     closeMenus();this.trail=trail.slice(-24);this.layout();
+    if(this.view==='chapters'&&this.chapters.expandedScene)this.chapters.focusExpanded();
     return true;
   }
   layout() {
@@ -168,7 +171,8 @@ export class Workbench {
     }else if(view==='texts'){
       return this.selectLanguage(Object.hasOwn(this.info.candidate.manifest.locales.files,language)?language:this.language);
     }else if(view==='chapters'){
-      if(!await this.chapters.enter(ref,detail))return false;
+      const sameList=!restoring&&old===view&&ref===this.chapters.ref&&detail==='scenes'&&this.chapters.page===detail;
+      if(!await this.chapters.enter(ref,detail,scene??(sameList?this.chapters.expandedScene:undefined)))return false;
     }else if(isStoryView(view)){
       await this.story.enter(view,ref,detail,kind);
       this.scopeChapter=this.story.book.game.chapters.includes(chapter)?chapter:undefined;
@@ -244,7 +248,7 @@ export class Workbench {
       if(!this.draft()||first||(!this.draft().dirty&&this.draft().base.path!==file))await this.open(file);
       this.syncProfile();this.board.show(info,this.entry,file);
     }
-    else if(this.view==='chapters') await this.chapters.enter(this.chapters.ref,this.chapters.page);
+    else if(this.view==='chapters') await this.chapters.enter(this.chapters.ref,this.chapters.page,this.chapters.expandedScene);
     else if(isStoryView(this.view)) await this.story.enter(this.view,undefined,this.story.detail);
     else if(this.view==='texts')await this.linkTexts();
     this.layout();

@@ -1,19 +1,24 @@
 import {t, problem} from '../i18n.js';
 import {node} from '../display.js';
-import {createChapter, startAt, editScene, addScene, detachScene} from './chapters.js';
+import {createChapter,createScene,editScene,assignScene,detachScene} from './chapters.js';
 import {select, input, group, words, choices, toggleGroup, sceneUses, optional} from './form.js';
 import {slug} from './change-set.js';
 import {sceneSpace} from '../editors/stage.js';
 
-function chooseScene(parent, book, chapter, preferredPlace) {
-  const scenes = book.refs('scene').filter(ref => !chapter?.scenes.includes(ref));
+function freshScene(parent,book,preferredPlace){
+  const titles=words(parent,book,'sceneName',t('chapters.newName'));
+  const place=select(parent,'place',t('chapters.location'),choices(book,book.refs('location')),preferredPlace);
+  return ()=>({titles:titles(),location:place.value});
+}
+
+function chooseFirstScene(parent, book, preferredPlace) {
+  const scenes = book.refs('scene');
   const mode = select(parent, 'source', t('chapters.source'), [
     ['new', t('chapters.newScene')],
     ...(scenes.length ? [['existing', t('chapters.shareScene')]] : [])
   ]);
   const fresh = group(parent);
-  const titles = words(fresh, book, 'sceneName', t('chapters.newName'));
-  const place = select(fresh, 'place', t('chapters.location'), choices(book, book.refs('location')), preferredPlace);
+  const read=freshScene(fresh,book,preferredPlace);
   const shared = group(parent);
   const existing = select(shared, 'existing', t('chapters.existingScene'), choices(book, scenes));
   const hint = node('p', '', 'subtle');
@@ -26,7 +31,7 @@ function chooseScene(parent, book, chapter, preferredPlace) {
   };
   mode.onchange = existing.onchange = update;
   update();
-  return () => mode.value === 'existing' ? {existing: existing.value} : {titles: titles(), location: place.value};
+  return () => mode.value === 'existing' ? {existing: existing.value} : read();
 }
 
 export function chapterForm(parent, book, preferredPlace) {
@@ -34,14 +39,14 @@ export function chapterForm(parent, book, preferredPlace) {
   const names = localised ? words(parent, book, 'chapterName', t('chapters.name'))
     : input(parent, 'chapterName', t('chapters.studioName'));
   const titles = () => localised ? names() : {[book.language]: names.value.trim()};
-  const choice = chooseScene(group(parent, t('chapters.firstScene')), book, null, preferredPlace);
+  const choice = chooseFirstScene(group(parent, t('chapters.firstScene')), book, preferredPlace);
   return tx => createChapter(tx, {titles: titles(), choice: choice()});
 }
 
-export function startSceneForm(parent,book,ref) {
-  const chapter=book.get(ref);
-  const start = select(parent, 'start', t('story.entryScene'), choices(book, chapter.scenes), chapter.entryScene);
-  return tx=>{startAt(tx,ref,start.value);return {view:'chapters',ref,detail:'scenes'};};
+export function createSceneForm(parent,book,ref,_,context) {
+  const chapter=select(parent,'chapter',t('story.chapter'),choices(book,book.game.chapters),context.chapter);
+  const read=freshScene(parent,book,context.location);
+  return tx=>createScene(tx,chapter.value,read());
 }
 
 export function flagsForm(setup,book,ref) {
@@ -63,10 +68,12 @@ export function flagsForm(setup,book,ref) {
   };
 }
 
-export function addSceneForm(parent, book, ref, preferredPlace) {
+export function assignSceneForm(parent,book,ref) {
+  const scenes=book.refs('scene').filter(s=>!book.get(ref).scenes.includes(s));
+  if(!scenes.length)throw problem('chapters.noAssignable');
   parent.append(node('p', t('chapters.forChapter',{name:book.name(ref)}), 'subtle'));
-  const choice = chooseScene(parent, book, book.get(ref), preferredPlace);
-  return tx => addScene(tx, ref, choice());
+  const pick=select(parent,'existing',t('chapters.existingScene'),choices(book,scenes));
+  return tx=>assignScene(tx,ref,pick.value);
 }
 
 export function sceneForm(parent, book, ref) {

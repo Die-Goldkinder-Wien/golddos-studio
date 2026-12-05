@@ -86,6 +86,8 @@ Studio öffnet auf der **Startseite**. Oben unter **Editor** wählst du deinen A
 
 Ein Klick auf einen Kapiteltitel öffnet seine **Einstellungen**. Hier bearbeitest du den Titel in der Standardsprache des Spiels, bei Bedarf seine **Übersetzungen** und die direkte Anwählbarkeit. Oben speicherst du alle Änderungen gemeinsam. Die linke Navigation gilt jetzt für dieses Kapitel: **Kapitel testen** startet seinen regulären Einstieg, **Medienliste** zeigt seine Medien. **← Zur Kapitelübersicht** führt von jedem Bereich zurück zur Liste.
 
+Unter **Kapitel → Szenen** öffnet der Titel die Szene in diesem Kapitel. **Startszene** kennzeichnet die Szene der regulären Startsituation; **Auch in: …** nennt weitere Kapitel, die dieselbe Szene verwenden. Der Pfeil zeigt ihre ausgehenden Übergänge. **Zum Auslöser** öffnet den konkreten Übergang im zuständigen Editor. Über **← Zurück zu …** kommst du zur aufgeklappten Zeile zurück.
+
 Spieltitel, Anzeige und Speicherplätze liegen unter **Projekt → Spieleinstellungen**. Welche Bausteine angelegt werden können, richtet sich nach der gewählten GoldDOS-Version.
 
 1. **Szenen:** Öffne **Editor → Szenen** und wähle unter **Aktuelle Szene** den gewünschten Besuch. Wähle eine Figur im Bild oder links in der Liste. Rechts erscheinen ihre Position und ihre Medien. Ziehe die Figur im Bild oder ändere die Koordinaten. Die Szenenfläche ist ein statisches Layout mit Kulisse und Grundbildern; Bewegung, Spielregeln und Interaktionen siehst du über **Szene spielen**.
@@ -102,9 +104,9 @@ Der Status neben **Speichern** zeigt Änderungen am offenen Entwurf an. **Bearbe
 
 1. **Schauplätze:** Hier stehen die gemeinsamen Kulissen. Ändere bei Bedarf den Anzeigenamen, wähle das Hintergrundbild und bearbeite Abmessungen oder Bildebenen. „Verwendet in“ zeigt die Szene und das Kapitel jedes Einsatzortes.
 2. **Figuren:** Neue Vorlagen gibt es unter **Figuren → Figur anlegen** (ab Engine-Schema 1.5). Steht die Figur bereits in einer Szene, klicke dort auf sie → **Als Figur übernehmen**. Grundbild, Maße und Animationen werden zur wiederverwendbaren Vorlage. Die bisherige Aktion, Position und die Kennung für laufende Ereignisse bleiben beim ursprünglichen Auftritt.
-3. **Kapitel → Kapitel anlegen:** Gib Kapitel- und Szenennamen an und wähle denselben Schauplatz. Studio legt den Spieleinstieg mit an. Weitere Szenen kommen über **Szene hinzufügen** dazu. **Vorhandene Szene mitverwenden** verknüpft dagegen auch die Figuren und Ereignisse: Änderungen an der Szene wirken dann in beiden Kapiteln. **Zuordnung lösen** entfernt nur den Verweis und die zugehörigen Kapiteleinstiege. Die Engine prüft verbliebene Ausgänge.
+3. **Kapitel → Kapitel anlegen:** Gib Kapitel- und Szenennamen an und wähle denselben Schauplatz. Studio legt den Spieleinstieg mit an. Weitere Szenen erstellst du unter **Editor → Szenen → Szene anlegen**. Unter **Kapitel → Szenen → Szene zuordnen** wählst du eine vorhandene Projektszene. Änderungen an einer gemeinsam verwendeten Szene wirken in beiden Kapiteln. **Zuordnung lösen** entfernt nur die Zuordnung und die zugehörigen Einstiege aus diesem Kapitel. Die Engine prüft verbliebene Ausgänge.
 4. In der neuen Szene **Figur platzieren** → die Figur aus Schritt 2 wählen. **Beim Anklicken … → Eigenen Dialog schreiben** erzeugt ein eigenes Gespräch für diesen Auftritt; jede Zeile ist ein Gesprächsschritt. Stattdessen kannst du einen bestehenden, auch verzweigten Dialog, ein Ereignis, einen Szenenwechsel oder die Vorlagenaktion wählen. **Szene bearbeiten** ordnet Ereignisse z. B. für Erstbesuch und Wiedersehen zu.
-5. Unter **Szenen → Startszene festlegen** und **Startsituationen** bestimmst du den Einstieg in dieses Kapitel. Das Folgekapitel wählst du unter **Ziele & Abschluss**, die Startwerte der Schalter unter **Schalter & Variablen**. Fehlende Pflichtübersetzungen verhindern den Produktionsexport nach den Regeln des Projektschemas.
+5. Unter **Startsituationen** wählst du den regulären Kapiteleinstieg. Seine Szene ist vor dem Lösen der Zuordnung geschützt. Das Folgekapitel wählst du unter **Ziele & Abschluss**, die Startwerte der Schalter unter **Schalter & Variablen**. Fehlende Pflichtübersetzungen verhindern den Produktionsexport nach den Regeln des Projektschemas.
 
 Neue Laufzeitdefinitionen landen unter `story/<Art>/` im Content Project. `_studio/story-names.json` enthält die Anzeigenamen fürs Team, Sprechrollen-Zuordnungen und die redaktionellen Figurensteckbriefe. Diese Datei wird nicht ins Spiel exportiert. Jede Formularaktion wird als zusammengehörige Änderung geprüft und im Verlauf gespeichert. Wie die Module aufgebaut sind, beschreibt [Story-Autorenwerkzeuge](docs/story-authoring.md).
 
@@ -141,6 +143,7 @@ python3 tests/design.py
 python3 tests/story.py  # benötigt eine Engine mit Schema 1.9
 python3 tests/chapter_overview.py  # Kapitel umordnen, Startkapitel wählen, speichern und neu laden
 python3 tests/chapter_detail.py  # Zweites Kapitel, Sprachen, Facheditoren und regulärer Testlauf
+python3 tests/chapter_scenes.py  # Startsituationen, Zuordnungen und Rückweg zu den Übergängen
 python3 tests/navigation.py  # Browser-Zurück/Vorwärts, Direktadressen und Entwurfsschutz
 python3 tests/languages.py  # Studio-Sprache wechseln, Spieltext-Entwurf behalten (Schema 1.9)
 python3 tests/handbook.py   # Lesewege, Sprachwechsel, Studio-Links und offener Entwurf

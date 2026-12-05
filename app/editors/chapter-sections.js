@@ -17,19 +17,13 @@ export function drawChapterSection(body,book,ref,page,ctl) {
   const link=(key,target)=>action(t(key),()=>ctl.visit(target));
   const empty=key=>body.append(node('p',t(key),'subtle'));
   body.replaceChildren();
-  if(page==='scenes'){
-    body.append(button('story.addScene','addScene'),button('chapters.setStartScene','startScene'));
-    for(const scene of ch.scenes){
-      const start=scene===ch.entryScene,count=book.chaptersOf(scene).length;
-      const buttons=[link('story.openScene',{chapter:ref,scene})];
-      if(!start)buttons.push(button('story.detach','detach',scene));
-      body.append(row(book.name(scene),[start?t('story.entryScene'):'',book.name(book.get(scene).location),
-        count>1?t('story.useCount',{count}):''].filter(Boolean).join(' · '),buttons));
-    }
-  }else if(page==='profiles'){
+  if(page==='profiles'){
     body.append(button('chapters.addSetup','profile'));
-    for(const p of ch.profiles)body.append(row(book.name(p),[book.name(book.get(p).scene),
-      p===ch.entryProfile?t('chapters.regularEntry'):''].filter(Boolean).join(' · '),[button('chapters.startSetup','profile',p)]));
+    for(const p of ch.profiles){
+      const item=row(book.name(p),[book.name(book.get(p).scene),
+        p===ch.entryProfile?t('chapters.regularEntry'):''].filter(Boolean).join(' · '),[button('chapters.startSetup','profile',p)]);
+      item.dataset.profile=p;body.append(item);
+    }
   }else if(page==='inventory'||page==='puzzles'){
     if(!props[page])return empty('editors.unsupported');
     const items=page==='inventory',view=items?'objects':'interactions',kind=items?'item':'puzzle';
