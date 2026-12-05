@@ -105,8 +105,7 @@
   </aside>
   <main id="workspace" tabindex="-1">
     <button id="backContext" class="context-back" hidden></button>
-    <header class="workspace-head"><div class="head-titles"><p class="crumb" id="breadcrumb" hidden></p><h1 id="pageTitle" data-t="shell.startPage"></h1><p id="regularProfileHint" class="subtle" hidden data-t="chapters.regularEntry"></p></div>
-      <button id="newStoryItem" class="primary" hidden></button></header>
+    <header class="workspace-head"><div class="head-titles"><p class="crumb" id="breadcrumb" hidden></p><h1 id="pageTitle" data-t="shell.startPage"></h1><p id="regularProfileHint" class="subtle" hidden data-t="chapters.regularEntry"></p></div></header>
     <p id="message" class="notice" role="status"></p>
     <div id="conflictBar" class="warning" hidden><span data-t="shell.externalChange"></span> <button data-tool="filesTool" data-t="shell.compare"></button></div>
     <div id="homePage">
@@ -146,7 +145,13 @@
       </section>
       <section id="chapterDetail" class="story-record" hidden></section>
     </div>
-    <div id="storyPage" hidden><p id="storyLead" class="lead"></p><section id="storyRecord" class="story-record"></section></div>
+    <div id="storyPage" hidden>
+      <p id="storyLead" class="lead"></p>
+      <section class="story-record">
+        <div class="chapter-table-actions"><button type="button" class="primary" id="newStoryItem"></button></div>
+        <div id="storyRecord"></div>
+      </section>
+    </div>
     <div id="mediaPage" hidden>
       <p class="lead" data-t="media.intro"></p><p id="noMedia" class="empty" hidden data-t="media.unavailable"></p>
       <section id="production" hidden>

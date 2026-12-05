@@ -175,7 +175,7 @@ export class Workbench {
     $('sideProfile').hidden=!profile;$('regularProfileHint').hidden=!profile||!this.chapters.profiles.regular;
     $('sideChapter').hidden=!local||!!profile;$('sideChapters').hidden=this.view!=='chapters'||local;
     const hasInspector=this.view==='media'||canvas,expanded=this.expanded&&hasInspector;
-    $('sideStory').hidden=$('storyPage').hidden=$('newStoryItem').hidden=!library;
+    $('sideStory').hidden=$('storyPage').hidden=!library;
     $('appframe').classList.toggle('no-inspector',!expanded);$('appframe').classList.toggle('tools',tools);
     $('inspector').hidden=!expanded;$('menuInspector').setAttribute('aria-expanded',String(expanded));
     $('menuInspector').disabled=!hasInspector;

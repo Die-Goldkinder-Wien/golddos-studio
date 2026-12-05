@@ -37,7 +37,7 @@
 .clip-preview { max-width: 100%; width: 18rem; height: 12rem; object-fit: contain; background: var(--gd-panel); }
 .speech { margin: 8px 0 16px; padding: 12px 16px; border-inline-start: 3px solid var(--gd-gold); font: 1.25rem/1.5 var(--gd-serif); }
 .text-origin { display: block; font-size: .8125rem; color: var(--gd-accent-text); }
-.story-record > label { margin-block: 12px; }
+:is(.story-record,#storyRecord) > label { margin-block: 12px; }
 
 .chapter-table-actions { display: flex; justify-content: flex-end; margin-bottom: 12px; }
 .data-table .sort-heading { padding: 4px; background: transparent; color: inherit; border: 0; text-align: inherit; }
