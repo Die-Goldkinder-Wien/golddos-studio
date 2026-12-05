@@ -92,6 +92,10 @@ Unter **Kapitel → Startsituationen** wählst du den **regulären Kapitelstart*
 
 Mit **Ab hier testen** startest du genau die gespeicherte Startsituation – aus ihrer Tabellenzeile oder der Einzelansicht. So kannst du dieselbe Szene einmal mit und einmal ohne Schlüssel spielen. **← Zu den Startsituationen** führt aus jedem Bereich zur Profilliste dieses Kapitels zurück.
 
+**Kapitel → Inventar** öffnet den Reiter **Gegenstände**. **Gegenstand zuordnen** stellt einen vorhandenen Gegenstand für dieses Kapitel bereit. Über seinen Namen öffnest du die Definition; **← Zurück zu …** führt zur Tabelle zurück. Bei mehreren Exemplaren desselben Typs zeigt die Tabelle die Inventarkennungen. Kapitelübergreifende Einträge sind gekennzeichnet.
+
+Unter **Besitzer** legst du fest, wessen Inventar im Spiel angezeigt wird und wie viele Gegenstände ein Besitzer aufnehmen kann. Eine leere Kapazität bedeutet unbegrenzt. Unter **Kombinationen** verbindest du zwei lokale Inventareinträge mit einer Bezeichnung, bei Bedarf einer Bedingung und einer Aktion. Eine Regel gilt für beide Reihenfolgen. Soll sich ein Gegenstandszustand ändern, definiere den Zustand im Gegenstandseditor und lass die Kombination das passende Ereignis auslösen.
+
 Spieltitel, Anzeige und Speicherplätze liegen unter **Projekt → Spieleinstellungen**. Welche Bausteine angelegt werden können, richtet sich nach der gewählten GoldDOS-Version.
 
 1. **Szenen:** Öffne **Editor → Szenen** und wähle unter **Aktuelle Szene** den gewünschten Besuch. Wähle eine Figur im Bild oder links in der Liste. Rechts erscheinen ihre Position und ihre Medien. Ziehe die Figur im Bild oder ändere die Koordinaten. Die Szenenfläche ist ein statisches Layout mit Kulisse und Grundbildern; Bewegung, Spielregeln und Interaktionen siehst du über **Szene spielen**.
@@ -149,6 +153,7 @@ python3 tests/chapter_overview.py  # Kapitel umordnen, Startkapitel wählen, spe
 python3 tests/chapter_detail.py  # Zweites Kapitel, Sprachen, Facheditoren und regulärer Testlauf
 python3 tests/chapter_scenes.py  # Startsituationen, Zuordnungen und Rückweg zu den Übergängen
 python3 tests/chapter_profiles.py  # Profilentwurf, regulärer Einstieg und Engine-Vorschau mit/ohne Schlüssel
+python3 tests/chapter_inventory.py # Inventar zuordnen, Besitzer festlegen und eine Kombination in beiden Reihenfolgen spielen
 python3 tests/navigation.py  # Browser-Zurück/Vorwärts, Direktadressen und Entwurfsschutz
 python3 tests/languages.py  # Studio-Sprache wechseln, Spieltext-Entwurf behalten (Schema 1.9)
 python3 tests/handbook.py   # Lesewege, Sprachwechsel, Studio-Links und offener Entwurf

@@ -48,25 +48,14 @@ export function itemForm(host,book,ref) {
   };
 }
 
-// Register a type in chapter inventory and optionally supply it at a specific
-// entry. Preserve existing owners, quantities, shared slots and other profiles.
+// Assignment in either editor only registers a slot. Entry items belong to
+// the profile editor; picking up, transferring and consuming are game actions.
 export function inventoryForm(host,book,ref,_,context) {
   const chapter=select(host,'chapter',t('story.chapter'),choices(book,book.game.chapters),context.chapter);
-  const profile=select(host,'profile',t('objects.supply'),[]);
-  const sync=()=>{
-    profile.replaceChildren(new Option(t('objects.noSupply'),''));
-    for(const id of book.get(chapter.value).profiles)profile.add(new Option(book.name(id),id));
-  };
-  chapter.onchange=sync;sync();
+  host.append(node('p',t('chapters.assignItemHint'),'subtle'));
   return tx=>{
-    const ch=tx.update(chapter.value);
-    const shared=Object.values(book.game.sharedItems??{}).includes(ref);
-    if(shared&&profile.value)throw problem('objects.sharedSupply');
-    const slot=itemSlot(tx,ref,[chapter.value]),inventory=ch.inventory;
-    if(profile.value){
-      const p=tx.update(profile.value),items=p.items??=[];
-      if(!items.some(i=>i.slot===slot&&(i.owner??inventory.player)===inventory.player))items.push({slot});
-    }
+    if(!book.game.chapters.includes(chapter.value))throw problem('story.rescan');
+    itemSlot(tx,ref,[chapter.value]);
     return {view:'objects',ref};
   };
 }
@@ -74,8 +63,10 @@ export function inventoryForm(host,book,ref,_,context) {
 export function drawObject(body,book,ref,ctl) {
   const d=book.get(ref);
   if(d.kind==='item'){
-    body.append(node('p',book.table()[d.description]),action(t('objects.editItem'),()=>ctl.command('item',ref)),
-      action(t('objects.inChapter'),()=>ctl.command('inventory',ref)));
+    const assign=action(t('objects.inChapter'),()=>ctl.command('inventory',ref));
+    assign.disabled=Object.values(book.game.sharedItems??{}).includes(ref);
+    if(assign.disabled)assign.title=t('objects.alreadyAvailable');
+    body.append(node('p',book.table()[d.description]),action(t('objects.editItem'),()=>ctl.command('item',ref)),assign);
     if(d.states?.length)body.append(node('p',`${t('objects.itemStates')}: ${d.states.join(', ')}`));
     usage(body,book,ref,ctl);return;
   }

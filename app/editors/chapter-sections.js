@@ -17,13 +17,11 @@ export function drawChapterSection(body,book,ref,page,ctl) {
   const link=(key,target)=>action(t(key),()=>ctl.visit(target));
   const empty=key=>body.append(node('p',t(key),'subtle'));
   body.replaceChildren();
-  if(page==='inventory'||page==='puzzles'){
-    if(!props[page])return empty('editors.unsupported');
-    const items=page==='inventory',view=items?'objects':'interactions',kind=items?'item':'puzzle';
-    const entries=items?Object.entries(ch.inventory?.slots??{}):(ch.puzzles??[]).map(id=>['',id]);
-    body.append(link(items?'chapters.manageItems':'chapters.managePuzzles',{view,kind,chapter:ref}));
-    if(!entries.length)empty(items?'chapters.noItems':'chapters.noPuzzles');
-    for(const [slot,id] of entries)body.append(row(book.name(id),slot,[link('editors.open',{view,ref:id,chapter:ref})]));
+  if(page==='puzzles'){
+    if(!props.puzzles)return empty('editors.unsupported');
+    body.append(link('chapters.managePuzzles',{view:'interactions',kind:'puzzle',chapter:ref}));
+    if(!ch.puzzles?.length)empty('chapters.noPuzzles');
+    for(const id of ch.puzzles??[])body.append(row(book.name(id),'',[link('editors.open',{view:'interactions',ref:id,chapter:ref})]));
   }else if(page==='goals'){
     if(!props.objectives)return empty('editors.unsupported');
     body.append(button('chapters.editGoals','goals'));

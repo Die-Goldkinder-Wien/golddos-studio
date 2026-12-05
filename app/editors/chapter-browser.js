@@ -4,6 +4,7 @@ import {action} from '../story/form.js';
 import {ChapterSettings} from './chapter-settings.js';
 import {sections,drawChapterSection} from './chapter-sections.js';
 import {drawChapterScenes} from './chapter-scenes.js';
+import {inventoryTabs,drawChapterInventory} from './chapter-inventory.js';
 import {ChapterProfiles} from './chapter-profiles.js';
 import {NEW_PROFILE} from '../story/profile-draft.js';
 
@@ -46,6 +47,8 @@ export class ChapterBrowser {
     this.ref=ref;
     this.page=ref?(Object.hasOwn(sections,page)||page==='media'?page:'settings'):page==='settings'?'settings':'overview';
     this.expandedScene=this.page==='scenes'&&book.get(ref).scenes.includes(scene)?scene:undefined;
+    this.inventoryTab=this.page==='inventory'&&book.schema.$defs.chapter.properties.inventory
+      ?(Object.hasOwn(inventoryTabs,tab)?tab:'items'):undefined;
     if(ref&&this.page==='settings'){
       if(!reuse||this.settings?.ref!==ref||(this.settings.book!==book&&!this.settings.dirty))this.settings=new ChapterSettings(book,ref);
     }else this.settings=null;
@@ -64,7 +67,7 @@ export class ChapterBrowser {
   get localDraft(){return this.profiles?.draft??this.settings;}
   route() {
     return {view:'chapters',ref:this.ref||undefined,detail:this.page===(this.ref?'settings':'overview')?undefined:this.page,
-      scene:this.expandedScene,profile:this.profiles?.profile,tab:this.profiles?.tab};
+      scene:this.expandedScene,profile:this.profiles?.profile,tab:this.inventoryTab??this.profiles?.tab};
   }
   canLeave({view,ref,detail='settings',profile}) {
     // Tabs are addresses within one draft. Leaving the chapter or changing the
@@ -134,6 +137,7 @@ export class ChapterBrowser {
           b.setAttribute('aria-current',String(b.dataset.section===this.page));
         if(this.settings)this.settings.mount($('chapterDetail'),this.edit);
         else if(this.profiles)this.profiles.mount($('chapterDetail'));
+        else if(this.page==='inventory')drawChapterInventory($('chapterDetail'),this.book,this.ref,this.inventoryTab,this.story,this.navigate);
         else if(this.page==='scenes')drawChapterScenes($('chapterDetail'),this.book,this.ref,this.story,this.expandedScene,scene=>{
           this.expandedScene=scene||undefined;this.story.navigated(false);
         });

@@ -3,6 +3,16 @@ import {node} from '../display.js';
 import {publishedRoot} from '../workflow.js';
 import {action} from '../story/form.js';
 
+export function table(label,columns,style) {
+  const el=node('table',null,style),head=el.createTHead().insertRow();
+  el.setAttribute('aria-label',label);
+  for(const key of columns){
+    const th=node('th');th.scope='col';
+    th.append(node('span',t(key??'chapters.actions'),key?'':'sr-only'));head.append(th);
+  }
+  el.createTBody();return el;
+}
+
 export function row(title, detail, actions=[]) {
   const el=node('div',null,'story-row'), copy=node('div'), buttons=node('div',null,'story-buttons');
   copy.append(node('strong',title));

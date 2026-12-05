@@ -109,6 +109,7 @@ def main():
                     ed.chapter(ref);cmd('/refresh',{});ed.idle()
                     assert js(cmd,"return !document.querySelector('[name=playerAccessible]').checked && Object.fromEntries([...document.querySelectorAll('#chapterDetail input[lang]')].map(e=>[e.lang,e.value]))")=={t:titles[t] for t in tags}
                     if legacy:
+                        ed.section('inventory');assert 'gewählten Spielversion' in text('#chapterDetail')
                         ed.section('profiles');ed.click('[data-profile="profile:morning"] .chapter-link')
                         assert js(cmd,"return [...document.querySelectorAll('#profileSections button')].map(b=>b.dataset.profileTab)")==['entry','flags']
                         assert not js(cmd,"return !!document.querySelector('#chapterDetail [name=entry]')")
@@ -118,9 +119,10 @@ def main():
 
                     ed.section('scenes');assert 'Promenada' in text('#chapterDetail') and 'Port' in text('#chapterDetail') and 'Hof' not in text('#chapterDetail')
                     ed.section('inventory');assert 'Bilet' in text('#chapterDetail') and 'Moneta' not in text('#chapterDetail')
-                    ed.button('Öffnen');ed.button('Im Kapitel verwenden');assert js(cmd,"return document.querySelector('#storyFields [name=chapter]').value")==ref
-                    ed.fields(profile='profile:dock');ed.save()
-                    assert doc('profile:dock')['items']==[{'slot':'fare'}] and 'items' not in doc('profile:morning')
+                    ed.click('tr[data-slot=fare] .chapter-link');ed.button('Im Kapitel verwenden');assert js(cmd,"return document.querySelector('#storyFields [name=chapter]').value")==ref
+                    assert not js(cmd,"return !!document.querySelector('#storyFields [name=profile]')")
+                    ed.save()
+                    assert doc(ref)['inventory']['slots']=={'fare':'item:ticket'} and 'items' not in doc('profile:dock')
                     ed.click('#backContext');assert text('#pageTitle')=='Inventar'
                     ed.section('puzzles');assert 'Brama' in text('#chapterDetail') and 'Zamek' not in text('#chapterDetail')
                     ed.button('Öffnen');ed.button('Rätsel bearbeiten');assert js(cmd,"return document.querySelector('#storyFields [name=chapter]').value")==ref

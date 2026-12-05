@@ -2,16 +2,7 @@ import {t} from '../i18n.js';
 import {node} from '../display.js';
 import {action} from '../story/form.js';
 import {outgoing} from '../story/transitions.js';
-
-function table(label,columns,style) {
-  const el=node('table',null,style),head=el.createTHead().insertRow();
-  el.setAttribute('aria-label',label);
-  for(const key of columns){
-    const th=node('th');th.scope='col';
-    th.append(node('span',t(key??'chapters.actions'),key?'':'sr-only'));head.append(th);
-  }
-  el.createTBody();return el;
-}
+import {table} from './records.js';
 
 function transitions(book,chapter,scene,ctl) {
   const box=node('section',null,'transition-panel');

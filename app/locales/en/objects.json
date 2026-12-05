@@ -11,7 +11,7 @@
   "place": "Place object",
   "promote": "Use as object template",
   "noProps": "First create a scene template in the Objects & items editor.",
-  "sharedSupply": "Shared items are earned in the game and cannot be supplied at chapter entry.",
+  "alreadyAvailable": "This item is already available in all chapters.",
   "editProp": "Edit scene object",
   "addItem": "Create inventory item",
   "editItem": "Edit inventory item",
@@ -24,8 +24,6 @@
   "default": "Game default",
   "examine": "On examination",
   "inChapter": "Use in a chapter",
-  "supply": "Supply at entry",
-  "noSupply": "Register without supplying",
   "pickup": "Pick up into inventory",
   "pickupHint": "Clicking this appearance gives the player the selected item once in this chapter. Other appearances stay unchanged."
 }

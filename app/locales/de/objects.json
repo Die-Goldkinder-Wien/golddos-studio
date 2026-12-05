@@ -11,7 +11,7 @@
   "place": "Gegenstand platzieren",
   "promote": "Als Gegenstand übernehmen",
   "noProps": "Lege zuerst im Editor „Gegenstände“ eine Vorlage für die Szene an.",
-  "sharedSupply": "Kapitelübergreifender Besitz wird im Spiel erworben und kann nicht beim Einstieg mitgegeben werden.",
+  "alreadyAvailable": "Dieser Gegenstand steht bereits in allen Kapiteln zur Verfügung.",
   "editProp": "Szenengegenstand bearbeiten",
   "addItem": "Inventargegenstand anlegen",
   "editItem": "Inventargegenstand bearbeiten",
@@ -24,8 +24,6 @@
   "default": "Vorgabe des Spiels",
   "examine": "Beim Untersuchen",
   "inChapter": "Im Kapitel verwenden",
-  "supply": "Beim Einstieg mitgeben",
-  "noSupply": "Nur bereitstellen, nicht mitgeben",
   "pickup": "Ins Inventar aufnehmen",
   "pickupHint": "Ein Klick auf diesen Auftritt gibt dem Spieler das gewählte Stück einmal in diesem Kapitel. Weitere Auftritte bleiben unverändert."
 }
