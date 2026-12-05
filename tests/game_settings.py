@@ -45,6 +45,7 @@ def main():
             assert js(cmd,"return document.querySelector('#state').dataset.tone")=='saved',js(cmd,"return document.querySelector('#message').textContent")
         with workspace(root,tmp,logs) as url:
             cmd('/url',{'url':url});ed.idle();ed.editor('game-settings');at('general')
+            assert js(cmd,"return document.querySelector('#gameSettingsNav [data-page=web]').hidden")
             assert not js(cmd,"return document.querySelector('#gameSettingsPage details').open")
             ed.click('#gameSettingsPage summary')
             titles={'de':'Der Besuch','en':'The visit','fr':'La visite'}
@@ -80,6 +81,7 @@ def main():
             remaining=read(file)['saves']
             assert 'auto' not in remaining and remaining['slots']==original['saves']['slots']
             assert remaining['acceptFrom']==original['saves']['acceptFrom']
+            assert read('manifest.json')['schemaSet']=='1.9.0' and 'web' not in read(file)
             assert js(cmd,"return document.querySelector('#gameSettingsPage fieldset button').disabled")
             print('PASS: three project languages, shared draft and title key isolation; history, direct link, reload, layout, stable slot IDs, manual/auto saving and preserved HUD/acceptFrom.')
 

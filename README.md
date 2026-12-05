@@ -81,7 +81,7 @@ Studio öffnet auf der **Startseite**. Oben unter **Editor** wählst du deinen A
 | Abläufe & Rätsel | Ereignisse mit geordneten Schritten, Bedingungen, Hinweise, Detailseiten und Eingaben |
 | Medien & Animationen | Medienzuordnungen und Einsatzorte; unter **Animationen** auch Bildfolgen und deren Dauer |
 | Texte & Übersetzungen | Wortlaut je Spielsprache; von einer Zeile oder Antwort direkt zum passenden Dialog |
-| Spieleinstellungen | Titel im Hauptmenü, Anordnung der Bedienelemente und Speicherplätze |
+| Spieleinstellungen | Titel im Hauptmenü, Anordnung der Bedienelemente, Speicherplätze und Web-Metadaten |
 
 **Editor → Kapitel** öffnet die **Kapitelübersicht**, auch bei einem einzelnen Kapitel. Die Pfeile verschieben ein Kapitel um einen Platz. Unter **Globale Einstellungen → Startkapitel** wählst du, wo ein neues Spiel beginnt. Reihenfolge und Startkapitel lassen sich unabhängig ändern und mit **Speichern** in der Kopfzeile sichern.
 
@@ -107,7 +107,9 @@ Unter **Kapitel → Schalter & Variablen** siehst du die Anfangswerte für einen
 
 Der Pfeil unter **Verwendung** zeigt, welche Handlungen den Wert ändern und welche Bedingungen oder Meldungen ihn lesen. Eine Fundstelle öffnet den konkreten Schritt; **← Zurück zu …** führt zur aufgeklappten Zeile. Gibt eine Startsituation einen eigenen Schalterwert vor, führt der Link unter **Startwert überschrieben in:** zu ihren **Schalterwerten**.
 
-**Editor → Spieleinstellungen** öffnet **Allgemein**. Hier bearbeitest du den Titel im Hauptmenü; weitere Projektsprachen findest du unter **Übersetzungen**. Unter **Spielanzeige** wählst du, ob die Bedienelemente eigenen Platz bekommen oder über der Szene liegen. Unter **Speicherplätze** benennst du die Plätze, erlaubst manuelles Speichern und wählst bei Bedarf einen Platz für automatisches Speichern. Einmal **Speichern** in der Kopfzeile sichert die Änderungen aus allen drei Bereichen. Welche Felder verfügbar sind, richtet sich nach dem Projektschema.
+**Editor → Spieleinstellungen** öffnet **Allgemein**. Hier bearbeitest du den Titel im Hauptmenü; weitere Projektsprachen findest du unter **Übersetzungen**. Unter **Spielanzeige** wählst du, ob die Bedienelemente eigenen Platz bekommen oder über der Szene liegen. Unter **Speicherplätze** benennst du die Plätze, erlaubst manuelles Speichern und wählst bei Bedarf einen Platz für automatisches Speichern. Einmal **Speichern** in der Kopfzeile sichert die Änderungen aus allen Bereichen.
+
+Mit Projektschema **1.10.0** kommt **Browser & Teilen** hinzu. Tab-Titel und Vorschautitel verwenden jeweils den Spieltitel, bis du einen eigenen Text einträgst. Entfernst du die eigene Angabe, greift wieder der aktuelle Spieltitel. Die Vorschau-Beschreibung übernimmt bei Bedarf die Kurzbeschreibung. Favicon, Apple-Touch-Icon und Vorschaubild wählst du aus den Projektbildern. Zum Vorschaubild gehört ein übersetzbarer Alternativtext.
 
 1. **Szenen:** Öffne **Editor → Szenen** und wähle unter **Aktuelle Szene** den gewünschten Besuch. Wähle eine Figur im Bild oder links in der Liste. Rechts erscheinen ihre Position und ihre Medien. Ziehe die Figur im Bild oder ändere die Koordinaten. Die Szenenfläche ist ein statisches Layout mit Kulisse und Grundbildern; Bewegung, Spielregeln und Interaktionen siehst du über **Szene spielen**.
 2. **Ein Bild austauschen:** Klicke bei der Figur auf das gewünschte Bild. Studio wechselt direkt zu diesem Medium. Wähle die neue Datei, vergleiche die Vorschauen und klicke **Zuordnung speichern**. Bei gemeinsam genutzten Medien gilt die Zuordnung für alle Einsatzorte. Die Mediensammlung bietet außerdem Suche, Filter, Varianten, Freigaben und Sammelbearbeitung.
@@ -173,6 +175,7 @@ python3 tests/languages.py  # Studio-Sprache wechseln, Spieltext-Entwurf behalte
 python3 tests/handbook.py   # Lesewege, Sprachwechsel, Studio-Links und offener Entwurf
 python3 tests/editors.py    # Zehn Editoren, Kontextwechsel und spielbarer Dialogzweig (Schema 1.9)
 python3 tests/game_settings.py  # Mehrsprachiger Entwurf, HUD, Speicherplätze und Browserverlauf
+python3 tests/web_settings.py   # Web-Metadaten und portabler Engine-Export (Engine 1.10, node im PATH)
 ```
 
 Nur die optionalen Browser-/CI-Tests benötigen Python 3 (Standardbibliothek) und einen nativen WebDriver. Standard: Firefox/`geckodriver` (`GECKODRIVER`). Alternativ `STUDIO_BROWSER=chromium` mit `CHROMEDRIVER`, optional `CHROME_BINARY`, oder `STUDIO_BROWSER=webkit` mit `WEBKITDRIVER`/WebKitGTK MiniBrowser. Die Tests arbeiten mit temporären Kopien; keine Schreibvorgänge am Engine-Checkout. Browser und Driver werden nicht mit Studio gestartet.

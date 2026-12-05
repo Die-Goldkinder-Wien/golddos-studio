@@ -1,0 +1,20 @@
+{
+  "heading": "Browser & sharing",
+  "browser": "Browser",
+  "browserHint": "Leave the tab title empty to use the game title. Use plain text without placeholders for custom values.",
+  "share": "Link preview",
+  "shareHint": "Link previews use the project's default language. If you choose a preview image, describe it in the alternative text field.",
+  "tabTitle": "Tab title",
+  "description": "Short description",
+  "favicon": "Favicon",
+  "appleTouchIcon": "Apple touch icon",
+  "share.title": "Preview title",
+  "share.description": "Preview description",
+  "share.image": "Preview image",
+  "share.imageAlt": "Alternative text for the preview image",
+  "usesGameTitle": "Uses the game title: {title}",
+  "usesEngineTitle": "Uses the engine default: GoldDOS Engine",
+  "usesDescription": "Uses the short description: {text}",
+  "removeText": "Remove custom text in all languages",
+  "noImage": "No image"
+}

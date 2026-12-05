@@ -19,6 +19,8 @@
 #storyError:empty { display: none; }
 .story-fields { margin: 12px 0; background: var(--gd-panel); }
 .story-fields legend { color: var(--gd-accent-text); }
+.web-thumbnail:not(:empty) { display: flex; align-items: center; gap: .75rem; margin-block: .5rem 1rem; }
+.web-thumbnail .story-image { width: 4rem; height: 4rem; margin: 0; }
 #storyFields :is(textarea[name^="line."], textarea[name^="message."]) { font: 1.125rem/1.45 var(--gd-serif); }
 .kind-picker, .record-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-block: 8px 16px; }
 .kind-picker button, .record-tabs button { font-size: .8125rem; }

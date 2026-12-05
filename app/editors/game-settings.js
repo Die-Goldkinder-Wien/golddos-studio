@@ -2,12 +2,13 @@ import {t} from '../i18n.js';
 import {$,node} from '../display.js';
 import {action,group,select,wordFields} from '../story/form.js';
 import {GameSettingsDraft} from '../story/game-settings-draft.js';
+import {webFields} from './web-settings.js';
 
-const pages={general:'chapters.general',display:'chapters.displayMode',saves:'chapters.saveSlots'};
+const pages={general:'chapters.general',display:'chapters.displayMode',saves:'chapters.saveSlots',web:'webSettings.heading'};
 
 export class GameSettings {
-  constructor({story,edit,navigate}){
-    Object.assign(this,{story,edit,serial:0});
+  constructor({story,edit,navigate,assetName}){
+    Object.assign(this,{story,edit,assetName,serial:0});
     for(const [page,label] of Object.entries(pages)){
       const b=action(()=>t(label),()=>navigate(page));
       b.dataset.page=page;$('gameSettingsNav').append(b);
@@ -16,7 +17,9 @@ export class GameSettings {
   async enter(detail,reuse){
     const book=await this.story.ready();
     if(!reuse||!this.draft||(book!==this.draft.book&&!this.draft.dirty))this.draft=new GameSettingsDraft(book);
-    this.page=Object.hasOwn(pages,detail)?detail:'general';
+    const supportsWeb=!!book.schema.$defs.game.properties.web;
+    $('gameSettingsNav').querySelector('[data-page=web]').hidden=!supportsWeb;
+    this.page=Object.hasOwn(pages,detail)&&(detail!=='web'||supportsWeb)?detail:'general';
     this.mount();
   }
   change(apply){
@@ -45,6 +48,8 @@ export class GameSettings {
       this.syncFields=v=>{field.value=v.mode;};
     }else if(this.page==='saves'&&props.saves){
       this.syncFields=this.slotFields(host,props.saves.properties.slots.maxProperties);
+    }else if(this.page==='web'&&props.web){
+      this.syncFields=webFields(host,book,apply=>this.change(apply),this.assetName);
     }else host.append(node('p',t('editors.unsupported'),'subtle'));
     this.last=null;this.sync();
   }

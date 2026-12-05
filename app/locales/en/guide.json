@@ -1,5 +1,5 @@
 {
-  "gameSettings": "Choose Editor → Game settings to edit the main menu title, in-game display and save slots. Switch sections on the left, then save all changes together.",
+  "gameSettings": "Choose Editor → Game settings to edit the main menu title, in-game display and save slots. From schema 1.10.0, use Browser & sharing for the tab title, icons and link preview. Save the changes together in the header.",
   "heading": "From draft to game",
   "scenes": "Choose Scenes in the editor picker at the top, then choose a scene. Its appearances are listed on the left. Click one in the list or on the canvas to edit its position, artwork and action.",
   "media": "Choose an image to see where it is used and replace its file if needed.",

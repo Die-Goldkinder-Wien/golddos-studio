@@ -1,0 +1,20 @@
+{
+  "heading": "Browser & Teilen",
+  "browser": "Browser",
+  "browserHint": "Ein leerer Tab-Titel übernimmt den Spieltitel. Verwende für eigene Angaben Text ohne Platzhalter.",
+  "share": "Linkvorschau",
+  "shareHint": "Beim Teilen erscheint die Standardsprache des Projekts. Wenn du ein Vorschaubild auswählst, beschreibe es auch im Alternativtext.",
+  "tabTitle": "Tab-Titel",
+  "description": "Kurzbeschreibung",
+  "favicon": "Favicon",
+  "appleTouchIcon": "Apple-Touch-Icon",
+  "share.title": "Vorschautitel",
+  "share.description": "Vorschau-Beschreibung",
+  "share.image": "Vorschaubild",
+  "share.imageAlt": "Alternativtext zum Vorschaubild",
+  "usesGameTitle": "Verwendet den Spieltitel: {title}",
+  "usesEngineTitle": "Verwendet den Engine-Standard: GoldDOS Engine",
+  "usesDescription": "Verwendet die Kurzbeschreibung: {text}",
+  "removeText": "Eigene Angabe in allen Sprachen entfernen",
+  "noImage": "Kein Bild"
+}

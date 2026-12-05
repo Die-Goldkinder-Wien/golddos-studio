@@ -36,7 +36,8 @@ export class Workbench {
     });
     this.chapters=new ChapterBrowser({story:this.story,draft,edit,open,closeFile:files.close,
       navigate:target=>this.navigate({view:'chapters',...target}),test:testProfile});
-    this.settings=new GameSettings({story:this.story,edit,navigate:detail=>this.navigate({view:'game-settings',detail})});
+    this.settings=new GameSettings({story:this.story,edit,assetName:id=>production.metadata?.data[id]?.name,
+      navigate:detail=>this.navigate({view:'game-settings',detail})});
     mountPicker(view=>this.navigate({view},'menu'));
     document.querySelector('.topbar .brand').onclick=event=>{
       if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;

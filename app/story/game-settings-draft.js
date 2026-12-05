@@ -1,6 +1,7 @@
 import {Draft} from '../draft.js';
 import {t,problem} from '../i18n.js';
 import {ChangeSet,slug,unique} from './change-set.js';
+import {readWeb,writeWeb} from './web-settings.js';
 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const names=(book,key)=>Object.fromEntries(book.languages.map(tag=>[tag,key?book.table(tag)[key]??'':'']));
@@ -13,7 +14,7 @@ export class GameSettingsDraft extends Draft {
     super({text:JSON.stringify({
       titles:names(book,game.title),mode:game.hud?.layout?.mode??'',
       slots:Object.entries(saves?.slots??{}).map(([id,key])=>({id,names:names(book,key)})),
-      manual:saves?.manual??false,auto:saves?.auto??''
+      manual:saves?.manual??false,auto:saves?.auto??'',web:readWeb(book)
     })});
     this.book=book;
   }
@@ -28,6 +29,7 @@ export class GameSettingsDraft extends Draft {
       if(v.mode)((game.hud??={}).layout??={}).mode=v.mode;
       else delete game.hud.layout.mode;
     }
+    if(v.web)writeWeb(tx,game,base.web,v.web);
     if(!same(base.slots,v.slots)||base.manual!==v.manual||base.auto!==v.auto){
       if(!v.slots.length){
         // 1.9 requires at least one slot whenever saves is present.
