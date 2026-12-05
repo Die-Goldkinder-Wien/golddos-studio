@@ -1,0 +1,14 @@
+{
+  "title": "Spielszenarien prüfen",
+  "starting": "Spielszenarien werden gestartet …",
+  "result": "{name}: {status} · Schritt {step}",
+  "report": "Technischer Prüfbericht (JSON)",
+  "timeout": "Die erwartete Reaktion im Spiel ist ausgeblieben.",
+  "selectRevision": "Wähle eine gespeicherte Paketrevision.",
+  "empty": "Keine Szenarien definiert.",
+  "noSteps": "Mindestens ein Testschritt ist erforderlich.",
+  "unknown": "Unbekannte Szenarioprüfung.",
+  "changed": "Die Szenarien wurden während der Prüfung geändert.",
+  "automation": "GoldDOS-Browserprüfungen",
+  "automationHint": "Einstiegspunkt für automatische Browserprüfungen. Die öffentlichen Studio-Module sind unter dieser Adresse verfügbar."
+}

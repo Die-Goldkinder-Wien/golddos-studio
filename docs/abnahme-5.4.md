@@ -13,6 +13,7 @@ Quelle: **GoldDOS - SDK.pdf**, Druckseiten 215–267. Engine-Vertrag: **ec55d6be
 | W | `python3 tests/workflows.py`: sichtbare Formular-/Save-Schaltflächen, Konfliktvergleich, Vorschlag/Rücknahme, Freigabesperre, verpflichtender Durchlauf bis Kapitelabschluss, CI-Erfolg/Fehler. |
 | A | `python3 tests/assets.py`: indirekte Frame-/Medienanforderungen, ungültiger Batch ohne Quelländerung, gemeinsame Datei mit unabhängigen IDs, Versionskonflikt, Platzhalter und Reparatur eines fehlenden Registry-Eintrags. |
 | UI | `python3 tests/design.py`: über die sichtbare Oberfläche ein Szenenobjekt verschieben und zurücknehmen, ein Bild ersetzen, nur die gewählte Sprachfassung ändern und die exportierte Fassung öffnen. Die Gestaltung wurde zusätzlich mit einer Kopie des WL-Intros betrachtet. |
+| Studio-Sprache | `php tests/locales.php` prüft DE/EN-Schlüssel und Platzhalter. `python3 tests/languages.py` wechselt die Oberflächensprache in einer temporären Arbeitskopie, prüft Dialoge und speichert einen offenen englischen Spieltext ohne Änderung der deutschen Fassung. |
 | Story | `python3 tests/story.py` (Engine-Schema 1.9): Kapitel mit unabhängiger Szene am gemeinsamen Ort, Figurenvorlage aus einem bestehenden Auftritt, eigener Dialog, Startszene, geteilte Szene zuweisen/lösen, Konflikt und beide Begegnungen im Produktionsexport. Auch mit Kopie des WL-Intros geprüft. |
 | CI | `tests/ci.py`: externe Automation in einem normalen Browserkontext, ohne Editoroberfläche; derselbe Validator, JSON-Bericht und Exitstatus. Nur die Tests brauchen einen nativen WebDriver. |
 

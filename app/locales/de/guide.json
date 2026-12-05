@@ -1,0 +1,10 @@
+{
+  "heading": "Vom Entwurf ins Spiel",
+  "scenes": "Wähle links eine Szene und klicke im Standbild auf ein Objekt. Seine Position und seine Bilder findest du unter „Eigenschaften“.",
+  "media": "Wähle ein Bild, prüfe seine Einsatzorte und ersetze bei Bedarf die Datei.",
+  "texts": "Wähle die Sprache, suche den Text und ändere ihn direkt in der Liste.",
+  "savePlay": "Speichern und spielen",
+  "savePlayHint": "Speichern (⌘S oder Strg+S) schreibt deinen Entwurf in die Arbeitskopie. „Szene spielen“ startet den gespeicherten Stand im eigenen Fenster.",
+  "export": "Export",
+  "exportHint": "Unter „Projekt → Spiel exportieren“ erzeugst du eine geprüfte Spielfassung."
+}

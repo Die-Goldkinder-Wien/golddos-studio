@@ -1,0 +1,16 @@
+{
+  "detail": "Technisches Detail: {text}",
+  "REF.MISSING": "Das Verweisziel fehlt. Prüfe die Kennung und ob das Ziel im Projekt eingetragen ist.",
+  "REF.TYPE": "Der Verweis zeigt auf die falsche Art von Definition.",
+  "SCHEMA.INVALID": "Das markierte Feld entspricht nicht dem Projektschema.",
+  "COMPAT.SCHEMA": "Das Projektschema wird von der installierten Engine nicht unterstützt.",
+  "COMPAT.API": "Die Engine-Version passt nicht zu den Anforderungen des Projekts.",
+  "COMPAT.CAPABILITY": "Eine vom Projekt benötigte Engine-Fähigkeit fehlt oder hat eine andere Version.",
+  "LOAD.UNAVAILABLE": "Die Engine kann diese Datei nicht laden. Prüfe Pfad und Leserechte.",
+  "LOCALE.MISSING": "Dieser Textschlüssel fehlt. Prüfe die Texte des Spiels.",
+  "LOCALE.FALLBACK": "Für diesen Text wird die Standardsprache des Spiels verwendet.",
+  "LOCALE.REQUIRED": "Eine erforderliche Sprachdatei oder Übersetzung fehlt.",
+  "LOCALE.PARAMS": "Die Platzhalter der Übersetzung müssen zu denen des Originals passen.",
+  "ASSET.REQUIRED": "Für ein benötigtes Medium fehlt eine verwendbare Datei.",
+  "ASSET.PLACEHOLDER": "Das Spiel verwendet für dieses Medium einen Platzhalter."
+}

@@ -1,0 +1,14 @@
+{
+  "layers": "Bildebenen bearbeiten",
+  "left": "Links",
+  "top": "Oben",
+  "order": "Reihenfolge",
+  "animation": "Animation",
+  "removeLayer": "Ebene entfernen",
+  "addLayer": "Bildebene hinzufügen",
+  "requiresImage": "Ein Schauplatz benötigt ein registriertes Bild.",
+  "shared": "Gemeinsame Kulisse für: {scenes}.",
+  "name": "Name des Schauplatzes",
+  "background": "Hintergrundbild",
+  "chooseBackground": "Wähle ein registriertes Hintergrundbild."
+}

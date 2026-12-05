@@ -1,3 +1,4 @@
+import {t} from '../i18n.js';
 import {node, languageName} from '../display.js';
 
 // Small, native controls shared by the story dialogs. No persistence or domain
@@ -56,12 +57,15 @@ export function words(parent, book, name, caption, {key, initial = '', multiline
   for (const tag of tags) {
     const main = tag === book.language;
     if (!main && !more) {
-      more = optional(parent, `Übersetzungen für „${caption}“`);
-      more.append(node('p', 'Fehlende Übersetzungen bleiben offen. Unter „Texte“ kannst du sie ergänzen.', 'subtle'));
+      more = optional(parent, t('story.translations',{field:caption}));
+      more.append(node('p', t('story.translationHint'), 'subtle'));
     }
     const value = key ? book.table(tag)[key] : undefined;
-    inputs.set(tag, input(main ? parent : more, `${name}.${tag}`, main ? caption : languageName(tag),
-      typeof value === 'string' ? value : main ? initial : '', {required: main, multiline}));
+    const language = languageName(tag);
+    const field = input(main ? parent : more, `${name}.${tag}`, main ? t('story.projectField',{field:caption,language}) : language,
+      typeof value === 'string' ? value : main ? initial : '', {required: main, multiline});
+    field.lang = tag;
+    inputs.set(tag, field);
   }
   return () => Object.fromEntries([...inputs].map(([tag, el]) => [tag, el.value.trim()]));
 }
@@ -72,6 +76,6 @@ export const mediaChoices = (book, refs) => refs.map(ref => [ref, ref.startsWith
 export function sceneUses(parent, book, scene) {
   const chapters = book.chaptersOf(scene);
   if (chapters.length > 1) parent.append(node('p',
-    `Gemeinsame Szene in ${chapters.map(ref => book.name(ref)).join(', ')}. Änderungen an dieser Szene gelten für alle diese Kapitel.`,
+    t('scene.shared',{chapters:chapters.map(ref => book.name(ref)).join(', ')}),
     'warning'));
 }

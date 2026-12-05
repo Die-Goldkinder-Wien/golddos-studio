@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 import {$,node,pretty,labelOf} from './display.js';
 import {publishedRoot} from './workflow.js';
 
@@ -45,8 +46,8 @@ export class SceneBoard {
     const board=$('board'),b=this.entry?.board,doc=this.sceneDoc();
     board.replaceChildren();$('sceneObjects').replaceChildren();$('objectArt').replaceChildren();
     $('boardEmpty').hidden=!!b;$('objectPosition').hidden=true;
-    if(!b){$('boardEmpty').textContent='Kein Standbild verfügbar. Öffne den Prüfbericht unter „Projekt“.';
-      $('selectedName').textContent='Keine Szene';$('objectCount').textContent='0';$('selectedHint').textContent='';$('boardSize').textContent='';return;}
+    if(!b){$('boardEmpty').textContent=t('scene.noPreview');
+      $('selectedName').textContent=t('scene.noScene');$('objectCount').textContent='0';$('selectedHint').textContent='';$('boardSize').textContent='';return;}
     const objects=b.objects.map(o=>{
       const raw=doc?.objects.find(v=>v.id===o.id);
       // Geometry only; labels and reusable entity defaults come from the Engine.
@@ -69,7 +70,7 @@ export class SceneBoard {
           Object.assign(img.style,{position:'absolute',width:`${100*img.naturalWidth/sw}%`,height:`${100*img.naturalHeight/sh}%`,left:`${-100*x/sw}%`,top:`${-100*y/sh}%`});};}
       }else el.classList.add('missing-art');
       if(obj){
-        const name=nameOf(o);el.dataset.object=o.id;el.title=name;el.setAttribute('aria-label',`${name} auswählen`);el.setAttribute('aria-pressed',String(o.id===this.selection));
+        const name=nameOf(o);el.dataset.object=o.id;el.title=name;el.setAttribute('aria-label',t('scene.selectObject',{name}));el.setAttribute('aria-pressed',String(o.id===this.selection));
         el.onclick=()=>this.select(o.id,true);
         let drag;
         el.onpointerdown=e=>{
@@ -98,9 +99,9 @@ export class SceneBoard {
       const url=this.url(o.asset);if(url)chip.append(image(url));
       chip.append(node('span',nameOf(o)));chip.onclick=()=>this.select(o.id);$('sceneObjects').append(chip);
     }
-    if(!objects.length)$('sceneObjects').append(node('p','Diese Szene enthält keine einzelnen Objekte.','subtle'));
-    $('selectedName').textContent=selected?nameOf(selected):'Szenenbild';
-    $('selectedHint').textContent=selected?'Position auf der Fläche ändern oder die zugehörigen Medien öffnen.':'Klicke auf eine Figur oder einen Gegenstand. Hier findest du auch die Bilder der Kulisse.';
+    if(!objects.length)$('sceneObjects').append(node('p',t('scene.empty'),'subtle'));
+    $('selectedName').textContent=selected?nameOf(selected):t('scene.artwork');
+    $('selectedHint').textContent=selected?t('scene.objectHint'):t('scene.sceneHint');
     $('objectPosition').hidden=!selected;
     $('appearanceTools').hidden=!selected;
     $('promoteObject').hidden=!selected||!!selected.entity||!this.info.characterTemplates;
@@ -114,21 +115,21 @@ export class SceneBoard {
       for(const [state,clip] of Object.entries(selected.states??{})){
         const parts=scoped.filter(a=>a.uses.some(u=>u.animation===clip));
         const main=parts.find(a=>a.id===clip.replace(/^animation:/,'asset:'))??parts.find(a=>a.id===selected.asset)??parts.find(a=>a.uses.some(u=>u.role==='frame'));
-        if(main)add(main.id,labelOf(state));
+        if(main)add(main.id,pretty(state));
       }
-      add(selected.asset,'Grundbild');
+      add(selected.asset,t('scene.baseImage'));
       for(const a of scoped)if(!uses.has(a.id))secondary.set(a.id,labelOf(a.uses[0].role));
     }else{
-      add(b.background,'Hintergrund');for(const l of b.layers)add(l.asset,'Bildebene');
+      add(b.background,t('labels.background'));for(const l of b.layers)add(l.asset,t('labels.layer'));
     }
     const artLink=(id,role)=>{
       const btn=node('button',null,'art-link'),row=this.info.assets.find(a=>a.id===id),url=row?.type==='image'?this.url(id):null,txt=node('span',pretty(id)),caption=node('small',role);
-      txt.append(caption);if(url)btn.append(image(url,'art-thumb'));btn.append(txt);btn.title=`${pretty(id)} in Medien öffnen`;
+      txt.append(caption);if(url)btn.append(image(url,'art-thumb'));btn.append(txt);btn.title=t('scene.openMedia',{name:pretty(id)});
       btn.onclick=()=>this.selectMedia(id);return btn;
     };
     for(const [id,role] of uses)$('objectArt').append(artLink(id,role));
     if(secondary.size){
-      const group=node('details',null,'fold');group.append(node('summary',`Weitere Bildelemente (${secondary.size})`));
+      const group=node('details',null,'fold');group.append(node('summary',t('scene.moreLayers',{count:secondary.size})));
       for(const [id,role] of secondary)group.append(artLink(id,role));$('objectArt').append(group);
     }
   }

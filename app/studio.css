@@ -4,6 +4,11 @@
   --teal:#165b52; --wash:#dfede6; --gold:#eab953; --radius:.7rem;
 }
 *{box-sizing:border-box} body{margin:0;color:var(--ink);background:var(--base)}
+#uiLanguages{display:inline-flex;gap:.15rem;margin-inline-start:.6rem}
+#uiLanguages button{min-height:1.95rem;font-size:.8rem;padding:.25rem .4rem}
+#uiLanguages [aria-pressed=true]{color:var(--teal);background:var(--wash);border-color:#90b1a1}
+.topbar .menus{flex-wrap:wrap}
+.side-foot span[data-t]{display:inline;width:auto;height:auto;border:0;margin:0}
 [hidden],.symbols{display:none!important}.sr-only,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.skip:focus{position:absolute;z-index:10;background:white;padding:.75rem}
 button,input,textarea,select,summary{font:inherit} button,summary,a,select,input[type=file]{touch-action:manipulation}
 button,summary{cursor:pointer} button{color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:.48rem;padding:.46rem .78rem;line-height:1.35;font-weight:550;min-height:2.35rem}

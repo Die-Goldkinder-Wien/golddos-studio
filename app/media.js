@@ -1,5 +1,6 @@
 // Isolated media inspection only; world composition and interactions stay in the Engine tab.
 import {publishedRoot} from './workflow.js';
+import {t,present} from './i18n.js';
 const $=id=>document.getElementById(id);
 let generation=0,model,frameTimer;
 export async function inspectMedia(info,row,variant) {
@@ -18,7 +19,7 @@ export async function inspectMedia(info,row,variant) {
       const img=viewer.image({asset:row.id},canvas.width,canvas.height,{yaw:Number($('yaw').value),zoom:Number($('zoom').value)});
       ctx.clearRect(0,0,canvas.width,canvas.height);
       if(img)ctx.drawImage(img,0,0);
-      $('imageInfo').textContent=`GLB · ${blob.size} bytes · ${viewer.status()}`;
+      present($('imageInfo'),()=>t('media.modelInfo',{size:blob.size,status:viewer.status()}));
     };
     viewer=await sceneModels(new Map([[row.id,{id:row.id,category:'model',blob}]]),draw);
     if(seq!==generation){viewer?.dispose();return;}

@@ -52,7 +52,7 @@ def main():
                   const scenario=[{name:'Complete the chapter',chapter:'chapter:one',profile:'profile:fresh',scene:'scene:a',steps:[
                     {click:'Schalter betätigen'},{click:'Nach Raum B'},{pointer:'/context/scene',equals:'scene:b'},{click:'Kapitel abschließen'},{pointer:'/state/earned/completed',equals:true}]}];
                   await w.api('metadata','',{revision:before.revision,data:{$policy:{tests:true},$scenarios:scenario}});
-                  let blocked=false;try{await w.exportSaved(p,'pending')}catch(e){blocked=e.message.includes('scenarios')}
+                  let blocked=false;try{await w.exportSaved(p,'pending')}catch(e){blocked=e.messageKey==='export.testsPending'}
                   return {blocked,same:(await w.api('document','scenes/b.json')).revision===base.revision,missing:(await w.api('fingerprint','notes/design.txt')).revision===null};
                 """)
                 assert r=={'blocked':True,'same':True,'missing':True},r

@@ -1,0 +1,20 @@
+{
+  "menu": "Spiel exportieren …",
+  "title": "Spiel exportieren",
+  "intro": "Studio prüft den gespeicherten Stand und legt eine neue spielbare Fassung an. Dein laufendes Spiel bleibt dabei unverändert.",
+  "folder": "Name des neuen Exportordners",
+  "example": "z. B. entwurf-01",
+  "destination": "Ziel:",
+  "dirty": "Speichere zuerst deine Änderungen.",
+  "run": "Prüfen und exportieren",
+  "open": "Exportiertes Spiel öffnen ↗",
+  "exists": "Dieser Ordner existiert schon oder ist nicht beschreibbar. Wähle einen neuen Namen.",
+  "invalidName": "Benutze für den Ordnernamen Buchstaben (A–Z), Zahlen, Bindestriche oder Unterstriche.",
+  "checking": "Der gespeicherte Stand wird geprüft …",
+  "done": "Dateien geprüft und exportiert: {count}.",
+  "noFolder": "Kein Exportordner eingerichtet.",
+  "editorialPending": "Die redaktionelle Freigabe für diese gespeicherte Fassung fehlt.",
+  "testsPending": "Vorgeschriebene Spielszenarien fehlen oder sind fehlgeschlagen.",
+  "missingArt": "Fehlende Medienfreigaben: {assets}",
+  "unverified": "Der Exportordner {path} konnte nicht geprüft werden. Diese Fassung nicht veröffentlichen."
+}

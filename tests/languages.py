@@ -1,0 +1,71 @@
+"""Switch Studio languages on a live draft, then save only the selected GAME language."""
+import json
+import tempfile
+from pathlib import Path
+from urllib.request import urlopen
+
+from browser import workspace
+from driver import browser, js
+from story import Editor, sample
+
+
+def main():
+    with tempfile.TemporaryDirectory(prefix='studio-languages-') as td, tempfile.TemporaryFile() as logs, browser() as cmd:
+        tmp = Path(td); root = tmp/'source'; sample(root)
+        manifest = json.loads((root/'manifest.json').read_text())
+        scene = json.loads((root/manifest['definitions']['scene:morning']).read_text())
+        key = scene['title']
+        de, en = [root/manifest['locales']['files'][tag] for tag in ('de', 'en')]
+        # Deliberately identical to a German Studio label. This text is the author's.
+        original = json.loads(de.read_text()); original[key] = 'Speichern'
+        de.write_text(json.dumps(original)); before = de.read_bytes(), en.read_bytes()
+        with workspace(root,tmp,logs) as url:
+            cmd('/url', {'url':url})
+            ed = Editor(cmd)
+            ed.wait("!document.querySelector('#launch').disabled")
+            def switch(lang): ed.click(f'[data-ui-language={lang}]')
+            def text(sel): return js(cmd,'return document.querySelector(arguments[0]).textContent',sel)
+            switch('en')
+            assert text('#save')=='Save' and text('#pageTitle')=='Speichern'
+            assert js(cmd,"return document.documentElement.lang==='en' && document.querySelector('#toggleInspector').getAttribute('aria-label')==='Show or hide properties'")
+            ed.click('#board [data-object=sissi]'); ed.click('#appearanceAction')
+            assert text('#storyTitle')=='Action for this appearance'
+            assert text('[name=mode] option[value=new]')=='Write a new dialogue'
+            ed.click('#storyCancel')
+            ed.click('.spaces [data-view=chapters]'); ed.click('#newStoryItem')
+            assert text('#storyTitle')=='Create chapter' and 'Chapter name · German' in text('#storyFields')
+            assert js(cmd,"return document.querySelector('[name=\"chapterName.de\"]').lang")== 'de'
+            ed.click('#storyCancel')
+
+            ed.click('.spaces [data-view=media]')
+            js(cmd,"const dt=new DataTransfer();dt.items.add(new File(['proof'],'proof.svg',{type:'image/svg+xml'}));const el=document.querySelector('#importFile');el.files=dt.files;el.dispatchEvent(new Event('change'));")
+            switch('de')
+            assert js(cmd,"return document.querySelector('#importFile').files[0].name")=='proof.svg'
+            ed.click('#discardFile')
+            ed.click('.spaces [data-view=texts]'); ed.click('#textLanguages [data-lang=en]')
+            field = 'textarea[data-key="'+key+'"]'
+            js(cmd,"const search=document.querySelector('#textSearch');search.value=arguments[0];search.dispatchEvent(new Event('input'));",key)
+            js(cmd,"const el=document.querySelector(arguments[0]);el.value='A different visit';el.dispatchEvent(new Event('input'));",field)
+            switch('en')
+            assert text('#state')=='Unsaved draft' and text('#localeName')=='English'
+            assert js(cmd,"return document.querySelector(arguments[0]).value",field)=='A different visit'
+            assert js(cmd,"return document.querySelector('#textLanguages [aria-current=true]').dataset.lang")== 'en'
+            assert (de.read_bytes(), en.read_bytes())==before
+            ed.click('#save')
+            assert json.loads(en.read_text())[key]=='A different visit' and de.read_bytes()==before[0]
+            ed.click('.menus details:first-child summary'); ed.click('[data-dialog=exportDialog]')
+            assert text('#exportTitle')=='Export game'
+            js(cmd,"document.querySelector('#exportName').value='?'")
+            ed.click('#exportPackage')
+            assert 'folder name' in text('#exportResult')
+            ed.click('#exportDialog .dialog-close button'); switch('de')
+            assert 'Ordnernamen' in text('#message')
+            switch('en')
+            cmd('/url',{'url':url})
+            ed.wait("!document.querySelector('#launch').disabled")
+            assert text('#save')=='Save' and text('#pageTitle')=='Speichern'
+            with urlopen(url) as fresh: assert fresh.headers['Content-Language']=='de'
+            print('PASS: personal Studio language survives reload; artwork selection and English game draft survive the switch; only the chosen game file is saved.')
+
+
+if __name__=='__main__': main()

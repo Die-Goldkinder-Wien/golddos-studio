@@ -1,3 +1,5 @@
+import {t, problem, present} from '../i18n.js';
+import {diagnosticText} from '../diagnostics.js';
 import {$} from '../display.js';
 import {StoryBook} from './book.js';
 import {ChangeSet} from './change-set.js';
@@ -15,7 +17,7 @@ export class StoryLibrary {
     const dialog = $('storyDialog');
     $('storyForm').onsubmit = event => {
       event.preventDefault();
-      if (!this.saving) this.run(() => this.submit(), 'Wird geprüft und gespeichert …');
+      if (!this.saving) this.run(() => this.submit(), t('story.checking'));
     };
     $('storyCancel').onclick = () => {if (!this.saving) dialog.close();};
     dialog.oncancel = event => {if (this.saving) event.preventDefault();};
@@ -41,7 +43,7 @@ export class StoryLibrary {
     const info = this.info;
     try {
       const book = await (this.promise ??= StoryBook.open(info));
-      if (info !== this.info) throw Error('Das Projekt wurde neu eingelesen. Bitte erneut öffnen.');
+      if (info !== this.info) throw problem('story.rescan');
       this.book = book;
       return book;
     } catch (e) { this.promise = null; throw e; }
@@ -65,33 +67,33 @@ export class StoryLibrary {
       let title, build;
       switch (kind) {
         case 'chapter':
-          title = ref ? 'Kapitel bearbeiten' : 'Kapitel anlegen';
+          title = ref ? t('story.editChapter') : t('story.addChapter');
           build = chapterForm(host, book, ref, location); break;
         case 'scene':
-          title = 'Szene bearbeiten'; build = sceneForm(host, book, ref); break;
+          title = t('story.editScene'); build = sceneForm(host, book, ref); break;
         case 'addScene':
-          title = 'Szene hinzufügen'; build = addSceneForm(host, book, ref, location); break;
+          title = t('story.addScene'); build = addSceneForm(host, book, ref, location); break;
         case 'detach':
-          title = 'Zuordnung lösen'; build = detachForm(host, book, ref, other); break;
+          title = t('story.detach'); build = detachForm(host, book, ref, other); break;
         case 'place':
-          title = ref ? 'Schauplatz bearbeiten' : 'Schauplatz anlegen';
+          title = ref ? t('story.editPlace') : t('story.addPlace');
           build = placeForm(host, book, ref); break;
         case 'figure':
-          title = ref ? 'Figurenvorlage bearbeiten' : 'Figur anlegen';
+          title = ref ? t('story.editFigure') : t('story.addFigure');
           build = figureForm(host, book, ref); break;
         case 'placeFigure':
-          title = 'Figur in Szene platzieren'; build = placementForm(host, book, chapter, scene, ref); break;
+          title = t('story.placeFigure'); build = placementForm(host, book, chapter, scene, ref); break;
         case 'promote':
-          title = 'Als wiederverwendbare Figur übernehmen'; build = promotionForm(host, book, scene, object); break;
+          title = t('story.promote'); build = promotionForm(host, book, scene, object); break;
         case 'interaction':
-          title = 'Aktion dieses Auftritts'; build = interactionForm(host, book, scene, object); break;
-        default: throw Error('Unbekannte Bearbeitung.');
+          title = t('story.interaction'); build = interactionForm(host, book, scene, object); break;
+        default: throw problem('story.unknownAction');
       }
       this.session = {book, build, chapter};
       this.formDirty = false;
       $('storyTitle').textContent = title;
       $('storyError').textContent = '';
-      $('storySubmit').textContent = kind === 'detach' ? 'Zuordnung lösen' : 'Speichern';
+      $('storySubmit').textContent = kind === 'detach' ? t('story.detach') : t('common.save');
       $('storyDialog').showModal();
       host.querySelector('input:not(:disabled), select:not(:disabled), textarea:not(:disabled)')?.focus();
     });
@@ -113,8 +115,8 @@ export class StoryLibrary {
     } catch (error) {
       const d = error.report?.diagnostics?.find(item => item.severity === 'error') ?? error.report?.diagnostics?.[0];
       errorBox.textContent = error.code === 'CONFLICT'
-        ? 'Der Stand hat sich geändert. Es wurde nichts übernommen. Schließe diesen Dialog und wähle „Projekt → Projekt neu einlesen“.'
-        : d ? `Änderung nicht übernommen: ${d.message}${d.file ? ` (${d.file}${d.pointer ?? ''})` : ''}` : error.message;
+        ? t('story.conflict')
+        : d ? t('story.rejected',{detail:diagnosticText(d)}) : error.message;
       return;
     } finally {
       this.saving = false;
@@ -122,9 +124,9 @@ export class StoryLibrary {
     }
     $('storyDialog').close();
     await this.changed({...target, chapter: target.chapter ?? chapter});
-    $('message').textContent = 'Geprüft und in der Arbeitskopie gespeichert.';
+    present($('message'),()=>t('story.saved'));
   }
 }
 
 export const isStoryView = view => Object.hasOwn(sections, view);
-export const storyTitle = view => sections[view].title;
+export const storyTitle = view => t(sections[view].title);

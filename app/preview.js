@@ -1,3 +1,4 @@
+import {problem} from './i18n.js';
 // Protocol 1 client. No Engine state is inferred from commands or HTTP writes.
 import './http-uuid.js';
 
@@ -16,7 +17,7 @@ export class Preview {
     return this.change('selectContext', project.savedRevision, context);
   }
   pair(session) {
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(session)) throw Error('Gib die Sitzungs-ID aus der Vorschau-URL ein.');
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(session)) throw problem('preview.invalidSession');
     this.close();
     this.session = session;
     this.channel = new BroadcastChannel(`golddos.preview.v1.${this.session}`);
@@ -30,7 +31,7 @@ export class Preview {
         r.engineApi.minor < project.requires.minMinor || !Array.isArray(r.capabilities) ||
         Object.entries(project.requires.capabilities).some(([id, version]) => !r.capabilities.some(c => c.id === id && c.version === version))) {
       this.update('incompatible');
-      throw new Error('Die Vorschau unterstützt die benötigte Engine-Version nicht.');
+      throw problem('preview.incompatible');
     }
     return r;
   }
@@ -51,7 +52,7 @@ export class Preview {
     else p.resolve(r);
   }
   request(operation, payload) {
-    if (!this.channel || this.pending) throw new Error('Die Vorschau ist nicht verbunden oder wartet noch auf eine Antwort.');
+    if (!this.channel || this.pending) throw problem('preview.notReady');
     const id = crypto.randomUUID();
     const message = { type: 'request', protocolVersion: 1, sessionId: this.session, requestId: id, operation, payload };
     return new Promise((resolve, reject) => {
@@ -61,7 +62,7 @@ export class Preview {
       const timeout = setTimeout(() => {
         this.pending.cleanup(); this.pending = null;
         this.update('disconnected');
-        reject(new Error('Das Spielfenster antwortet nicht. Erlaube das Öffnen des zweiten Tabs und starte die Vorschau erneut.'));
+        reject(problem('preview.timeout'));
       }, operation === 'hello' ? 5000 : 3500);
       this.pending = { id, operation, requested: payload.requestedRevision, resolve, reject,
         cleanup() { clearInterval(retry); clearTimeout(timeout); } };
@@ -69,12 +70,12 @@ export class Preview {
     });
   }
   change(operation, revision, context = {}) {
-    if (!revision || !['idle','active'].includes(this.state)) throw new Error('Prüfe zuerst die Verbindung zur Vorschau.');
+    if (!revision || !['idle','active'].includes(this.state)) throw problem('preview.checkFirst');
     return this.request(operation, { expectedRunningRevision: this.running, requestedRevision: revision, ...context });
   }
   close() {
     if (this.pending) {
-      this.pending.cleanup(); this.pending.reject(new Error('Preview session closed.')); this.pending = null;
+      this.pending.cleanup(); this.pending.reject(problem('preview.closed')); this.pending = null;
     }
     this.channel?.close(); this.channel = null;
   }

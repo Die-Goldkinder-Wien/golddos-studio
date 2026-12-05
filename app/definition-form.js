@@ -1,3 +1,5 @@
+import {t} from './i18n.js';
+import {option, labelOf} from './display.js';
 // Schema-derived leaf controls edit the very same JSON draft as the raw editor.
 // The Engine validator, not these controls, decides if the resulting document works.
 export function editableFields(schema, doc, info) {
@@ -45,9 +47,14 @@ export function definitionForm(draft, doc, info, schema, onEdit) {
     const f = fields[picker.selectedIndex];
     if (!f) return;
     const input = document.createElement(f.choices || f.spec.type === 'boolean' ? 'select' : 'input');
-    input.setAttribute('aria-label','Wert der Eigenschaft');
+    input.setAttribute('aria-label',t('files.value'));
+    input.setAttribute('data-t-aria-label','files.value');
     if (input.tagName === 'SELECT') {
-      for (const v of f.choices ?? ['true','false']) input.add(new Option(String(v),String(v)));
+      for (const v of f.choices ?? ['true','false']) {
+        const caption = f.spec.type === 'boolean' ? ()=>t(`files.${v}`)
+          : f.spec.enum ? ()=>labelOf(v) : String(v);
+        input.add(option(caption,String(v)));
+      }
     } else if (['integer','number'].includes(f.spec.type)) {
       input.type = 'number'; input.step = f.spec.type === 'integer' ? '1' : 'any'; input.required = true;
       if (f.spec.minimum !== undefined) input.min = f.spec.minimum;

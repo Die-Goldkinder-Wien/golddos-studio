@@ -13,7 +13,7 @@ function respond(mixed $value): never {
     header('Content-Type: application/json; charset=utf-8'); echo json($value); exit;
 }
 function serveFile(string $f,string $name,bool $content=false): never {
-    demand(is_file($f),'NOT_FOUND','Resource not found.',404,$name);
+    demand(is_file($f),'NOT_FOUND','server.resourceMissing',404,$name);
     $ext=strtolower(pathinfo($name,PATHINFO_EXTENSION));
     $type=['html'=>'text/html','js'=>'text/javascript','mjs'=>'text/javascript','css'=>'text/css','json'=>'application/json',
         'svg'=>'image/svg+xml','png'=>'image/png','jpg'=>'image/jpeg','jpeg'=>'image/jpeg','gif'=>'image/gif','webp'=>'image/webp',
@@ -27,10 +27,10 @@ function serveFile(string $f,string $name,bool $content=false): never {
 }
 function body(): array {
     $raw=file_get_contents('php://input',false,null,0,24*1024*1024+1);
-    demand(strlen($raw)<=24*1024*1024,'BODY_LIMIT','Request too large.',413);
+    demand(strlen($raw)<=24*1024*1024,'BODY_LIMIT','server.requestSize',413);
     try { $v=json_decode($raw,true,512,JSON_THROW_ON_ERROR); }
-    catch (\JsonException) { throw new Problem('BAD_JSON','Invalid request JSON.'); }
-    demand(is_array($v),'BAD_JSON','Expected a JSON request.'); return $v;
+    catch (\JsonException) { throw new Problem('BAD_JSON','server.invalidJson'); }
+    demand(is_array($v),'BAD_JSON','server.expectedJson'); return $v;
 }
 function settings(bool $hosted): array {
     if (!$hosted) return [
@@ -38,12 +38,13 @@ function settings(bool $hosted): array {
         'export'=>getenv('GOLDDOS_EXPORT_DIR') ?: null, 'cache'=>getenv('GOLDDOS_CACHE') ?: null,
     ];
     $file=dirname(__DIR__).'/studio.config.php';
-    demand(is_readable($file),'CONFIG','studio.config.example.php als studio.config.php neben index.php speichern und die Pfade eintragen.',503);
+    demand(is_readable($file),'CONFIG','server.configMissing',503);
     $config=require $file;
-    demand(is_array($config),'CONFIG','studio.config.php muss ein Array mit Dateisystempfaden zurückgeben.',503);
+    demand(is_array($config),'CONFIG','server.configArray',503);
     foreach (['project','engine','export','cache'] as $key) {
-        demand(!isset($config[$key]) || (is_string($config[$key]) && str_starts_with($config[$key],'/')),
-            'CONFIG',"studio.config.php: Für „{$key}“ einen absoluten Dateisystempfad angeben.",503);
+        if (isset($config[$key]) && !(is_string($config[$key]) && str_starts_with($config[$key],'/'))) {
+            throw new Problem('CONFIG','server.configPath',503,'',['key'=>$key]);
+        }
     }
     return $config;
 }
@@ -52,33 +53,44 @@ try {
     header('Cache-Control: no-store'); header('X-Content-Type-Options: nosniff');
     $route=$studioRoute ?? rawurldecode(parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH));
     $method=$_SERVER['REQUEST_METHOD'];
+    if ($method==='GET' && $route==='/' && in_array($_GET['ui']??null,['de','en'],true)) {
+        // Also works on the setup screen, before a project is configured.
+        setcookie('golddos_studio_ui',$_GET['ui'],['expires'=>time()+31536000,
+            'path'=>parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH),'samesite'=>'Lax']);
+        $query=$_GET; unset($query['ui']);
+        header('Location: ./'.($query?'?'.http_build_query($query):''),true,303);
+        exit;
+    }
+    if ($method==='GET' && preg_match('~^/locales/(de|en)\.json$~D',$route,$match)) {
+        respond(uiBundle($match[1]));
+    }
     $config=settings(isset($studioRoute));
-    demand(!empty($config['project']),'NO_PROJECT','Content-Projekt fehlt: Projektpfad in studio.config.php eintragen oder php studio.php PROJECT verwenden.');
+    demand(!empty($config['project']),'NO_PROJECT','server.projectMissing');
     $w=new Workspace($config['project']);
     $enginePath=$config['engine'] ?? null;
     $engine=$enginePath ? realpath($enginePath) : '';
     demand(!$enginePath || ($engine && is_file("$engine/web/contracts/validate.js") && is_file("$engine/dev/index.html")),
-        'ENGINE_PATH','Der Engine-Pfad muss auf eine lesbare Installation mit web/ und dev/ zeigen.');
+        'ENGINE_PATH','server.enginePath');
     $cache=absoluteTarget(($config['cache'] ?? sys_get_temp_dir().'/golddos-php').'/'.hash('sha256',$w->root.'|'.$engine));
     $exportDir=$config['export'] ?? null;
     if (isset($studioRoute) && !empty($_SERVER['DOCUMENT_ROOT']) && ($public=realpath($_SERVER['DOCUMENT_ROOT']))) {
         demand(!within($w->root,$public) && !within($public,$w->root) && !within($cache,$public) && (!$exportDir || !within(absoluteTarget($exportDir),$public)),
-            'CONFIG','Projekt, Cache und Export außerhalb des DocumentRoot ablegen. Studio liefert diese Daten über index.php aus.',503);
+            'CONFIG','server.outsideWebRoot',503);
     }
     demand(!within($w->root,dirname(__DIR__)) && !within(dirname(__DIR__),$w->root) && (!$engine || (!within($w->root,$engine) && !within($engine,$w->root))),
-        'SOURCE_OVERLAP','Select an editable project separate from the Studio and Engine installations.');
-    demand(!within($cache,$w->root) && !within($cache,dirname(__DIR__)) && (!$engine || !within($cache,$engine)),'CACHE_PATH','Use a separate workspace cache.');
+        'SOURCE_OVERLAP','server.sourceOverlap');
+    demand(!within($cache,$w->root) && !within($cache,dirname(__DIR__)) && (!$engine || !within($cache,$engine)),'CACHE_PATH','server.cachePath');
     $s=new Store($cache); $p=new Project($w,$s,$engine,$exportDir);
     $path=$_GET['path']??'';
     if ($method==='GET') {
         if ($engine && preg_match('~^/release-test/([a-zA-Z0-9][a-zA-Z0-9_-]{0,79})/(.*)$~D',$route,$m)) {
             $parent=$p->exportDir?realpath($p->exportDir):false;
             $folder=$parent?"$parent/{$m[1]}/content":'';
-            demand($parent && realpath($folder)===$folder && is_file("$folder/manifest.json"),'NOT_FOUND','No staged release.',404);
+            demand($parent && realpath($folder)===$folder && is_file("$folder/manifest.json"),'NOT_FOUND','server.noRelease',404);
             $name=$m[2]?:'index.html'; Workspace::relative($name);
             if (str_starts_with($name,'content/')) serveFile((new Workspace($folder))->path(substr($name,8)),$name,true);
-            demand($name==='index.html'||preg_match('~^(engine|contracts|vendor)/~',$name),'NOT_FOUND','No such runtime resource.',404);
-            $f=realpath("$engine/web/$name");demand($f && within($f,"$engine/web"),'NOT_FOUND','Missing runtime resource.',404);
+            demand($name==='index.html'||preg_match('~^(engine|contracts|vendor)/~',$name),'NOT_FOUND','server.noRuntime',404);
+            $f=realpath("$engine/web/$name");demand($f && within($f,"$engine/web"),'NOT_FOUND','server.runtimeMissing',404);
             serveFile($f,$name);
         }
         if ($route==='/api/project') { $s->locked(fn()=>$p->recover()); respond(['name'=>basename($w->root),'project'=>is_file($w->path('manifest.json'))||is_file("$cache/recognised"),
@@ -101,7 +113,7 @@ try {
             usort($rows,fn($a,$b)=>$b['time']<=>$a['time']); respond($rows);
         }
         if ($route==='/api/git-status') {
-            if (!file_exists($w->root.'/.git')) respond(['status'=>'Ordinary directory; no Git repository.']);
+            if (!file_exists($w->root.'/.git')) respond(['status'=>ui('server.noGit'),'repository'=>false]);
             $proc=proc_open(['git','--no-optional-locks','-C',$w->root,'status','--short','--branch'],[1=>['pipe','w'],2=>['pipe','w']],$pipes);
             $status=stream_get_contents($pipes[1]); fclose($pipes[1]); $err=stream_get_contents($pipes[2]); fclose($pipes[2]);
             respond(['status'=>proc_close($proc)===0?$status:$err]);
@@ -109,10 +121,10 @@ try {
         if (preg_match('~^/(candidate|dev/published)/([0-9a-f]{32,64})/(.+)$~D',$route,$m)) {
             $c=$s->record($m[1]==='candidate'?'candidates':'published',$m[2]);
             $id=$m[3]==='manifest.json' && isset($_GET['source'])?$c['original']:($c['files'][$m[3]]??null);
-            demand($id!==null,'NOT_FOUND','Resource not in this revision.',404,$m[3]); serveFile($s->blob($id),$m[3],true);
+            demand($id!==null,'NOT_FOUND','server.notInRevision',404,$m[3]); serveFile($s->blob($id),$m[3],true);
         }
         if ($route==='/dev/config.json') {
-            demand(is_file("$cache/active.json"),'NO_PREVIEW','No saved preview revision.',404);
+            demand(is_file("$cache/active.json"),'NO_PREVIEW','server.noPreview',404);
             $active=json_decode(file_get_contents("$cache/active.json"),true);
             $https=!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS'])!=='off';
             respond($active+['allowedOrigins'=>[($https?'https':'http').'://'.$_SERVER['HTTP_HOST']]]);
@@ -123,10 +135,13 @@ try {
         }
         if ($engine && preg_match('~^/(web/(?:engine|contracts|vendor)/.+|dev/(?:bridge\.js|preview\.js|contracts/preview-v1\.json))$~D',$route,$m)) {
             Workspace::relative($m[1]); $f=realpath("$engine/{$m[1]}");
-            demand($f && within($f,$engine),'NOT_FOUND','Engine module not installed.',404); serveFile($f,$m[1]);
+            demand($f && within($f,$engine),'NOT_FOUND','server.noModule',404); serveFile($f,$m[1]);
         }
         if ($route==='/' || preg_match('~^/(?:[\w-]+\.(?:js|html|css)|story/[\w-]+\.js)$~D',$route)) {
-            $name=$route==='/'?'index.html':substr($route,1); serveFile(dirname(__DIR__)."/app/$name",$name);
+            $name=$route==='/'?'index.html':substr($route,1);
+            $file=dirname(__DIR__)."/app/$name";
+            if (is_file($file) && str_ends_with($name,'.html')) servePage($file);
+            serveFile($file,$name);
         }
     }
     if ($method==='POST') {
@@ -150,23 +165,26 @@ try {
             }
             if ($route==='/api/metadata') {
                 $f=$w->path('.golddos-studio.json',true);
-                demand((is_file($f)?hash_file('sha256',$f):null)===($b['revision']??null),'CONFLICT','Review notes changed on disk.',409);
-                $raw=json((object)$b['data'])."\n"; demand(strlen($raw)<=4194304,'META_LIMIT','Metadata too large.',413);
+                demand((is_file($f)?hash_file('sha256',$f):null)===($b['revision']??null),'CONFLICT','server.notesChanged',409);
+                $raw=json((object)$b['data'])."\n"; demand(strlen($raw)<=4194304,'META_LIMIT','server.metadataLimit',413);
                 putAtomic($f,$raw); return ['revision'=>hash('sha256',$raw),'data'=>(object)$b['data']];
             }
-            throw new Problem('NOT_FOUND','Unknown Studio operation.',404);
+            throw new Problem('NOT_FOUND','server.unknownOperation',404);
         });
         respond($result);
     }
-    throw new Problem('NOT_FOUND','Unknown Studio operation.',404);
+    throw new Problem('NOT_FOUND','server.unknownOperation',404);
 } catch (\Throwable $e) {
     http_response_code($e instanceof Problem?$e->status:500);
     if (isset($studioRoute) && $studioRoute === '/') {
         header('Content-Type: text/html; charset=utf-8');
-        echo '<!doctype html><html lang="de"><meta charset="utf-8"><title>GoldDOS Studio</title><h1>GoldDOS Studio einrichten</h1><p>',
-            htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-            '</p><p>Pfade und Dateirechte auf dem Server prüfen, danach diese Seite neu laden.</p></html>';
+        echo '<!doctype html><html lang="',uiLanguage(),'"><meta charset="utf-8"><title>GoldDOS Studio</title>',
+            '<p><a lang="de" href="?ui=de">Deutsch</a> / <a lang="en" href="?ui=en">English</a></p>',
+            '<h1>',escaped(ui('server.setupTitle')),'</h1><p>',escaped($e->getMessage()),
+            '</p><p>',escaped(ui('server.setupHint')),'</p></html>';
         exit;
     }
-    respond(['error'=>['code'=>$e instanceof Problem?$e->id:'IO_ERROR','message'=>$e->getMessage(),'path'=>$e instanceof Problem?$e->file:'']]);
+    respond(['error'=>['code'=>$e instanceof Problem?$e->id:'IO_ERROR','message'=>$e->getMessage(),
+        'messageKey'=>$e instanceof Problem?$e->messageKey:null,'values'=>$e instanceof Problem?(object)$e->values:(object)[],
+        'path'=>$e instanceof Problem?$e->file:'']]);
 }

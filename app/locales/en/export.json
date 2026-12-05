@@ -1,0 +1,20 @@
+{
+  "menu": "Export game …",
+  "title": "Export game",
+  "intro": "Studio checks the saved revision and creates a new playable copy. Your current game stays as it is.",
+  "folder": "New export folder name",
+  "example": "e.g. draft-01",
+  "destination": "Destination:",
+  "dirty": "Save your changes first.",
+  "run": "Validate and export",
+  "open": "Open exported game ↗",
+  "exists": "This folder already exists or is not writable. Choose a new name.",
+  "invalidName": "Use letters (A–Z), numbers, hyphens or underscores for the folder name.",
+  "checking": "Checking the saved revision …",
+  "done": "Files checked and exported: {count}.",
+  "noFolder": "No export folder configured.",
+  "editorialPending": "Editorial approval pending for this saved revision.",
+  "testsPending": "Mandatory functional scenarios pending or failed.",
+  "missingArt": "Missing artwork approvals: {assets}",
+  "unverified": "The assembled folder {path} was not verified. Do not release it."
+}

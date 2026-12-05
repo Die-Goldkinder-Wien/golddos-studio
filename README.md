@@ -42,6 +42,14 @@ php studio.php --create "/pfad/zu/neuem-projekt"
 
 Studio arbeitet ohne Git oder Internet. Der Browser prüft Spielinhalte; PHP prüft Pfade, Dateistände und Transaktionen.
 
+## Studio-Sprache / Studio language
+
+Oben neben **Hilfe** wählst du **Deutsch** oder **English**. Studio merkt sich die Auswahl in einem Cookie dieses Browsers. Unter **Texte** wählst du unabhängig davon die **Spielsprache**. So kannst du mit deutschen Menüs einen englischen Dialog bearbeiten – auch ein ungespeicherter Entwurf bleibt beim Umschalten geöffnet.
+
+**English:** Choose **English** in the top menu. Under **Texts**, select the game language you want to edit. For a walkthrough in English, open **Help → How to use Studio**.
+
+Die Übersetzungen liegen in [`app/locales/de/`](app/locales/de/) und [`app/locales/en/`](app/locales/en/), jeweils nach Arbeitsbereich sortiert. **JSON ändern und die Seite neu laden genügt.** Ein Beispiel und die Dateiübersicht stehen [direkt bei den Sprachdateien](app/locales/README.md).
+
 ## Die ersten fünf Minuten
 
 1. **Szenen:** Ein gültiges Spiel öffnet mit seiner ersten Szene. Wähle eine Figur im Bild oder in der Objektliste darunter. Rechts erscheinen ihre Position und ihre Medien. Ziehe die Figur im Bild oder ändere die Koordinaten. Die Szenenfläche ist ein statisches Layout mit Kulisse und Grundbildern; Bewegung, Spielregeln und Interaktionen siehst du über **Szene spielen**.
@@ -87,12 +95,14 @@ Vertragsbasis: `golddos-engine/main` bei `ec55d6beb926d765c71ad9f975cef0e63afb3b
 ```sh
 export GOLDDOS_ENGINE="/pfad/zur/engine"
 php tests/storage.php
+php tests/locales.php
 python3 tests/startup.py
 python3 tests/browser.py
 python3 tests/workflows.py
 python3 tests/assets.py
 python3 tests/design.py
 python3 tests/story.py  # benötigt eine Engine mit Schema 1.9
+python3 tests/languages.py  # Studio-Sprache wechseln, Spieltext-Entwurf behalten (Schema 1.9)
 ```
 
 Nur die optionalen Browser-/CI-Tests benötigen Python 3 (Standardbibliothek) und einen nativen WebDriver. Standard: Firefox/`geckodriver` (`GECKODRIVER`). Alternativ `STUDIO_BROWSER=chromium` mit `CHROMEDRIVER`, optional `CHROME_BINARY`, oder `STUDIO_BROWSER=webkit` mit `WEBKITDRIVER`/WebKitGTK MiniBrowser. Die Tests arbeiten mit temporären Kopien; keine Schreibvorgänge am Engine-Checkout. Browser und Driver werden nicht mit Studio gestartet.

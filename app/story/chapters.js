@@ -1,7 +1,8 @@
+import {t, problem} from '../i18n.js';
 import {required} from './change-set.js';
 
 function assertMember(chapter, ref) {
-  if (!chapter.scenes.includes(ref)) throw Error('Diese Szene gehört nicht zum gewählten Kapitel.');
+  if (!chapter.scenes.includes(ref)) throw problem('chapters.notMember');
 }
 
 function ensureProfile(tx, chapterRef, sceneRef) {
@@ -33,7 +34,7 @@ function setChapterName(tx, ref, titles) {
 }
 
 export function editScene(tx, ref, {titles, location, onEnter}) {
-  if (tx.doc(location).kind !== 'location') throw Error('Wähle einen Schauplatz.');
+  if (tx.doc(location).kind !== 'location') throw problem('chapters.choosePlace');
   const scene = tx.update(ref);
   scene.title = tx.text(ref, 'title', titles, scene.title);
   scene.location = location;
@@ -48,9 +49,9 @@ export function addScene(tx, chapterRef, choice) {
   const chapter = tx.update(chapterRef);
   let scene = choice.existing;
   if (scene) {
-    if (tx.doc(scene).kind !== 'scene' || chapter.scenes.includes(scene)) throw Error('Diese Szene kann nicht erneut zugewiesen werden.');
+    if (tx.doc(scene).kind !== 'scene' || chapter.scenes.includes(scene)) throw problem('chapters.alreadyAssigned');
   } else {
-    scene = tx.create('scene', required(choice.titles[tx.book.language], 'Szenenname'), {objects: []});
+    scene = tx.create('scene', required(choice.titles[tx.book.language], t('chapters.sceneName')), {objects: []});
     editScene(tx, scene, choice);
   }
   chapter.scenes.push(scene);
@@ -59,7 +60,7 @@ export function addScene(tx, chapterRef, choice) {
 }
 
 export function createChapter(tx, {titles, choice}) {
-  const ref = tx.create('chapter', required(titles[tx.book.language], 'Kapitelname'), {scenes: [], profiles: [], flags: {}});
+  const ref = tx.create('chapter', required(titles[tx.book.language], t('chapters.name')), {scenes: [], profiles: [], flags: {}});
   setChapterName(tx, ref, titles);
   tx.update(tx.manifest.entryGame).chapters.push(ref);
   const target = addScene(tx, ref, choice);
@@ -82,7 +83,7 @@ export function editChapter(tx, ref, {titles, entryScene, first, flags, accessib
   if (accessible !== undefined && accessible !== (chapter.playerAccessible ?? true)) chapter.playerAccessible = accessible;
   if (nextChapter !== undefined && nextChapter !== (chapter.completion?.nextChapter ?? '')) {
     if (nextChapter) {
-      if (!tx.book.game.chapters.includes(nextChapter)) throw Error('Wähle ein Kapitel dieses Spiels.');
+      if (!tx.book.game.chapters.includes(nextChapter)) throw problem('chapters.chooseChapter');
       (chapter.completion ??= {mode: 'explicit'}).nextChapter = nextChapter;
     } else delete chapter.completion.nextChapter;
   }
@@ -92,7 +93,7 @@ export function editChapter(tx, ref, {titles, entryScene, first, flags, accessib
 export function detachScene(tx, ref, scene) {
   const chapter = tx.update(ref);
   assertMember(chapter, scene);
-  if (scene === chapter.entryScene) throw Error('Wähle zuerst eine andere Startszene für dieses Kapitel.');
+  if (scene === chapter.entryScene) throw problem('chapters.changeEntry');
   chapter.scenes = chapter.scenes.filter(s => s !== scene);
   chapter.profiles = chapter.profiles.filter(p => tx.doc(p).scene !== scene);
   // The scene and profiles remain registered. The Engine checks incoming exits.

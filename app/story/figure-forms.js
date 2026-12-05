@@ -1,3 +1,4 @@
+import {t, problem} from '../i18n.js';
 import {node, pretty} from '../display.js';
 import {slug} from './change-set.js';
 import {saveFigure, placeFigure, promoteFigure} from './figures.js';
@@ -7,11 +8,11 @@ import {action, choices, group, input, mediaChoices, optional, sceneUses, select
 function animationFields(parent, book, sprite) {
   const animations = choices(book, book.refs('animation'));
   if (!animations.length) return () => undefined;
-  const section = optional(parent, 'Animationszustände');
+  const section = optional(parent, t('figures.states'));
   const states = new Map();
   const list = node('div');
   section.append(list);
-  const first = select(section, 'initialState', 'Startzustand', [['', 'Keiner']]);
+  const first = select(section, 'initialState', t('figures.initialState'), [['', t('figures.noState')]]);
   function add(id, ref) {
     states.set(id, select(list, `animation.${id}`, pretty(id), animations, ref));
     const old = first.value;
@@ -20,8 +21,8 @@ function animationFields(parent, book, sprite) {
   }
   for (const [id, ref] of Object.entries(sprite?.states ?? {})) add(id, ref);
   if (sprite) first.value = sprite.initial;
-  const name = input(section, 'stateName', 'Neuer Zustand (z. B. Winken)', '', {required: false});
-  section.append(action('Zustand hinzufügen', () => {
+  const name = input(section, 'stateName', t('figures.newState'), '', {required: false});
+  section.append(action(t('figures.addState'), () => {
     if (!name.value.trim()) {name.focus(); return;}
     const id = slug(name.value);
     if (!states.has(id)) add(id, animations[0][0]);
@@ -29,51 +30,51 @@ function animationFields(parent, book, sprite) {
     name.value = '';
   }));
   return () => {
-    if (name.value.trim()) throw Error('Übernimm den neuen Zustand mit „Zustand hinzufügen“.');
+    if (name.value.trim()) throw problem('figures.confirmState');
     return states.size ? {...sprite, initial: first.value, states: Object.fromEntries([...states].map(([id, field]) => [id, field.value]))} : undefined;
   };
 }
 
 export function figureForm(parent, book, ref) {
   const template = ref && book.get(ref).template;
-  if (!book.images().length) throw Error('Eine Figur benötigt ein registriertes Bild.');
-  if (ref) parent.append(node('p', 'Du bearbeitest die gemeinsame Vorlage. Lokale Abweichungen einzelner Auftritte bleiben erhalten.', 'subtle'));
-  const name = input(parent, 'figureName', 'Name der Figur in Studio', ref ? book.name(ref) : '');
-  const art = select(parent, 'asset', 'Grundbild', mediaChoices(book, book.images()), template?.asset);
+  if (!book.images().length) throw problem('figures.requiresImage');
+  if (ref) parent.append(node('p', t('figures.sharedHint'), 'subtle'));
+  const name = input(parent, 'figureName', t('figures.studioName'), ref ? book.name(ref) : '');
+  const art = select(parent, 'asset', t('scene.baseImage'), mediaChoices(book, book.images()), template?.asset);
   const size = node('div', null, 'form-grid');
   parent.append(size);
-  const w = input(size, 'width', 'Breite', template?.width ?? 80, {type: 'number'});
-  const h = input(size, 'height', 'Höhe', template?.height ?? 140, {type: 'number'});
+  const w = input(size, 'width', t('common.width'), template?.width ?? 80, {type: 'number'});
+  const h = input(size, 'height', t('common.height'), template?.height ?? 140, {type: 'number'});
   const sprite = template?.model ? () => undefined : animationFields(parent, book, template?.sprite);
   const speaker = ref && book.speakerOf(ref);
   let speakerNames;
   if (speaker) {
-    const section = optional(parent, 'Name im Gespräch');
-    section.append(node('p', 'Dieser Name gilt in allen Gesprächen mit derselben Sprechrolle.', 'subtle'));
-    speakerNames = words(section, book, 'speakerName', 'Sprechername', {key: book.get(speaker).name});
+    const section = optional(parent, t('figures.dialogueName'));
+    section.append(node('p', t('figures.speakerHint'), 'subtle'));
+    speakerNames = words(section, book, 'speakerName', t('figures.speakerName'), {key: book.get(speaker).name});
   }
   return tx => saveFigure(tx, ref, {name: name.value, asset: art.value, width: w.value, height: h.value, sprite: sprite(), speakerNames: speakerNames?.()});
 }
 
 export function promotionForm(parent, book, scene, id) {
   sceneUses(parent, book, scene);
-  parent.append(node('p', `Grundbild, Größe und Animationen von „${pretty(id)}“ werden wiederverwendbar. Position und Aktionen dieses Auftritts bleiben erhalten.`));
-  const name = input(parent, 'figureName', 'Name der neuen Vorlage', pretty(id));
+  parent.append(node('p', t('figures.promoteHint',{name:pretty(id)})));
+  const name = input(parent, 'figureName', t('figures.templateName'), pretty(id));
   return tx => promoteFigure(tx, scene, id, name.value);
 }
 
 export function placementForm(parent, book, chapter, scene, figure) {
   const characters = book.characters();
-  if (!characters.length) throw Error('Lege zuerst unter „Figuren“ eine Vorlage an oder übernimm eine Figur aus einer vorhandenen Szene.');
-  const actor = select(parent, 'figure', 'Figurenvorlage', choices(book, characters), figure);
+  if (!characters.length) throw problem('figures.noTemplates');
+  const actor = select(parent, 'figure', t('figures.template'), choices(book, characters), figure);
   const visits = book.game.chapters.flatMap(c => book.get(c).scenes.map(s => [
     JSON.stringify([c, s]), `${book.name(c)} › ${book.name(s)}`
   ]));
-  const target = select(parent, 'visit', 'Szene für diesen Auftritt', visits, JSON.stringify([chapter, scene]));
+  const target = select(parent, 'visit', t('figures.visit'), visits, JSON.stringify([chapter, scene]));
   const usage = node('div'); parent.append(usage);
   const showUsage = () => {usage.replaceChildren(); sceneUses(usage, book, JSON.parse(target.value)[1]);};
   target.onchange = showUsage; showUsage();
-  parent.append(node('small', 'Die Figur erscheint mittig in der Szene. Anschließend kannst du sie verschieben und ihre Aktion festlegen.'));
+  parent.append(node('small', t('figures.placementHint')));
   return tx => {
     const [ch, sc] = JSON.parse(target.value);
     return {...placeFigure(tx, sc, actor.value), chapter: ch};
@@ -87,34 +88,35 @@ export function interactionForm(parent, book, scene, id) {
   const current = obj.action ?? template?.action;
   const currentDialogue = current?.type === 'core:dialogue' ? current.params.dialogue : null;
   const currentText = current?.type === 'core:feedback' ? current.params.text : null;
-  const describe = currentDialogue ? `Dialog „${book.name(currentDialogue)}“` : currentText ? `„${book.table()[currentText]}“`
-    : current?.params.event ? `Ereignis „${book.name(current.params.event)}“`
-    : current?.params.scene ? `Wechsel nach „${book.name(current.params.scene)}“` : current?.type ?? 'Keine';
-  parent.append(node('p', `Aktuell beim Anklicken: ${describe}${obj.entity && !obj.action ? ' (aus der Vorlage)' : ''}.`, 'subtle'));
+  const describe = currentDialogue ? t('dialogue.currentDialogue',{name:book.name(currentDialogue)})
+    : currentText ? t('dialogue.currentMessage',{text:book.table()[currentText]})
+    : current?.params.event ? t('dialogue.currentEvent',{name:book.name(current.params.event)})
+    : current?.params.scene ? t('dialogue.currentTransition',{name:book.name(current.params.scene)}) : current?.type ?? t('common.none');
+  parent.append(node('p', t(obj.entity && !obj.action ? 'dialogue.inherited' : 'dialogue.current',{action:describe}), 'subtle'));
   const labelKey = obj.label ?? template?.label;
-  const labels = words(optional(parent, 'Beschriftung im Spiel'), book, 'actionLabel', 'Aktionsbeschriftung', {key: labelKey});
+  const labels = words(optional(parent, t('dialogue.inGameLabel')), book, 'actionLabel', t('dialogue.actionLabel'), {key: labelKey});
   const modes = [];
-  if (book.supports('dialogue')) modes.push(['new', 'Eigenen Dialog schreiben']);
-  if (book.refs('dialogue').length) modes.push(['existing', 'Vorhandenen Dialog zuweisen']);
-  if (book.info.capabilities.some(c => c.id === 'core:feedback')) modes.push(['feedback', 'Kurze Meldung anzeigen']);
-  if (book.refs('event').length) modes.push(['event', 'Ereignis auslösen']);
-  if (book.exitsFrom(scene).length) modes.push(['transition', 'Zu einer Szene wechseln']);
-  if (obj.entity) modes.push(['inherit', 'Aktion der Vorlage verwenden']);
-  if (!modes.length) throw Error('Dieses Projektschema unterstützt keine Dialoge oder Kurzmeldungen.');
-  const mode = select(parent, 'mode', 'Neue Aktion für diesen Auftritt', modes);
+  if (book.supports('dialogue')) modes.push(['new', t('dialogue.new')]);
+  if (book.refs('dialogue').length) modes.push(['existing', t('dialogue.existing')]);
+  if (book.info.capabilities.some(c => c.id === 'core:feedback')) modes.push(['feedback', t('dialogue.feedback')]);
+  if (book.refs('event').length) modes.push(['event', t('dialogue.event')]);
+  if (book.exitsFrom(scene).length) modes.push(['transition', t('dialogue.transition')]);
+  if (obj.entity) modes.push(['inherit', t('dialogue.inherit')]);
+  if (!modes.length) throw problem('dialogue.unsupported');
+  const mode = select(parent, 'mode', t('dialogue.mode'), modes);
   const fresh = group(parent);
   const assignedSpeaker = obj.sprite?.speaker ?? (obj.entity && book.speakerOf(obj.entity));
-  const speaker = select(fresh, 'speaker', 'Wer spricht?', [['', 'Diese Figur'], ...choices(book, book.refs('speaker'))], assignedSpeaker);
-  fresh.append(node('small', 'Jede Zeile ist ein Gesprächsschritt. Im Spiel geht es mit „Weiter“ zur nächsten Zeile.'));
-  const lines = words(fresh, book, 'line', 'Dialogtext', {multiline: true});
+  const speaker = select(fresh, 'speaker', t('dialogue.speaker'), [['', t('dialogue.thisFigure')], ...choices(book, book.refs('speaker'))], assignedSpeaker);
+  fresh.append(node('small', t('dialogue.lineHint')));
+  const lines = words(fresh, book, 'line', t('dialogue.lines'), {multiline: true});
   const reuse = group(parent);
-  const dialogue = select(reuse, 'dialogue', 'Gespräch', choices(book, book.refs('dialogue')), currentDialogue);
+  const dialogue = select(reuse, 'dialogue', t('dialogue.conversation'), choices(book, book.refs('dialogue')), currentDialogue);
   const short = group(parent);
-  const message = words(short, book, 'message', 'Wortlaut', {key: currentText, multiline: true});
+  const message = words(short, book, 'message', t('dialogue.message'), {key: currentText, multiline: true});
   const evt = group(parent);
-  const event = select(evt, 'event', 'Ereignis', choices(book, book.refs('event')), current?.params.event);
+  const event = select(evt, 'event', t('dialogue.selectEvent'), choices(book, book.refs('event')), current?.params.event);
   const exit = group(parent);
-  const destination = select(exit, 'destination', 'Zielszene', choices(book, book.exitsFrom(scene)), current?.params.scene);
+  const destination = select(exit, 'destination', t('dialogue.destination'), choices(book, book.exitsFrom(scene)), current?.params.scene);
   const change = () => {
     toggleGroup(fresh, mode.value === 'new');
     toggleGroup(reuse, mode.value === 'existing');

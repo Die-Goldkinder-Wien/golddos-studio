@@ -1,5 +1,7 @@
+import {t, present, setUiLanguage, uiLanguage, problem, errorText} from './i18n.js';
 import { Draft } from './draft.js';
-import { Authoring, showReport, diagnosticText } from './authoring.js';
+import { Authoring, showReport } from './authoring.js';
+import {diagnosticText} from './diagnostics.js';
 import { Preview } from './preview.js';
 import { Production } from './production.js';
 import { api, inspect, checkDraft, liveDraft, saveDraft } from './workflow.js';
@@ -28,7 +30,11 @@ async function updateProject(info) {
 
 function render() {
   $('appframe').setAttribute('aria-busy',String(busy));
-  $('path').textContent = draft?.base.path ?? 'Keine Datei geöffnet';
+  for (const button of $('uiLanguages').children) {
+    button.disabled=busy;
+    button.setAttribute('aria-pressed',String(button.dataset.uiLanguage===uiLanguage));
+  }
+  $('path').textContent = draft?.base.path ?? t('common.noFile');
   const project = authoring.info;
   const file=!!$('importFile').files.length,mediaPending=file||production.noteDirty;
   for(const button of document.querySelectorAll('.spaces [data-view],.menus [data-view]')){
@@ -41,10 +47,10 @@ function render() {
   for(const id of ['editThisScene','addAppearance','appearanceAction','promoteObject']){
     const unavailable=id==='addAppearance'&&!project?.characterTemplates;
     $(id).disabled=busy||!!unsaved||!!draft?.external||!project?.savedRevision||unavailable;
-    $(id).title=unsaved?'Speichere zuerst deinen Entwurf.':unavailable?'Dieses Projektschema kennt noch keine Figurenvorlagen.':'';
+    $(id).title=unsaved?t('common.saveDraftFirst'):unavailable?t('scene.noTemplates'):'';
   }
   $('storyRecord').inert=$('storyList').inert=busy;
-  $('state').textContent = busy?task:draft?.external?'Datei geändert':draft?.dirty?'Entwurf ungespeichert':mediaPending?'Medium ungespeichert':project?.readOnly?'Schreibgeschützt':project?'Gespeichert':'Wird geöffnet …';
+  $('state').textContent = busy?task:draft?.external?t('shell.fileChanged'):draft?.dirty?t('shell.unsavedDraft'):mediaPending?t('shell.unsavedMedia'):project?.readOnly?t('shell.readOnly'):project?t('common.saved'):t('common.opening');
   $('state').dataset.tone=draft?.external?'error':unsaved?'dirty':'saved';
   $('replaceAsset').disabled=busy||!file||!!draft?.dirty||!production.current();
   $('importFile').disabled=busy||!!draft?.dirty||!!project?.readOnly||production.noteDirty;
@@ -63,15 +69,15 @@ function render() {
   $('validate').disabled = busy || project?.mode !== 'project';
   $('openDefinition').disabled = busy || !$('definitions').value;
   $('launch').disabled = busy || !!unsaved || !project?.savedRevision || !$('profile').value;
-  $('launch').title=unsaved?'Speichere zuerst deinen Entwurf.':$('profile').value?'Gespeicherte Szene im eigenen Tab spielen.':'Für diese Szene ist kein direkter Einstieg verfügbar.';
-  $('boardHint').textContent=unsaved?'Speichere deine Änderung, um sie im Spiel zu sehen.':
-    bench?.entry&&!$('profile').value?'Diese Szene hat keinen direkten Spieleinstieg.':'Objekt im Bild auswählen, um es zu bearbeiten.';
+  $('launch').title=unsaved?t('common.saveDraftFirst'):$('profile').value?t('scene.playSaved'):t('scene.noEntry');
+  $('boardHint').textContent=unsaved?t('scene.saveToPlay'):
+    bench?.entry&&!$('profile').value?t('scene.noEntry'):t('scene.selectToEdit');
   $('enter').disabled = $('launch').disabled || !['active','idle'].includes(preview.state);
   $('refreshPreview').disabled = $('resetPreview').disabled = busy || preview.state !== 'active' || !project?.savedRevision;
   $('statusPreview').disabled = busy || !preview.channel;
   $('previewState').textContent = [labelOf(preview.state), preview.context?.chapter, preview.context?.scene].filter(Boolean).join(' · ');
   $('runningRevision').textContent = preview.running ?? '–';
-  $('runningLabel').textContent = preview.state === 'disconnected' ? 'Zuletzt bestätigt' : 'Laufende Fassung';
+  $('runningLabel').textContent = preview.state === 'disconnected' ? t('preview.confirmed') : t('preview.running');
   $('check').disabled = $('reload').disabled = $('editor').disabled = busy || !draft;
   $('accept').disabled = busy;
   $('up').disabled = busy || !folder;
@@ -87,24 +93,24 @@ function render() {
   for(const id of ['posX','posY'])$(id).disabled=busy||!!project?.readOnly||!!draft?.external;
 }
 
-async function run(action,description='Bitte warten …') {
+async function run(action,description=t('shell.wait'),{keepNotice=false}={}) {
   if (busy) return;
   busy = true;task=description;
-  $('message').textContent = '';$('message').dataset.tone='';
+  if (!keepNotice) { $('message').textContent=''; $('message').dataset.tone=''; }
   render();
   try { await action(); }
   catch (error) {
-    const message=error.code==='CONFLICT'?'Die Datei wurde inzwischen geändert. Dein Entwurf ist erhalten.':
-      error.code==='EXPORT_EXISTS'?'Dieser Ordner existiert schon oder ist nicht beschreibbar. Wähle einen neuen Namen.':
-      error.report?'Die Prüfung hat ein Problem gefunden. Öffne „Projekt → Prüfbericht“ für die betroffene Datei.':error.message;
-    $('message').dataset.tone='error';$('message').textContent=message;
-    if($('exportDialog').open)$('exportResult').textContent=message;
-    if (error.report) showReport(error.report, 'Entwurf');
+    const message=()=>error.code==='CONFLICT'?t('shell.conflict'):
+      error.code==='EXPORT_EXISTS'?t('export.exists'):
+      error.report?t('shell.validationFailed'):errorText(error);
+    $('message').dataset.tone='error';present($('message'),message);
+    if($('exportDialog').open)present($('exportResult'),message);
+    if (error.report) showReport(error.report, () => t('common.draft'));
   } finally { busy = false; render(); }
 }
 
 const backStack=[];
-const canDiscard = () => !draft?.dirty || window.confirm('Ungespeicherte Änderungen an „'+draft.base.path+'“ verwerfen? Mit „Abbrechen“ bleibst du im Entwurf.');
+const canDiscard = () => !draft?.dirty || window.confirm(t('shell.discardDraft',{path:draft.base.path}));
 async function openFile(path,remember=true) {
     if (canDiscard()) {
     const next=new Draft(await api('document',path));
@@ -119,7 +125,7 @@ async function openFile(path,remember=true) {
     if(path==='manifest.json'&&authoring.info?.schemaSets){
       try{
         const m=JSON.parse(next.text);
-        if(!authoring.info.schemaSets.includes(m.schemaSet))$('message').textContent=`Schema ${m.schemaSet} wird nicht unterstützt. Installiert: ${authoring.info.schemaSets.join(', ')}.`;
+        if(!authoring.info.schemaSets.includes(m.schemaSet))present($('message'),()=>t('shell.unsupportedSchema',{schema:m.schemaSet,installed:authoring.info.schemaSets.join(', ')}));
       }catch{/* malformed input remains visible for repair */}
     }
     return true;
@@ -162,13 +168,17 @@ const editText = (text,record=true) => {
   if (authoring.info?.mode==='project') setTimeout(async()=>{
     if (seq!==editSequence||current!==draft||busy||!draft.dirty||!$('liveChecks').checked) return;
     const report=await liveDraft(current,authoring.info).catch(e=>({profile:'development',status:'failed',diagnostics:[{code:e.code??'VALIDATION',message:e.message}]}));
-    if(seq===editSequence&&current===draft&&!busy) showReport(report,'Entwurf');
+    if(seq===editSequence&&current===draft&&!busy) showReport(report,()=>t('common.draft'));
   },600);
-  if (authoring.info?.mode === 'project') $('validation').textContent = 'Entwurf noch nicht geprüft.';
+  if (authoring.info?.mode === 'project') present($('validation'),()=>t('validation.draftPending'));
   render();
 };
 $('editor').oninput = event => editText(event.target.value);
-$('validate').onclick = () => run(async () => showReport((await checkDraft(draft,authoring.info,$('validationProfile').value,$('validationScope').value)).report, draft?`Entwurf: ${draft.base.path}`:'Gespeichertes Projekt'),'Wird geprüft …');
+$('validate').onclick = () => run(async () => {
+  const path=draft?.base.path;
+  const {report}=await checkDraft(draft,authoring.info,$('validationProfile').value,$('validationScope').value);
+  showReport(report,path?()=>t('validation.draftFile',{path}):undefined);
+},t('common.checking'));
 $('openDefinition').onclick = () => run(() => openFile($('definitions').value));
 $('backDefinition').onclick=()=>run(async()=>{if(backStack.length)await openFile(backStack.pop(),false);});
 $('save').onclick = () => {
@@ -179,14 +189,14 @@ $('save').onclick = () => {
     draft = new Draft(saved);clearEdits();
     if(saved.packageRevision!==authoring.info.savedRevision)await inspectProject(saved.report);
     await notifySaved();
-    $('message').textContent = saved.warning ?? 'In der Arbeitskopie gespeichert.';
+    present($('message'),()=>saved.warning ?? t('shell.savedInCopy'));
   } catch (error) {
     if (error.code === 'CONFLICT') {
       try { await check(); } catch { /* Missing/unreadable file: keep draft and original save diagnostic. */ }
     }
     throw error;
   }
-  },'Wird gespeichert …');
+  },t('shell.saving'));
 };
 $('menuSave').onclick=()=>$('save').click();
 const travel=(from,to)=>{if(!draft||!from.length||busy)return;to.push(draft.text);editText(from.pop(),false);lastInput=null;};
@@ -198,7 +208,7 @@ document.addEventListener('keydown',e=>{
 });
 $('accept').onclick = () => {
   draft.acceptDiskBase();
-  $('message').textContent = 'Dein Entwurf bleibt erhalten. Speichere ihn, um die verglichene Fassung zu ersetzen.';
+  present($('message'),()=>t('shell.draftRetained'));
   render();
 };
 $('reload').onclick = () => run(() => openFile(draft.base.path));
@@ -222,17 +232,18 @@ async function notifySaved() {
   const revision=authoring.info?.savedRevision;
   if (!revision || !preview.running || preview.running===revision) return;
   if (!$('autoRefresh').checked || preview.state!=='active' || preview.pending) {
-    $('previewDiagnostic').textContent='Eine neue Fassung ist gespeichert. Aktualisiere die Szene.';return;
+    present($('previewDiagnostic'),()=>t('preview.newRevision'));return;
   }
-  try {await preview.change('refresh',revision);$('previewDiagnostic').textContent='Die Vorschau zeigt die neue Fassung.';}
-  catch(e){$('previewDiagnostic').textContent=e.diagnostic?diagnosticText(e.diagnostic):e.message;}
+  try {await preview.change('refresh',revision);present($('previewDiagnostic'),()=>t('preview.refreshed'));}
+  catch(e){present($('previewDiagnostic'),()=>e.diagnostic?diagnosticText(e.diagnostic):errorText(e));}
 }
 const previewAction = action => run(async () => {
   try {
     const reply = await action();
-    $('previewDiagnostic').textContent = `Von der Vorschau bestätigt: ${reply.operation}.`;
+    present($('previewDiagnostic'),()=>t('preview.reply',{operation:reply.operation}));
   } catch (e) {
-    $('message').dataset.tone='error';$('message').textContent=$('previewDiagnostic').textContent = e.diagnostic ? diagnosticText(e.diagnostic) : e.message;
+    const describe=()=>e.diagnostic?diagnosticText(e.diagnostic):errorText(e);
+    $('message').dataset.tone='error';present($('message'),describe);present($('previewDiagnostic'),describe);
   }
 });
 $('launch').onclick = () => previewAction(() => preview.open(authoring.info, ctx()));
@@ -255,14 +266,23 @@ bench=new Workbench({
   run,open:openFile,draft:()=>draft,edit:editText,production,
   clean:()=>{
     if(draft?.dirty||draft?.external||$('importFile').files.length||production.noteDirty)
-      throw Error('Speichere oder kläre zuerst den geöffneten Entwurf.');
-    if(!authoring.info?.savedRevision||authoring.info.readOnly)throw Error('Das Projekt ist nicht bearbeitbar.');
+      throw problem('shell.resolveDraft');
+    if(!authoring.info?.savedRevision||authoring.info.readOnly)throw problem('shell.notEditable');
   },
   storyChanged:async target=>{
     if(draft)draft.observe(await api('document',draft.base.path));
     clearEdits();await inspectProject();await bench.followStory(target);await notifySaved();
   }
 });
+$('uiLanguages').onclick = event => {
+  const language=event.target.dataset.uiLanguage;
+  if (!language || language===uiLanguage) return;
+  run(async () => {
+    try { await setUiLanguage(language); }
+    catch { throw problem('common.languageError'); }
+    bench.relabel();
+  },t('shell.wait'),{keepNotice:true});
+};
 reviewPanel({run,refresh:async()=>{if(draft&&!draft.dirty){try{draft=new Draft(await api('document',draft.base.path));}catch{draft=null;}clearEdits();}await inspectProject();await browse(folder);await notifySaved();},project:()=>authoring.info,draft:()=>draft});
 window.addEventListener('studio-diagnostic',event=>run(async()=>{
   const {file,pointer}=event.detail;

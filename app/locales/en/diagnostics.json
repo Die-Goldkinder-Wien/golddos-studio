@@ -1,0 +1,16 @@
+{
+  "detail": "Technical detail: {text}",
+  "REF.MISSING": "The reference target is missing. Check its ID and whether it is registered in the project.",
+  "REF.TYPE": "This reference points to the wrong kind of definition.",
+  "SCHEMA.INVALID": "The indicated field does not match the project schema.",
+  "COMPAT.SCHEMA": "The installed Engine does not support this project's schema.",
+  "COMPAT.API": "The Engine version does not meet the project's requirements.",
+  "COMPAT.CAPABILITY": "An Engine capability required by this project is missing or has a different version.",
+  "LOAD.UNAVAILABLE": "The Engine cannot load this file. Check its path and read permissions.",
+  "LOCALE.MISSING": "This text key is missing. Check the game texts.",
+  "LOCALE.FALLBACK": "The game is using its default language for this text.",
+  "LOCALE.REQUIRED": "A required language file or translation is missing.",
+  "LOCALE.PARAMS": "The translation must use the same placeholders as the original.",
+  "ASSET.REQUIRED": "A required asset has no usable file.",
+  "ASSET.PLACEHOLDER": "The game is using a placeholder for this asset."
+}

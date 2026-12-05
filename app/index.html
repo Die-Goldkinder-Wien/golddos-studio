@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="{ui}">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GoldDOS Studio</title><link rel="icon" href="data:,">
@@ -18,126 +18,130 @@
   <symbol id="i-place" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2.5"/></symbol>
   <symbol id="i-figure" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2z"/></symbol>
 </svg>
-<a class="skip" href="#workspace">Zum Arbeitsbereich</a>
+<a class="skip" href="#workspace" data-t="shell.skip"></a>
 <header class="topbar">
-  <a class="brand" href="./" aria-label="GoldDOS Studio, Startseite"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>GoldDOS</strong><span>Studio</span></a>
-  <nav class="menus" aria-label="Hauptmenü">
-    <details><summary>Projekt</summary><div class="menu"><button data-dialog="exportDialog">Spiel exportieren …</button><button id="rescan">Projekt neu einlesen</button><hr><button data-tool="filesTool">Projektdateien …</button><button data-tool="checksTool">Prüfbericht …</button></div></details>
-    <details><summary>Bearbeiten</summary><div class="menu"><button id="undoEdit">Rückgängig</button><button id="redoEdit">Wiederholen</button><hr><button id="menuSave">Änderungen speichern</button><button data-tool="historyTool">Gespeicherte Änderungen …</button></div></details>
-    <details><summary>Ansicht</summary><div class="menu"><button data-view="chapters">Kapitelübersicht</button><button data-view="scenes">Aktuelle Szene</button><button data-view="places">Schauplätze</button><button data-view="figures">Figuren</button><button data-view="media">Medien</button><button data-view="texts">Texte</button><hr><button id="menuInspector">Eigenschaften ein-/ausblenden</button><button data-tool="previewTool">Vorschau verwalten …</button></div></details>
-    <details><summary>Hilfe</summary><div class="menu"><button data-dialog="helpDialog">So arbeitest du mit Studio</button></div></details>
+  <a class="brand" href="./" data-t-aria-label="shell.home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>GoldDOS</strong><span>Studio</span></a>
+  <nav class="menus" data-t-aria-label="shell.menu">
+    <details><summary data-t="common.project"></summary><div class="menu"><button data-dialog="exportDialog" data-t="export.menu"></button><button id="rescan" data-t="shell.rescan"></button><hr><button data-tool="filesTool" data-t="shell.filesMenu"></button><button data-tool="checksTool" data-t="shell.reportMenu"></button></div></details>
+    <details><summary data-t="shell.edit"></summary><div class="menu"><button id="undoEdit" data-t="shell.undo"></button><button id="redoEdit" data-t="shell.redo"></button><hr><button id="menuSave" data-t="shell.saveChanges"></button><button data-tool="historyTool" data-t="shell.historyMenu"></button></div></details>
+    <details><summary data-t="shell.view"></summary><div class="menu"><button data-view="chapters" data-t="shell.chapterOverview"></button><button data-view="scenes" data-t="shell.currentScene"></button><button data-view="places" data-t="story.places"></button><button data-view="figures" data-t="story.figures"></button><button data-view="media" data-t="shell.media"></button><button data-view="texts" data-t="shell.texts"></button><hr><button id="menuInspector" data-t="shell.toggleInspector"></button><button data-tool="previewTool" data-t="shell.previewMenu"></button></div></details>
+    <details><summary data-t="shell.help"></summary><div class="menu"><button data-dialog="helpDialog" data-t="shell.howTo"></button></div></details>
+    <div id="uiLanguages" role="group" data-t-aria-label="common.enterLanguage">
+      <button type="button" lang="de" data-ui-language="de">Deutsch</button>
+      <button type="button" lang="en" data-ui-language="en">English</button>
+    </div>
   </nav>
-  <div class="savegroup"><span id="state" class="save-state" role="status">Projekt wird geöffnet …</span><button id="save" class="save" disabled><svg><use href="#i-save"/></svg>Speichern</button></div>
+  <div class="savegroup"><span id="state" class="save-state" role="status" data-t="shell.projectOpening"></span><button id="save" class="save" disabled><svg><use href="#i-save"/></svg><span data-t="common.save"></span></button></div>
 </header>
 <div class="appframe" id="appframe">
-  <aside class="sidebar" aria-label="Projektnavigation">
-    <div class="project-card"><span class="project-sign" aria-hidden="true">◆</span><div><span class="eyebrow">Aktuelles Projekt</span><strong id="project">Wird geöffnet …</strong></div></div>
-    <nav class="spaces" aria-label="Arbeitsbereiche">
-      <button data-view="chapters" aria-current="page"><svg><use href="#i-scenes"/></svg>Kapitel &amp; Szenen</button>
-      <button data-view="places"><svg><use href="#i-place"/></svg>Schauplätze</button>
-      <button data-view="figures"><svg><use href="#i-figure"/></svg>Figuren</button>
-      <button data-view="media"><svg><use href="#i-media"/></svg>Medien</button>
-      <button data-view="texts"><svg><use href="#i-text"/></svg>Texte</button>
+  <aside class="sidebar" data-t-aria-label="shell.navigation">
+    <div class="project-card"><span class="project-sign" aria-hidden="true">◆</span><div><span class="eyebrow" data-t="common.currentProject"></span><strong id="project" data-t="common.opening"></strong></div></div>
+    <nav class="spaces" data-t-aria-label="shell.workspaces">
+      <button data-view="chapters" aria-current="page"><svg><use href="#i-scenes"/></svg><span data-t="story.chapters"></span></button>
+      <button data-view="places"><svg><use href="#i-place"/></svg><span data-t="story.places"></span></button>
+      <button data-view="figures"><svg><use href="#i-figure"/></svg><span data-t="story.figures"></span></button>
+      <button data-view="media"><svg><use href="#i-media"/></svg><span data-t="shell.media"></span></button>
+      <button data-view="texts"><svg><use href="#i-text"/></svg><span data-t="shell.texts"></span></button>
     </nav>
-    <section class="side-section" id="sideScenes"><div class="side-heading"><h2>Kapitel &amp; Szenen</h2><span id="sceneCount" class="count"></span></div><div id="sceneNav"></div></section>
-    <section class="side-section" id="sideStory" hidden><div class="side-heading"><h2 id="storySection">Bibliothek</h2></div><div id="storyList" class="side-options"></div></section>
-    <section class="side-section" id="sideMedia" hidden><div class="side-heading"><h2>Sammlung</h2></div><div id="mediaTypes" class="side-options"></div></section>
-    <section class="side-section" id="sideTexts" hidden><div class="side-heading"><h2>Sprachen</h2></div><div id="textLanguages" class="side-options"></div></section>
-    <div class="side-foot"><button data-dialog="helpDialog"><span aria-hidden="true">?</span> Kurzanleitung</button></div>
+    <section class="side-section" id="sideScenes"><div class="side-heading"><h2 data-t="story.chapters"></h2><span id="sceneCount" class="count"></span></div><div id="sceneNav"></div></section>
+    <section class="side-section" id="sideStory" hidden><div class="side-heading"><h2 id="storySection" data-t="shell.library"></h2></div><div id="storyList" class="side-options"></div></section>
+    <section class="side-section" id="sideMedia" hidden><div class="side-heading"><h2 data-t="shell.collection"></h2></div><div id="mediaTypes" class="side-options"></div></section>
+    <section class="side-section" id="sideTexts" hidden><div class="side-heading"><h2 data-t="shell.gameLanguages"></h2></div><div id="textLanguages" class="side-options"></div></section>
+    <div class="side-foot"><button data-dialog="helpDialog"><span aria-hidden="true">?</span> <span data-t="shell.quickGuide"></span></button></div>
   </aside>
   <main id="workspace" tabindex="-1">
-    <header class="workspace-head"><div class="head-titles"><p class="crumb" id="breadcrumb">Arbeitsbereich / Szenen</p><h1 id="pageTitle">Szenen</h1></div>
-      <div class="actions"><button id="newStoryItem" class="primary" hidden></button><button id="launch" class="primary" disabled><svg><use href="#i-play"/></svg>Szene spielen</button>
-      <button id="toggleInspector" aria-controls="inspector" aria-expanded="true" aria-label="Eigenschaften ein- oder ausblenden" title="Eigenschaften ein- oder ausblenden"><svg><use href="#i-panel"/></svg></button></div></header>
+    <header class="workspace-head"><div class="head-titles"><p class="crumb" id="breadcrumb" data-t="shell.initialCrumb"></p><h1 id="pageTitle" data-t="shell.scenes"></h1></div>
+      <div class="actions"><button id="newStoryItem" class="primary" hidden></button><button id="launch" class="primary" disabled><svg><use href="#i-play"/></svg><span data-t="scene.play"></span></button>
+      <button id="toggleInspector" aria-controls="inspector" aria-expanded="true" data-t-aria-label="shell.inspectorHint" data-t-title="shell.inspectorHint"><svg><use href="#i-panel"/></svg></button></div></header>
     <p id="message" class="notice" role="status"></p>
-    <div id="conflictBar" class="warning" hidden>Die geöffnete Datei wurde auch außerhalb von Studio geändert. <button data-tool="filesTool">Versionen vergleichen</button></div>
+    <div id="conflictBar" class="warning" hidden><span data-t="shell.externalChange"></span> <button data-tool="filesTool" data-t="shell.compare"></button></div>
     <div id="scenePage">
-      <div class="scene-context"><button id="scenePlace" title="Diesen Schauplatz öffnen"></button><button id="editThisScene">Szene bearbeiten …</button></div>
+      <div class="scene-context"><button id="scenePlace" data-t-title="scene.openPlace"></button><button id="editThisScene" data-t="scene.edit"></button></div>
       <p id="sharedScene" class="warning" hidden></p>
-      <section class="board-card"><header class="cardbar"><span><svg><use href="#i-grid"/></svg>Szenenfläche</span><small id="boardSize"></small></header>
-        <div class="mat"><div id="board" aria-label="Szenenfläche"></div><p id="boardEmpty" class="empty">Die erste Szene wird geladen …</p></div>
-        <footer class="cardbar"><small id="boardHint">Objekt im Bild auswählen, um es zu bearbeiten.</small><span class="badge">Standbild</span></footer>
+      <section class="board-card"><header class="cardbar"><span><svg><use href="#i-grid"/></svg><span data-t="scene.canvas"></span></span><small id="boardSize"></small></header>
+        <div class="mat"><div id="board" data-t-aria-label="scene.canvas"></div><p id="boardEmpty" class="empty" data-t="scene.loading"></p></div>
+        <footer class="cardbar"><small id="boardHint" data-t="scene.selectToEdit"></small><span class="badge" data-t="scene.still"></span></footer>
       </section>
-      <section class="section-block"><div class="section-heading"><h2>Figuren &amp; Objekte</h2><span class="count" id="objectCount"></span><button id="addAppearance">Figur platzieren …</button></div><div id="sceneObjects" class="object-list"></div></section>
+      <section class="section-block"><div class="section-heading"><h2 data-t="scene.objects"></h2><span class="count" id="objectCount"></span><button id="addAppearance" data-t="scene.placeFigure"></button></div><div id="sceneObjects" class="object-list"></div></section>
     </div>
     <div id="storyPage" hidden><p id="storyLead" class="lead"></p><section id="storyRecord" class="story-record"></section></div>
     <div id="mediaPage" hidden>
-      <p class="lead">Wähle ein Medium aus, um es anzusehen oder zu ersetzen.</p><p id="noMedia" class="empty" hidden>Für dieses Projekt sind noch keine Medien verfügbar.</p>
+      <p class="lead" data-t="media.intro"></p><p id="noMedia" class="empty" hidden data-t="media.unavailable"></p>
       <section id="production" hidden>
-        <div class="filterbar"><label class="search">Medien suchen<input id="assetSearch" type="search" placeholder="Name, Beschreibung oder Datei"></label><label>Bereich<select id="scope"></select></label></div>
-        <details class="fold"><summary>Weitere Filter und Sortierung</summary><div class="form-grid">
-          <label>Medientyp<select id="assetType"></select></label>
-          <label>Einsatz<select id="requirement"><option value="">Alle</option><option value="required">Benötigt</option><option value="optional">Optional</option><option value="unreferenced">Ohne Einsatzort</option></select></label>
-          <label>Verfügbarkeit<select id="availability"><option value="">Alle</option><option value="available">Vorhanden</option><option value="missing">Fehlt</option><option value="placeholder">Platzhalter</option><option value="invalid">Fehlerhaft</option></select></label>
-          <label>Freigabe<select id="productionFilter"></select></label><label>Sortieren nach<select id="assetSort"><option value="id">Kennung</option><option value="type">Typ</option><option value="availability">Verfügbarkeit</option><option value="requirement">Einsatz</option></select></label>
-          <label class="check"><input id="sharedOnly" type="checkbox"> Nur mehrfach verwendete Medien</label></div></details>
-        <p id="assetCount" class="subtle"></p><div id="assetGrid" class="asset-grid"></div><select id="assetList" hidden aria-label="Ausgewähltes Medium"></select>
-        <div class="pager"><button id="previousAssets">Zurück</button><button id="nextAssets">Weiter</button></div>
-        <details class="fold"><summary>Listen für die Produktion</summary><button id="downloadAssets">Medienliste als JSON</button> <button id="downloadList">Produktionsliste als Text</button></details>
+        <div class="filterbar"><label class="search" data-t="media.search"><input id="assetSearch" type="search" data-t-placeholder="media.searchHint"></label><label data-t="common.scope"><select id="scope"></select></label></div>
+        <details class="fold"><summary data-t="media.filters"></summary><div class="form-grid">
+          <label data-t="media.type"><select id="assetType"></select></label>
+          <label data-t="media.usage"><select id="requirement"><option value="" data-t="common.all"></option><option value="required" data-t="labels.required"></option><option value="optional" data-t="labels.optional"></option><option value="unreferenced" data-t="labels.unreferenced"></option></select></label>
+          <label data-t="media.availability"><select id="availability"><option value="" data-t="common.all"></option><option value="available" data-t="labels.available"></option><option value="missing" data-t="labels.missing"></option><option value="placeholder" data-t="labels.placeholder"></option><option value="invalid" data-t="labels.invalid"></option></select></label>
+          <label data-t="media.approval"><select id="productionFilter"></select></label><label data-t="media.sort"><select id="assetSort"><option value="id" data-t="media.id"></option><option value="type" data-t="media.kind"></option><option value="availability" data-t="media.availability"></option><option value="requirement" data-t="media.usage"></option></select></label>
+          <label class="check"><input id="sharedOnly" type="checkbox"> <span data-t="media.sharedOnly"></span></label></div></details>
+        <p id="assetCount" class="subtle"></p><div id="assetGrid" class="asset-grid"></div><select id="assetList" hidden data-t-aria-label="media.selected"></select>
+        <div class="pager"><button id="previousAssets" data-t="common.back"></button><button id="nextAssets" data-t="common.next"></button></div>
+        <details class="fold"><summary data-t="media.lists"></summary><button id="downloadAssets" data-t="media.downloadJson"></button> <button id="downloadList" data-t="media.downloadText"></button></details>
       </section>
     </div>
-    <div id="textPage" hidden><p class="lead">Bearbeite die Texte so, wie sie im Spiel erscheinen.</p>
-      <div class="filterbar"><label class="search">Texte suchen<input id="textSearch" type="search" placeholder="Wort oder Textkennung"></label><label>Bereich<select id="textScope"></select></label></div>
-      <p id="textCount" class="subtle"></p><div id="textRows" class="text-list"></div><div class="pager"><button id="prevText">Zurück</button><button id="nextText">Weiter</button></div>
+    <div id="textPage" hidden><p class="lead" data-t="texts.intro"></p>
+      <div class="filterbar"><label class="search" data-t="texts.search"><input id="textSearch" type="search" data-t-placeholder="texts.searchHint"></label><label data-t="common.scope"><select id="textScope"></select></label></div>
+      <p id="textCount" class="subtle"></p><div id="textRows" class="text-list"></div><div class="pager"><button id="prevText" data-t="common.back"></button><button id="nextText" data-t="common.next"></button></div>
     </div>
-    <div id="toolsPage" hidden><div class="toolnav"><button data-tool="filesTool">Dateien</button><button data-tool="checksTool">Prüfung</button><button data-tool="previewTool">Vorschau</button><button data-tool="historyTool">Änderungen</button></div>
-      <section id="filesTool" class="toolcard"><h2>Projektdateien</h2><section id="authoring" hidden><div id="chapterTree"></div>
-        <label>Definition öffnen<select id="definitions"></select></label><button id="openDefinition">Datei öffnen</button> <button id="backDefinition">Vorherige Datei</button></section>
-        <details class="fold"><summary>Ordner durchsuchen</summary><p id="folder">/</p><button id="up">Übergeordneter Ordner</button><ul id="files"></ul></details>
-        <h3 id="path">Keine Datei geöffnet</h3><fieldset id="generalFields" hidden><legend>Eigenschaften</legend><label>Feld<select id="property"></select></label><span id="propertyInput"></span><button id="applyProperty">In Entwurf übernehmen</button></fieldset>
-        <fieldset id="coordinates" hidden><legend>Objektposition</legend><p id="locationRef"></p><label>Objekt<select id="instance"></select></label><div id="fields"></div><button id="apply">Position übernehmen</button></fieldset>
-        <label>Quelldatei<textarea id="editor" spellcheck="false" disabled></textarea></label><button id="check">Dateistand prüfen</button> <button id="reload">Datei neu laden</button>
-        <section id="comparison" hidden><h3>Änderungen vergleichen</h3><p>Dein Entwurf steht oben. Prüfe beide Fassungen, bevor du speicherst.</p><h4>Beim Öffnen</h4><pre id="original"></pre><h4>Jetzt auf dem Server</h4><pre id="external"></pre><button id="accept">Entwurf behalten und neue Basis verwenden</button></section>
+    <div id="toolsPage" hidden><div class="toolnav"><button data-tool="filesTool" data-t="files.tab"></button><button data-tool="checksTool" data-t="validation.tab"></button><button data-tool="previewTool" data-t="common.preview"></button><button data-tool="historyTool" data-t="review.changes"></button></div>
+      <section id="filesTool" class="toolcard"><h2 data-t="files.title"></h2><section id="authoring" hidden><div id="chapterTree"></div>
+        <label data-t="files.definition"><select id="definitions"></select></label><button id="openDefinition" data-t="files.open"></button> <button id="backDefinition" data-t="files.previous"></button></section>
+        <details class="fold"><summary data-t="files.browse"></summary><p id="folder">/</p><button id="up" data-t="files.up"></button><ul id="files"></ul></details>
+        <h3 id="path" data-t="common.noFile"></h3><fieldset id="generalFields" hidden><legend data-t="common.properties"></legend><label data-t="files.field"><select id="property"></select></label><span id="propertyInput"></span><button id="applyProperty" data-t="files.apply"></button></fieldset>
+        <fieldset id="coordinates" hidden><legend data-t="files.position"></legend><p id="locationRef"></p><label data-t="labels.object"><select id="instance"></select></label><div id="fields"></div><button id="apply" data-t="files.applyPosition"></button></fieldset>
+        <label data-t="files.source"><textarea id="editor" spellcheck="false" disabled></textarea></label><button id="check" data-t="files.check"></button> <button id="reload" data-t="files.reload"></button>
+        <section id="comparison" hidden><h3 data-t="files.compare"></h3><p data-t="files.conflictHint"></p><h4 data-t="files.original"></h4><pre id="original"></pre><h4 data-t="files.external"></h4><pre id="external"></pre><button id="accept" data-t="files.keep"></button></section>
       </section>
-      <section id="checksTool" class="toolcard" hidden><h2>Projekt prüfen</h2><div class="form-grid"><label>Prüfung für<select id="validationProfile"><option value="development">Bearbeitung</option><option value="prototype">Prototyp</option><option value="production">Produktion</option></select></label><label>Umfang<select id="validationScope"><option value="">Gesamtes Projekt</option></select></label></div>
-        <label class="check"><input id="liveChecks" type="checkbox" checked> Entwurf beim Bearbeiten prüfen</label><button id="validate">Jetzt prüfen</button>
-        <div class="form-grid"><label>Meldungen suchen<input id="diagnosticSearch" type="search"></label><label>Art<select id="severity"><option value="">Alle</option><option value="error">Fehler</option><option value="warning">Warnungen</option><option value="information">Hinweise</option></select></label></div><pre id="validation"></pre><button id="reportJSON">Bericht herunterladen</button>
-        <details class="fold"><summary>Projektdaten und Fähigkeiten</summary><p id="contract"></p><p id="capabilities"></p></details>
-        <details class="fold"><summary>Produktionsfreigabe</summary><label>Stand<select id="reviewStage"><option value="Draft">Entwurf</option><option value="Playable prototype">Spielbarer Prototyp</option><option value="Functionally approved">Funktion geprüft</option><option value="Asset production">Medienproduktion</option><option value="Editorially approved">Redaktionell freigegeben</option></select></label>
-        <label>Notiz<input id="reviewComment"></label><button id="recordReview">Beurteilung speichern</button><button id="checkReadiness">Stand anzeigen</button><output id="readiness"></output>
-        <h3>Voraussetzungen für den Export</h3><label class="check"><input type="checkbox" id="requireEditorial"> Redaktionelle Freigabe</label><label class="check"><input type="checkbox" id="requireArt"> Freigabe benötigter Medien</label><label class="check"><input type="checkbox" id="requireTests"> Bestandene Spielszenarien</label><button id="savePolicy">Regeln speichern</button></details>
-        <details class="fold"><summary>Automatische Spielszenarien</summary><label>Szenarioliste<textarea id="scenarioDefs"></textarea></label><button id="readScenarios">Laden</button><button id="saveScenarios">Liste speichern</button><button id="playScenarios">Im Spiel testen</button></details>
+      <section id="checksTool" class="toolcard" hidden><h2 data-t="validation.title"></h2><div class="form-grid"><label data-t="validation.profile"><select id="validationProfile"><option value="development" data-t="labels.development"></option><option value="prototype" data-t="labels.prototype"></option><option value="production" data-t="labels.production"></option></select></label><label data-t="validation.scope"><select id="validationScope"><option value="" data-t="common.wholeProject"></option></select></label></div>
+        <label class="check"><input id="liveChecks" type="checkbox" checked> <span data-t="validation.live"></span></label><button id="validate" data-t="validation.run"></button>
+        <div class="form-grid"><label data-t="validation.search"><input id="diagnosticSearch" type="search"></label><label data-t="validation.type"><select id="severity"><option value="" data-t="common.all"></option><option value="error" data-t="validation.errors"></option><option value="warning" data-t="validation.warnings"></option><option value="information" data-t="validation.info"></option></select></label></div><pre id="validation"></pre><button id="reportJSON" data-t="common.reportDownload"></button>
+        <details class="fold"><summary data-t="validation.contracts"></summary><p id="contract"></p><p id="capabilities"></p></details>
+        <details class="fold"><summary data-t="review.approval"></summary><label data-t="review.stage"><select id="reviewStage"><option value="Draft" data-t="common.draft"></option><option value="Playable prototype" data-t="review.playable"></option><option value="Functionally approved" data-t="review.functional"></option><option value="Asset production" data-t="review.assets"></option><option value="Editorially approved" data-t="review.editorial"></option></select></label>
+        <label data-t="review.note"><input id="reviewComment"></label><button id="recordReview" data-t="review.saveReview"></button><button id="checkReadiness" data-t="review.showStatus"></button><output id="readiness"></output>
+        <h3 data-t="review.prerequisites"></h3><label class="check"><input type="checkbox" id="requireEditorial"> <span data-t="review.requireEditorial"></span></label><label class="check"><input type="checkbox" id="requireArt"> <span data-t="review.requireArt"></span></label><label class="check"><input type="checkbox" id="requireTests"> <span data-t="review.requireTests"></span></label><button id="savePolicy" data-t="review.savePolicy"></button></details>
+        <details class="fold"><summary data-t="review.scenarios"></summary><label data-t="review.scenarioList"><textarea id="scenarioDefs"></textarea></label><button id="readScenarios" data-t="review.load"></button><button id="saveScenarios" data-t="common.saveList"></button><button id="playScenarios" data-t="review.test"></button></details>
       </section>
-      <section id="previewTool" class="toolcard" hidden><h2>Spielvorschau</h2><section id="preview" hidden>
-        <label>Einstieg<select id="profile"></select></label><button id="enter">Einstieg wechseln</button><button id="refreshPreview">Szene aktualisieren</button><button id="resetPreview">Zum Einstieg zurücksetzen</button><button id="statusPreview">Verbindung prüfen</button>
-        <p>Verbindung: <span id="previewState"></span></p><p id="previewDiagnostic" role="status"></p>
-        <label class="check"><input id="autoRefresh" type="checkbox" checked> Spielvorschau nach dem Speichern aktualisieren</label>
-        <details class="fold"><summary>Verbindung und Revisionsdaten</summary><p>Gespeichert: <code id="savedRevision"></code></p><p><span id="runningLabel"></span>: <code id="runningRevision"></code></p><label>Sitzungs-ID aus der Vorschau-URL<input id="previewSession"></label><button id="attachPreview">Vorschaufenster verbinden</button><button id="inspectPreview">Spielzustand anzeigen</button><pre id="inspection"></pre></details>
+      <section id="previewTool" class="toolcard" hidden><h2 data-t="preview.title"></h2><section id="preview" hidden>
+        <label data-t="preview.entry"><select id="profile"></select></label><button id="enter" data-t="preview.changeEntry"></button><button id="refreshPreview" data-t="preview.refresh"></button><button id="resetPreview" data-t="preview.reset"></button><button id="statusPreview" data-t="preview.check"></button>
+        <p><span data-t="preview.connection"></span> <span id="previewState"></span></p><p id="previewDiagnostic" role="status"></p>
+        <label class="check"><input id="autoRefresh" type="checkbox" checked> <span data-t="preview.auto"></span></label>
+        <details class="fold"><summary data-t="preview.revisions"></summary><p><span data-t="preview.saved"></span> <code id="savedRevision"></code></p><p><span id="runningLabel"></span>: <code id="runningRevision"></code></p><label data-t="preview.session"><input id="previewSession"></label><button id="attachPreview" data-t="preview.attach"></button><button id="inspectPreview" data-t="preview.inspect"></button><pre id="inspection"></pre></details>
       </section></section>
-      <section id="historyTool" class="toolcard" hidden><h2>Änderungen &amp; Verlauf</h2><button id="history">Verlauf laden</button><label>Gespeicherte Änderung<select id="revisions"></select></label><button id="restore">Rücknahme prüfen</button>
-        <details class="fold"><summary>Dateiaktionen und externe Vorschläge</summary><button id="projectContext">Projektkontext herunterladen</button><label>Neuer relativer Dateipfad<input id="newPath"></label><label>Anfangsinhalt<textarea id="newText"></textarea></label><button id="newFile">Anlegen vorbereiten</button><button id="moveFile">Verschieben vorbereiten</button><button id="deleteFile">Löschen vorbereiten</button>
-        <label>Vorschlag laden<input type="file" id="proposalFile"></label><label>Vorschlag als JSON<textarea id="proposal"></textarea></label><button id="reviewProposal">Vergleichen und prüfen</button><label>Ziel-Schemaversion<input id="targetSchema"></label><button id="migrateSchema">Migration prüfen</button></details>
-        <pre id="proposalReview"></pre><button id="acceptProposal" disabled>Geprüfte Änderungen übernehmen</button><details class="fold"><summary>Versionsverwaltung</summary><button id="gitStatus">Git-Status lesen</button><pre id="gitInfo"></pre></details>
+      <section id="historyTool" class="toolcard" hidden><h2 data-t="review.history"></h2><button id="history" data-t="review.loadHistory"></button><label data-t="review.savedChange"><select id="revisions"></select></label><button id="restore" data-t="review.restore"></button>
+        <details class="fold"><summary data-t="review.fileActions"></summary><button id="projectContext" data-t="review.downloadContext"></button><label data-t="review.newPath"><input id="newPath"></label><label data-t="review.initialText"><textarea id="newText"></textarea></label><button id="newFile" data-t="review.newFile"></button><button id="moveFile" data-t="review.moveFile"></button><button id="deleteFile" data-t="review.deleteFile"></button>
+        <label data-t="review.loadProposal"><input type="file" id="proposalFile"></label><label data-t="review.proposalJson"><textarea id="proposal"></textarea></label><button id="reviewProposal" data-t="review.compare"></button><label data-t="review.targetSchema"><input id="targetSchema"></label><button id="migrateSchema" data-t="review.migrate"></button></details>
+        <pre id="proposalReview"></pre><button id="acceptProposal" disabled data-t="review.apply"></button><details class="fold"><summary data-t="review.versionControl"></summary><button id="gitStatus" data-t="review.git"></button><pre id="gitInfo"></pre></details>
       </section>
     </div>
   </main>
-  <aside id="inspector" class="inspector" aria-label="Eigenschaften"><header class="inspector-head"><svg><use href="#i-panel"/></svg><h2>Eigenschaften</h2></header>
-    <section id="sceneInspector"><span class="eyebrow">Auswahl</span><h3 id="selectedName">Szene</h3><p id="selectedHint" class="subtle"></p>
-      <div id="objectPosition" hidden><h4>Position</h4><div class="form-grid"><label>Horizontal (X)<input id="posX" type="number" step="any"></label><label>Vertikal (Y)<input id="posY" type="number" step="any"></label></div></div>
-      <div id="appearanceTools" hidden><h4>Dieser Auftritt</h4><button id="appearanceAction">Beim Anklicken …</button><button id="promoteObject" hidden>Als Figur übernehmen …</button><button id="editObjectFigure" hidden>Gemeinsame Vorlage öffnen</button></div>
-      <h4>Verwendete Medien</h4><div id="objectArt" class="art-list"></div>
+  <aside id="inspector" class="inspector" data-t-aria-label="common.properties"><header class="inspector-head"><svg><use href="#i-panel"/></svg><h2 data-t="common.properties"></h2></header>
+    <section id="sceneInspector"><span class="eyebrow" data-t="scene.selection"></span><h3 id="selectedName" data-t="common.scene"></h3><p id="selectedHint" class="subtle"></p>
+      <div id="objectPosition" hidden><h4 data-t="scene.position"></h4><div class="form-grid"><label data-t="scene.horizontal"><input id="posX" type="number" step="any"></label><label data-t="scene.vertical"><input id="posY" type="number" step="any"></label></div></div>
+      <div id="appearanceTools" hidden><h4 data-t="scene.appearance"></h4><button id="appearanceAction" data-t="scene.onClick"></button><button id="promoteObject" hidden data-t="scene.promote"></button><button id="editObjectFigure" hidden data-t="scene.openTemplate"></button></div>
+      <h4 data-t="scene.mediaUsed"></h4><div id="objectArt" class="art-list"></div>
     </section>
-    <section id="mediaInspector" hidden><p id="mediaPrompt" class="subtle">Wähle ein Medium aus der Sammlung.</p><fieldset id="assetDetail" hidden><legend class="sr-only">Medien-Eigenschaften</legend>
-      <span class="eyebrow" id="assetKind">Medium</span><h3 id="assetHeading"></h3><div class="asset-preview"><img id="assetImage" hidden alt="Vorschau"><audio controls hidden id="assetAudio"></audio><span hidden id="fontSample">Aa Bb Cc · ÄÖÜ · 0123456789</span></div><small id="imageInfo"></small>
-      <div id="modelTools" hidden><canvas id="modelCanvas" width="300" height="200"></canvas><label>Drehung<input id="yaw" type="range" min="-180" max="180" value="0"></label><label>Zoom<input id="zoom" type="range" min=".5" max="2" step=".1" value="1"></label></div>
-      <div id="animationTools" hidden><label>Animation<select id="clips"></select></label><button id="playClip">Einzelbilder abspielen</button><span id="frameNumber"></span><div id="frameParts"></div></div>
-      <h4>Datei ersetzen</h4><label>Variante<select id="variant"></select></label><label id="variantLanguageLabel">Sprache (leer = alle)<input id="variantLanguage"></label><label hidden id="repairCategoryLabel">Medientyp<select id="repairCategory"><option value="image">Bild</option><option value="audio">Ton</option><option value="model">3D-Modell</option><option value="font">Schrift</option></select></label>
-      <label class="filepick">Neue Datei auswählen<input id="importFile" type="file"></label><div id="pendingFile" hidden><small>Neue Auswahl · noch nicht gespeichert</small><img id="pendingImage" alt="Neue Zeichnung, noch nicht gespeichert" hidden><button id="discardFile">Auswahl verwerfen</button></div><p class="subtle" id="assetUsage"></p><button id="replaceAsset" class="primary">Zuordnung speichern</button>
-      <details class="fold"><summary>Einsatzorte und Freigabe</summary><pre id="uses"></pre><label>Anzeigename<input id="assetName" maxlength="200"></label><div id="runtimeControl" hidden><label>Lieferstatus im Spiel<select id="runtimeStatus"></select></label><button id="setRuntimeStatus">Lieferstatus speichern</button></div><label>Beurteilung<select id="reviewStatus"></select></label><label>Notizen<textarea id="assetNotes" maxlength="8000"></textarea></label><button id="saveNotes">Notizen speichern</button><p id="notesProblem" role="status"></p></details>
-      <details class="fold"><summary>Mehrere Medien bearbeiten</summary><button id="queueAsset">Zuordnung vormerken</button><pre id="batchList"></pre><button id="applyBatch">Liste speichern</button><button id="clearBatch">Liste leeren</button><label>Medien für Sammelfreigabe<select multiple id="bulkAssets"></select></label><button id="bulkNotes">Beurteilung übertragen</button></details>
+    <section id="mediaInspector" hidden><p id="mediaPrompt" class="subtle" data-t="media.pick"></p><fieldset id="assetDetail" hidden><legend class="sr-only" data-t="media.properties"></legend>
+      <span class="eyebrow" id="assetKind" data-t="media.asset"></span><h3 id="assetHeading"></h3><div class="asset-preview"><img id="assetImage" hidden data-t-alt="common.preview"><audio controls hidden id="assetAudio"></audio><span hidden id="fontSample">Aa Bb Cc · ÄÖÜ · 0123456789</span></div><small id="imageInfo"></small>
+      <div id="modelTools" hidden><canvas id="modelCanvas" width="300" height="200"></canvas><label data-t="media.rotation"><input id="yaw" type="range" min="-180" max="180" value="0"></label><label data-t="media.zoom"><input id="zoom" type="range" min=".5" max="2" step=".1" value="1"></label></div>
+      <div id="animationTools" hidden><label data-t="places.animation"><select id="clips"></select></label><button id="playClip" data-t="media.playFrames"></button><span id="frameNumber"></span><div id="frameParts"></div></div>
+      <h4 data-t="media.replace"></h4><label data-t="media.variant"><select id="variant"></select></label><label id="variantLanguageLabel" data-t="media.language"><input id="variantLanguage"></label><label hidden id="repairCategoryLabel" data-t="media.type"><select id="repairCategory"><option value="image" data-t="labels.image"></option><option value="audio" data-t="labels.audio"></option><option value="model" data-t="labels.model"></option><option value="font" data-t="labels.font"></option></select></label>
+      <label class="filepick" data-t="media.newFile"><input id="importFile" type="file"></label><div id="pendingFile" hidden><small data-t="media.pending"></small><img id="pendingImage" data-t-alt="media.pendingImage" hidden><button id="discardFile" data-t="media.discardFile"></button></div><p class="subtle" id="assetUsage"></p><button id="replaceAsset" class="primary" data-t="media.saveAssignment"></button>
+      <details class="fold"><summary data-t="media.details"></summary><pre id="uses"></pre><label data-t="media.displayName"><input id="assetName" maxlength="200"></label><div id="runtimeControl" hidden><label data-t="media.runtimeStatus"><select id="runtimeStatus"></select></label><button id="setRuntimeStatus" data-t="media.saveStatus"></button></div><label data-t="media.review"><select id="reviewStatus"></select></label><label data-t="media.notes"><textarea id="assetNotes" maxlength="8000"></textarea></label><button id="saveNotes" data-t="media.saveNotes"></button><p id="notesProblem" role="status"></p></details>
+      <details class="fold"><summary data-t="media.batch"></summary><button id="queueAsset" data-t="media.queue"></button><pre id="batchList"></pre><button id="applyBatch" data-t="common.saveList"></button><button id="clearBatch" data-t="media.clear"></button><label data-t="media.bulk"><select multiple id="bulkAssets"></select></label><button id="bulkNotes" data-t="media.applyReview"></button></details>
     </fieldset></section>
-    <section id="textInspector" hidden><span class="eyebrow">Übersetzung</span><h3 id="localeName"></h3><p class="subtle">Ändere den Wortlaut direkt in der Liste. Speichere anschließend oben rechts.</p><h4>Platzhalter</h4><p class="subtle">Ausdrücke in geschweiften Klammern stehen für Werte aus dem Spiel. Lass diese beim Übersetzen erhalten.</p></section>
+    <section id="textInspector" hidden><span class="eyebrow" data-t="texts.translation"></span><h3 id="localeName"></h3><p class="subtle" data-t="texts.instructions"></p><h4 data-t="labels.placeholder"></h4><p class="subtle" data-t="texts.placeholders"></p></section>
   </aside>
 </div>
 <dialog id="storyDialog" aria-labelledby="storyTitle">
   <form id="storyForm">
-    <span class="eyebrow">Arbeitskopie</span>
+    <span class="eyebrow" data-t="common.workingCopy"></span>
     <h2 id="storyTitle"></h2>
     <div id="storyFields"></div>
     <p id="storyError" class="warning" role="alert"></p>
-    <footer><button type="button" id="storyCancel">Abbrechen</button><button type="submit" id="storySubmit" class="primary">Speichern</button></footer>
+    <footer><button type="button" id="storyCancel" data-t="common.cancel"></button><button type="submit" id="storySubmit" class="primary" data-t="common.save"></button></footer>
   </form>
 </dialog>
-<dialog id="exportDialog" aria-labelledby="exportTitle"><form method="dialog" class="dialog-close"><button aria-label="Schließen">×</button></form><span class="eyebrow">Projekt</span><h2 id="exportTitle">Spiel exportieren</h2><p>Studio prüft den gespeicherten Stand und legt eine neue spielbare Fassung an. Dein laufendes Spiel bleibt dabei unverändert.</p><label>Name des neuen Exportordners<input id="exportName" placeholder="z. B. entwurf-01" maxlength="80"></label><small>Ziel: <span id="exportParent"></span></small><p id="exportDirty" class="warning" hidden>Speichere zuerst deine Änderungen.</p><button id="exportPackage" class="primary" disabled>Prüfen und exportieren</button><p id="exportResult" role="status"></p><a id="openRelease" hidden target="_blank" rel="noopener">Exportiertes Spiel öffnen ↗</a> <button id="downloadExport" hidden>Bericht herunterladen</button></dialog>
-<dialog id="helpDialog" aria-labelledby="helpTitle"><form method="dialog" class="dialog-close"><button aria-label="Schließen">×</button></form><span class="eyebrow">Kurzanleitung</span><h2 id="helpTitle">Vom Entwurf ins Spiel</h2><dl><dt>Szenen</dt><dd>Wähle links eine Szene und klicke im Standbild auf ein Objekt. Seine Position und seine Bilder findest du unter „Eigenschaften“.</dd><dt>Medien</dt><dd>Wähle ein Bild, prüfe seine Einsatzorte und ersetze bei Bedarf die Datei.</dd><dt>Texte</dt><dd>Wähle die Sprache, suche den Text und ändere ihn direkt in der Liste.</dd><dt>Speichern und spielen</dt><dd>Speichern (⌘S oder Strg+S) schreibt deinen Entwurf in die Arbeitskopie. „Szene spielen“ startet den gespeicherten Stand im eigenen Fenster.</dd><dt>Export</dt><dd>Unter „Projekt → Spiel exportieren“ erzeugst du eine geprüfte Spielfassung.</dd></dl></dialog>
+<dialog id="exportDialog" aria-labelledby="exportTitle"><form method="dialog" class="dialog-close"><button data-t-aria-label="common.close">×</button></form><span class="eyebrow" data-t="common.project"></span><h2 id="exportTitle" data-t="export.title"></h2><p data-t="export.intro"></p><label data-t="export.folder"><input id="exportName" data-t-placeholder="export.example" maxlength="80"></label><small><span data-t="export.destination"></span> <span id="exportParent"></span></small><p id="exportDirty" class="warning" hidden data-t="export.dirty"></p><button id="exportPackage" class="primary" disabled data-t="export.run"></button><p id="exportResult" role="status"></p><a id="openRelease" hidden target="_blank" rel="noopener" data-t="export.open"></a> <button id="downloadExport" hidden data-t="common.reportDownload"></button></dialog>
+<dialog id="helpDialog" aria-labelledby="helpTitle"><form method="dialog" class="dialog-close"><button data-t-aria-label="common.close">×</button></form><span class="eyebrow" data-t="shell.quickGuide"></span><h2 id="helpTitle" data-t="guide.heading"></h2><dl><dt data-t="shell.scenes"></dt><dd data-t="guide.scenes"></dd><dt data-t="shell.media"></dt><dd data-t="guide.media"></dd><dt data-t="shell.texts"></dt><dd data-t="guide.texts"></dd><dt data-t="guide.savePlay"></dt><dd data-t="guide.savePlayHint"></dd><dt data-t="guide.export"></dt><dd data-t="guide.exportHint"></dd></dl></dialog>
 </body></html>

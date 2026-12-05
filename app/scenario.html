@@ -1,3 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Engine scenario verification</title><link rel="stylesheet" href="./web/engine/style.css"><script type="module" src="./scenario.js"></script></head>
-<body><main id="game"></main><p id="feedback"></p><pre id="result">Starting isolated scenarios…</pre></body></html>
+<!doctype html><html lang="{ui}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-t="scenario.title"></title><link rel="stylesheet" href="./web/engine/style.css"><script type="module" src="./scenario.js"></script></head>
+<body><main id="game"></main><p id="feedback"></p>
+  <h1 data-t="scenario.title"></h1><p id="scenarioStatus" role="status" data-t="scenario.starting"></p>
+  <ul id="scenarioResults"></ul><details><summary data-t="scenario.report"></summary><pre id="result"></pre></details>
+</body></html>

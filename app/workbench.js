@@ -1,3 +1,4 @@
+import {t,present} from './i18n.js';
 import {$,node,pretty,languageName,labelOf} from './display.js';
 import {publishedRoot} from './workflow.js';
 import {SceneBoard} from './scene-board.js';
@@ -5,7 +6,6 @@ import {TextCatalog} from './text-catalog.js';
 import {StoryLibrary, isStoryView, storyTitle} from './story/library.js';
 
 const panes={scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPage','sideMedia','mediaInspector'],texts:['textPage','sideTexts','textInspector'],tools:['toolsPage']};
-const names={scenes:'Szenen',media:'Medien',texts:'Texte',tools:'Projektwerkzeuge'};
 export class Workbench {
   constructor({run,open,draft,edit,production,storyChanged,clean}) {
     Object.assign(this,{run,open,draft,production,view:'scenes',tool:'filesTool'});
@@ -56,8 +56,10 @@ export class Workbench {
     $('launch').hidden=this.view!=='scenes';
     document.querySelectorAll('.spaces [data-view]').forEach(b=>{if(b.dataset.view===(this.view==='scenes'?'chapters':this.view))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
     for(const b of document.querySelectorAll('.toolnav button')){const on=tools&&b.dataset.tool===this.tool;$(b.dataset.tool).hidden=!on;b.setAttribute('aria-current',String(on));}
-    const title=library?storyTitle(this.view):names[this.view];
-    $('breadcrumb').textContent=this.view==='scenes'&&this.chapter?`Kapitel  /  ${this.chapter.title||pretty(this.chapter.chapter)}`:`Arbeitsbereich  /  ${title}`;
+    const title=library?storyTitle(this.view):t(`shell.${this.view}`);
+    $('breadcrumb').textContent=this.view==='scenes'&&this.chapter
+      ? t('shell.chapterCrumb',{name:this.chapter.title||pretty(this.chapter.chapter)})
+      : t('shell.workspaceCrumb',{name:title});
     $('pageTitle').textContent=this.view==='scenes'&&this.entry?this.entry.title||pretty(this.entry.scene):title;
     $('noMedia').hidden=!!this.info?.inventoryRevision;
   }
@@ -99,15 +101,15 @@ export class Workbench {
   syncProfile(){
     const sel=$('profile'),choices=(this.info?.contexts??[]).filter(c=>c.scene===this.entry?.scene&&c.chapter===this.chapter?.chapter);
     const c=choices.find(c=>JSON.stringify(c)===sel.value)??choices[0];
-    sel.value=c?JSON.stringify(c):'';$('launch').title=c?'Gespeicherten Stand im eigenen Tab spielen':'Für diese Szene ist kein direkter Spieleinstieg definiert.';
+    sel.value=c?JSON.stringify(c):'';
   }
   markScene(){
     for(const b of $('sceneNav').querySelectorAll('.scene-link'))b.setAttribute('aria-current',String(b.dataset.scene===this.entry?.scene&&b.dataset.chapter===this.chapter?.chapter));
     const owners=(this.info.navigation??[]).filter(c=>c.scenes.some(s=>s.scene===this.entry?.scene));
     $('sharedScene').hidden=owners.length<2;
-    $('sharedScene').textContent=owners.length>1?`Gemeinsame Szene in ${owners.map(c=>c.title||pretty(c.chapter)).join(', ')}. Änderungen an dieser Szene gelten für alle diese Kapitel.`:'';
+    $('sharedScene').textContent=owners.length>1?t('scene.shared',{chapters:owners.map(c=>c.title||pretty(c.chapter)).join(', ')}):'';
     const place=this.entry?.location;
-    $('scenePlace').textContent=place?`Schauplatz: ${this.info.storyNames?.data.names[place]??pretty(place)}`:'';
+    $('scenePlace').textContent=place?t('scene.location',{name:this.info.storyNames?.data.names[place]??pretty(place)}):'';
   }
   async selectLanguage(tag) {
     const file=this.info.candidate.manifest.locales.files[tag];
@@ -128,7 +130,7 @@ export class Workbench {
     const nav=$('sceneNav');nav.replaceChildren();
     for(const c of navigation){
       const chapterButton=node('button',c.title||pretty(c.chapter),'chapter-label');
-      chapterButton.title='Kapitel verwalten';chapterButton.onclick=()=>this.run(()=>this.switchTo('chapters',c.chapter));nav.append(chapterButton);
+      chapterButton.title=t('story.manageChapter');chapterButton.onclick=()=>this.run(()=>this.switchTo('chapters',c.chapter));nav.append(chapterButton);
       for(const s of c.scenes){
         const btn=node('button',null,'scene-link');btn.dataset.scene=s.scene;btn.dataset.chapter=c.chapter;
         const b=s.board,path=b.paths[b.layers.at(-1)?.asset]??b.paths[b.background];
@@ -139,18 +141,18 @@ export class Workbench {
     }
     this.markScene();
     $('mediaTypes').replaceChildren(...['',...new Set((info.assets??[]).map(a=>a.type))].map(type=>{
-      const b=node('button',type?labelOf(type):'Alle Medien');b.dataset.type=type;
+      const b=node('button',()=>type?labelOf(type):t('shell.allMedia'));b.dataset.type=type;
       b.onclick=()=>{$('assetType').value=type;$('assetType').dispatchEvent(new Event('input'));};return b;
     }));this.markMediaType();
     this.language=locales?.files?.[this.language]?this.language:locales?.default;
     this.texts.language=this.language;this.texts.configure(info);
     $('textLanguages').replaceChildren(...Object.keys(locales?.files??{}).map(lang=>{
-      const b=node('button',languageName(lang));b.dataset.lang=lang;b.setAttribute('aria-current',String(lang===this.language));b.onclick=()=>this.run(()=>this.selectLanguage(lang));return b;
+      const b=node('button',()=>languageName(lang));b.dataset.lang=lang;b.setAttribute('aria-current',String(lang===this.language));b.onclick=()=>this.run(()=>this.selectLanguage(lang));return b;
     }));
     $('project').textContent=pretty(info.packageId??info.name);
     if((!this.entry&&(first||this.view==='scenes'))||(!info.inventoryRevision&&this.view==='media')||(!this.language&&this.view==='texts')||(!info.savedRevision&&isStoryView(this.view))){
       this.showTool(info.project&&info.report?'checksTool':'filesTool');
-      $('message').textContent=info.readOnly?'Projekt schreibgeschützt. Prüfe den Engine-Pfad und die unterstützte Schemaversion.':info.report?'Für die Szenenansicht muss das Projekt die Prüfung bestehen.':'Dieser Ordner enthält kein Spielmanifest. Du kannst seine Dateien bearbeiten.';
+      present($('message'),()=>t(info.readOnly?'shell.readOnlyHint':info.report?'shell.invalidHint':'shell.folderHint'));
     }
     else if(this.view==='scenes'&&this.entry){
       const file=info.candidate.manifest.definitions[this.entry.scene];
@@ -163,5 +165,15 @@ export class Workbench {
   render(){
     if(this.view==='scenes'&&this.entry)this.board.draw();
     if(this.view==='texts')this.texts.draw();
+  }
+  // Redraw captions from the current in-memory selection, without reopening a file.
+  relabel(){
+    if (!this.info) return;
+    this.markScene();
+    for (const b of $('sceneNav').querySelectorAll('.chapter-label')) b.title=t('story.manageChapter');
+    this.texts.configure(this.info);
+    this.board.drawn=null;
+    if(isStoryView(this.view))this.story.select(this.view,this.story.selected[this.view]);
+    this.layout();
   }
 }

@@ -1,20 +1,30 @@
+import {t, problem, uiLanguage} from './i18n.js';
 // PHP stages exact bytes; the actual Engine preflights them in the author's browser.
 import {readNames} from './story/names.js';
 export async function api(route, path = '', changes) {
-  const res = await fetch(`./api/${route}?${new URLSearchParams({path})}`, changes === undefined ? {} :
-    {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(changes)});
+  const headers={'X-Studio-Language':uiLanguage};
+  const res = await fetch(`./api/${route}?${new URLSearchParams({path})}`, changes === undefined ? {headers} :
+    {method:'POST', headers:{...headers,'Content-Type':'application/json'}, body:JSON.stringify(changes)});
   const data = await res.json();
   if (!res.ok) throw Object.assign(new Error(data.error.message),data.error);
   return data;
 }
 const jsonAt = async (url,file) => {
   const res = await fetch(url);
-  if (!res.ok) throw Object.assign(Error(`Missing ${file}`),{diagnostic:{code:'LOAD.UNAVAILABLE',file,pointer:'',severity:'error',message:`Missing ${file}`}});
+  if (!res.ok) {
+    const err=problem('validation.missingFile',{file});
+    throw Object.assign(err,{diagnostic:{code:'LOAD.UNAVAILABLE',file,pointer:'',severity:'error',message:err.message,...err}});
+  }
   const {parseDocument} = await import('./web/engine/json.js');
   return parseDocument(await res.text(),{file,pointer:''});
 };
 export const publishedRoot = revision => new URL(`./dev/published/${revision}/`,import.meta.url);
 const rootOf = c => c.published?publishedRoot(c.revision):new URL(`./candidate/${c.ticket}/`,import.meta.url);
+// Preserve the Engine's diagnostic verbatim or describe a Studio failure with its own locale key.
+function diagnostic(error,fields) {
+  return error.diagnostic ?? {...fields,code:error.code??fields.code,severity:'error',file:error.path||fields.file,
+    message:error.message,...(error.messageKey?{messageKey:error.messageKey,values:error.values}:{})};
+}
 const chapters=new Map();
 const fingerprint=(c,file)=>file==='manifest.json'?c.originalManifest:c.files[file]??null;
 // Cache the actual reads of a fresh Engine package per chapter/language. This
@@ -56,13 +66,13 @@ async function chapterEvidence(c,chapter,language) {
   chapters.set(key,{reads,result});return result;
 }
 function blocker(report) {
-  return Object.assign(Error(report.diagnostics[0]?.message ?? 'Preflight failed.'),{code:'VALIDATION_FAILED',report});
+  return Object.assign(Error(report.diagnostics[0]?.message ?? t('validation.preflightFailed')),{code:'VALIDATION_FAILED',report});
 }
 export async function validate(c, profile='development', scope='') {
   if (!c.project) return {scope:'workspace',profile,status:'pending',diagnostics:[]};
   const report={scope:scope || 'package',profile,status:'passed',diagnostics:[],revision:c.revision,languages:[]};
   try {
-    if (!c.engine) throw Error('Configure the Engine path to validate this project.');
+    if (!c.engine) throw problem('validation.configureEngine');
     const root=rootOf(c), {loadContracts}=await import('./web/contracts/validate.js');
     const {openPackage,validatePackage}=await import('./web/engine/content.js');
     const m=await jsonAt(new URL('manifest.json?source',root),'manifest.json');
@@ -90,24 +100,24 @@ export async function validate(c, profile='development', scope='') {
           matched=true; await pkg.entry(chapter);
           for (const scene of chapter===scope?doc.scenes:[scope]) await pkg.prepareScene(doc,scene,{preflight:true});
         }
-        if (!matched) throw Error(`Scope not registered: ${scope}`);
+        if (!matched) throw problem('validation.unknownScope',{scope});
         report.diagnostics.push(...pkg.diagnostics().map(d=>({...d,language})));
         report.languages.push({language,status:'passed'});
       }
     }
     if (profile==='production' && report.status==='passed') {
-      for (const file of m.notices??[]) if (!Object.hasOwn(c.files,file)) throw Error(`Missing declared licence notice: ${file}`);
+      for (const file of m.notices??[]) if (!Object.hasOwn(c.files,file)) throw problem('validation.missingNotice',{file});
       const reg=await jsonAt(new URL(m.assetRegistry,root),m.assetRegistry);
       for (const [id,a] of Object.entries(reg)) for (const v of a.variants) {
         if (!Object.hasOwn(c.files,v.path) && a.production?.optional) continue;
         const r=await fetch(sourcePath(v.path));
-        if (!r.ok) throw Object.assign(Error(),{diagnostic:{code:'ASSET.REQUIRED',file:v.path,ref:id,severity:'error',message:'Declared asset variant is missing.'}});
+        if (!r.ok) throw Object.assign(Error(),{diagnostic:diagnostic(problem('validation.missingVariant'),{code:'ASSET.REQUIRED',file:v.path,ref:id})});
         await mediaCheck(await r.blob(),v.path,a.category,{file:v.path,ref:id},m.budgets?.assetBytes);
       }
     }
   } catch (e) {
     report.status='failed';
-    report.diagnostics.push(e.diagnostic??{code:e.code??'VALIDATION',category:'studio',severity:'error',file:e.path??'manifest.json',pointer:'',message:e.message});
+    report.diagnostics.push(diagnostic(e,{code:'VALIDATION',category:'studio',file:'manifest.json',pointer:''}));
   }
   return report;
 }
@@ -120,11 +130,11 @@ export async function mediaCheck(blob,path,category,where,limit) {
       const doc=new DOMParser().parseFromString(await blob.text(),'image/svg+xml');
       const external=[...doc.querySelectorAll('*')].some(el=>[...el.attributes].some(a=>
         /^on/i.test(a.name)||(a.localName==='href'&&!a.value.startsWith('#'))));
-      if(external||doc.doctype||doc.querySelector('parsererror,script,foreignObject'))throw Error(`Expected self-contained SVG artwork: ${path}`);
+      if(external||doc.doctype||doc.querySelector('parsererror,script,foreignObject'))throw problem('validation.selfContained',{path});
     }
     const img=new Image(), url=URL.createObjectURL(blob);
     try { img.src=url; await img.decode(); return {width:img.naturalWidth,height:img.naturalHeight}; }
-    catch { throw Object.assign(Error('Unreadable image.'),{diagnostic:{...where,code:'ASSET.INVALID',severity:'error',message:'Browser could not decode image.'}}); }
+    catch { throw Object.assign(problem('validation.unreadableImage'),{diagnostic:diagnostic(problem('validation.decodeImage'),{...where,code:'ASSET.INVALID'})}); }
     finally { URL.revokeObjectURL(url); }
   }
 }
@@ -215,7 +225,7 @@ export async function inspect(verified) {
     await api('commit','',{ticket:c.ticket,revision:c.revision});
     c.published=true;info.savedRevision=info.inventoryRevision=c.revision;
   } catch (e) {
-    info.report={profile:'development',status:'failed',diagnostics:[e.diagnostic??{code:e.code??'INSPECT',file:e.path??'manifest.json',message:e.message,severity:'error'}]};
+    info.report={profile:'development',status:'failed',diagnostics:[diagnostic(e,{code:'INSPECT',file:'manifest.json'})]};
   }
   return info;
 }
@@ -226,7 +236,7 @@ export async function checkDraft(draft,project,profile='development',scope='') {
   }
   const c=await prepare(draft?[{path:draft.base.path,base:draft.base.revision,text:draft.text}]:[]);
   if(draft && c.project && c.revision===project.savedRevision && !Object.hasOwn(c.files,draft.base.path)){
-    return {candidate:c,report:{scope:'document',profile,status:'pending',diagnostics:[{code:'NOT_REGISTERED',category:'workspace',severity:'information',file:draft.base.path,message:'Not a registered runtime resource. No gameplay validation applies.'}]}};
+    return {candidate:c,report:{scope:'document',profile,status:'pending',diagnostics:[{code:'NOT_REGISTERED',category:'workspace',severity:'information',file:draft.base.path,messageKey:'validation.notRegistered',message:t('validation.notRegistered')}]}};
   }
   return {candidate:c,report:await validate(c,profile,scope)};
 }
@@ -236,7 +246,7 @@ export async function liveDraft(draft,project) {
   const file=draft.base.path;
   const report={profile:'development',scope:'definition',status:'passed',diagnostics:[]};
   const ref=project.definitions.find(d=>d.file===file)?.ref;
-  if(!project.savedRevision||!ref)return {...report,status:'pending',diagnostics:[{code:'FULL_CHECK_PENDING',severity:'information',file,message:'Use Validate draft for package preflight.'}]};
+  if(!project.savedRevision||!ref)return {...report,status:'pending',diagnostics:[{code:'FULL_CHECK_PENDING',severity:'information',file,messageKey:'validation.fullCheck',message:t('validation.fullCheck')}]};
   try{
     const root=rootOf(project.candidate), {openPackage}=await import('./web/engine/content.js');
     const pkg=await openPackage(root,{mode:'development',fetcher:(url,opts)=>url.href===new URL(file,root).href?new Response(draft.text):fetch(url,opts)});
@@ -246,7 +256,7 @@ export async function liveDraft(draft,project) {
       if(chapter.scenes.includes(ref))await pkg.prepareScene(chapter,ref,{preflight:true});
     }
     report.diagnostics.push(...pkg.diagnostics());
-  }catch(e){report.status='failed';report.diagnostics.push(e.diagnostic??{code:'VALIDATION',severity:'error',file,message:e.message});}
+  }catch(e){report.status='failed';report.diagnostics.push(diagnostic(e,{code:'VALIDATION',file}));}
   return report;
 }
 export async function saveDraft(draft,project) {
@@ -267,7 +277,7 @@ export async function saveDraft(draft,project) {
         for(const chapter of pkg.game.chapters){const e=await chapterEvidence(candidate,chapter,language);
           report.diagnostics.push(...e.diagnostics.map(d=>({...d,revision:candidate.revision,language})));}
       }
-    }catch(e){report.status='failed';report.diagnostics.push(e.diagnostic??{code:'VALIDATION',file,message:e.message});}
+    }catch(e){report.status='failed';report.diagnostics.push(diagnostic(e,{code:'VALIDATION',file}));}
   } else report=await validate(candidate);
   if (candidate.project && report.status!=='passed' && !runtimeUnchanged) throw blocker(report);
   await api('commit','',{ticket:candidate.ticket,revision:candidate.revision});
@@ -277,17 +287,17 @@ export async function assignFiles(info, assignments) {
   const reg=structuredClone(info.registry), edits=[], paths=new Set(), targets=new Set();
   for (const {file,id,index,language,category} of assignments) {
     if(!reg[id]&&info.assets.some(a=>a.id===id&&a.type==='unregistered'))reg[id]={category,variants:[]};
-    const a=reg[id]; if (!a || targets.has(`${id}/${index}`) || !Number.isInteger(index)||index<0||index>a.variants.length) throw Error('Select a single assignment for each variant.');
-    if(language && !Object.hasOwn(info.candidate.manifest.locales.files,language)) throw Error('Use a declared language or leave the variant neutral.');
+    const a=reg[id]; if (!a || targets.has(`${id}/${index}`) || !Number.isInteger(index)||index<0||index>a.variants.length) throw problem('validation.singleAssignment');
+    if(language && !Object.hasOwn(info.candidate.manifest.locales.files,language)) throw problem('validation.declaredLanguage');
     targets.add(`${id}/${index}`);
     const ext=file.name.split('.').pop().toLowerCase();
     await mediaCheck(file,file.name,a.category,{file:file.name,ref:id},info.candidate.manifest.budgets?.assetBytes);
-    const res=await fetch('./api/upload',{method:'POST',body:file}); const uploaded=await res.json();
-    if (!res.ok) throw Error(uploaded.error.message);
+    const res=await fetch('./api/upload',{method:'POST',headers:{'X-Studio-Language':uiLanguage},body:file}); const uploaded=await res.json();
+    if (!res.ok) throw Object.assign(Error(uploaded.error.message),uploaded.error);
     const path=info.registryFile.split('/').slice(0,-1).concat(`art-${uploaded.hash}.${ext}`).join('/');
     if (!paths.has(path)) {
       const current=await api('fingerprint',path);
-      if (current.revision && current.revision!==uploaded.hash) throw Error(`Name collision: ${path}`);
+      if (current.revision && current.revision!==uploaded.hash) throw problem('validation.nameCollision',{path});
       edits.push({path,base:current.revision,blob:uploaded.hash}); paths.add(path);
     }
     a.variants.splice(index,1,{...(a.variants[index]??(language?{language}:{})),path});
@@ -300,11 +310,11 @@ export async function exportSaved(info,name) {
   const report=await validate(info.candidate,'production');
   if (report.status!=='passed') throw blocker(report);
   const {data}=await api('metadata'),policy=data.$policy??{},review=data.$reviews?.project;
-  if(policy.editorial && (review?.revision!==info.savedRevision || review?.stage!=='Editorially approved')) throw Error('Editorial approval pending for this saved revision.');
-  if(policy.tests && (data.$tests?.revision!==info.savedRevision||data.$tests?.status!=='passed')) throw Error('Mandatory functional scenarios pending or failed.');
+  if(policy.editorial && (review?.revision!==info.savedRevision || review?.stage!=='Editorially approved')) throw problem('export.editorialPending');
+  if(policy.tests && (data.$tests?.revision!==info.savedRevision||data.$tests?.status!=='passed')) throw problem('export.testsPending');
   if(policy.art){
     const missing=info.assets.filter(a=>a.requirement==='required' && (data[a.id]?.status!=='approved'||data[a.id]?.assignmentRevision!==a.assignmentRevision));
-    if(missing.length)throw Error(`Missing artwork approvals: ${missing.map(a=>a.id).join(', ')}`);
+    if(missing.length)throw problem('export.missingArt',{assets:missing.map(a=>a.id).join(', ')});
   }
   const result=await api('export','',{revision:info.savedRevision,name});
   const {validatePackage}=await import('./web/engine/content.js');
@@ -312,7 +322,7 @@ export async function exportSaved(info,name) {
   for (const language of Object.keys(info.candidate.manifest.locales.files)) {
     const r=await validatePackage(root,{mode:'production',language,expectedRevision:result.contentRevision});
     if(r.status!=='passed')throw blocker({...r,diagnostics:[...r.diagnostics,{code:'EXPORT_NOT_VERIFIED',severity:'error',
-      message:`The assembled folder ${result.destination} was not verified. Do not release it.`}]});
+      message:t('export.unverified',{path:result.destination})}]});
     verified.push(language);
   }
   return {...result,report,verifiedLanguages:verified};

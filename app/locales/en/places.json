@@ -1,0 +1,14 @@
+{
+  "layers": "Edit image layers",
+  "left": "Left",
+  "top": "Top",
+  "order": "Layer order",
+  "animation": "Animation",
+  "removeLayer": "Remove layer",
+  "addLayer": "Add image layer",
+  "requiresImage": "A location needs a registered image.",
+  "shared": "Shared setting for: {scenes}.",
+  "name": "Location name",
+  "background": "Background image",
+  "chooseBackground": "Choose a registered background image."
+}

@@ -1,23 +1,22 @@
+import {t, present, liveText} from './i18n.js';
+import {diagnosticText} from './diagnostics.js';
 import { definitionForm } from './definition-form.js';
-import {labelOf,pretty} from './display.js';
+import {labelOf,pretty,option} from './display.js';
 const $ = id => document.getElementById(id);
 function options(select, choices) {
   const previous = select.value;
-  select.replaceChildren(...choices.map(([value, name]) => new Option(name, value)));
+  select.replaceChildren(...choices.map(([value, name]) => option(name, value)));
   if ([...select.options].some(o => o.value === previous)) select.value = previous;
 }
-export function diagnosticText(d) {
-  return `${d.code}${d.file ? ` · ${d.file}` : ''}${d.pointer ? `#${d.pointer}` : ''}: ${d.message}`;
-}
-export function showReport(report, source = 'Gespeichertes Projekt') {
+export function showReport(report, source = () => t('common.savedProject')) {
   const draw=()=>{
     const q=$('diagnosticSearch').value.toLowerCase(), sev=$('severity').value;
     const rows=report?.diagnostics.filter(d=>(!sev||d.severity===sev) && `${diagnosticText(d)} ${d.category} ${d.ref} ${d.language??''}`.toLowerCase().includes(q))??[];
     $('validation').replaceChildren();
     if (!report)return;
-    $('validation').append(`${source} · ${labelOf(report.profile??'development')}: ${labelOf(report.status)} · ${rows.length} Meldungen\n`);
+    $('validation').append(liveText(()=>`${source()} · ${labelOf(report.profile??'development')}: ${labelOf(report.status)} · ${t('validation.count',{count:rows.length})}\n`));
     for(const d of rows){
-      const b=document.createElement(d.file?'button':'span');b.textContent=`${d.language??''} ${diagnosticText(d)}`;
+      const b=document.createElement(d.file?'button':'span');present(b,()=>`${d.language??''} ${diagnosticText(d)}`);
       if(d.file)b.onclick=()=>window.dispatchEvent(new CustomEvent('studio-diagnostic',{detail:d}));
       $('validation').append(b,'\n');
     }
@@ -32,11 +31,12 @@ export class Authoring {
     this.formDraft = this.last = undefined;
     const enabled = info.mode === 'project';
     $('authoring').hidden = $('preview').hidden = !enabled;
-    $('contract').textContent = enabled
-      ? `${info.packageId ?? 'Projekt'} · Schema ${info.requiredSchema ?? '?'} · Engine API ${info.engineApi ? `${info.engineApi.major}.${info.engineApi.minor}` : 'nicht geprüft'}`
-      : info.mode === 'missing-engine' ? 'Projekt schreibgeschützt: Bitte den Engine-Pfad einrichten.'
-      : info.mode === 'directory' ? 'Dateiordner ohne Spielmanifest.' : 'Keine Engine ausgewählt.';
-    $('savedRevision').textContent = info.savedRevision ?? 'nicht verfügbar';
+    present($('contract'),()=>enabled
+      ? t('validation.contract',{project:info.packageId??t('common.project'), schema:info.requiredSchema??'?',
+        api:info.engineApi?`${info.engineApi.major}.${info.engineApi.minor}`:t('validation.notChecked')})
+      : info.mode === 'missing-engine' ? t('validation.engineMissing')
+      : info.mode === 'directory' ? t('validation.directory') : t('validation.noEngine'));
+    present($('savedRevision'),()=>info.savedRevision ?? t('validation.unavailable'));
     if (!enabled) return;
     const capabilities = Object.entries(info.requires?.capabilities ?? {}).map(([id, v]) => `${id} v${v}`).join(', ');
     $('capabilities').textContent = capabilities;
@@ -53,7 +53,7 @@ export class Authoring {
       return branch;
     }));
     options($('profile'), info.contexts.map(c => [JSON.stringify(c), `${c.chapter} / ${c.scene} (${c.profile})`]));
-    options($('validationScope'),[['','Gesamtes Projekt'],...info.definitions.filter(d=>/^(chapter|scene):/.test(d.ref)).map(d=>[d.ref,d.ref])]);
+    options($('validationScope'),[['',()=>t('common.wholeProject')],...info.definitions.filter(d=>/^(chapter|scene):/.test(d.ref)).map(d=>[d.ref,d.ref])]);
     showReport(info.report);
     this.parse ??= (await import('./web/engine/json.js')).parseDocument;
     if (info.savedRevision && this.schemaVersion !== info.schemaSet) {
@@ -90,7 +90,7 @@ export class Authoring {
       section.hidden = true; return;
     }
     section.hidden = false;
-    $('locationRef').textContent = `Schauplatz: ${pretty(scene.location)}`;
+    present($('locationRef'),()=>t('scene.location',{name:pretty(scene.location)}));
     options($('instance'), scene.objects.map((o, i) => [String(i), o.id]));
     const fields = info.spatialFields;
     const refresh = () => {

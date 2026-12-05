@@ -1,0 +1,14 @@
+{
+  "title": "Engine scenario verification",
+  "starting": "Starting isolated scenarios…",
+  "result": "{name}: {status} · Step {step}",
+  "report": "Technical validation report (JSON)",
+  "timeout": "Expected Engine observation did not occur.",
+  "selectRevision": "Select a saved package revision.",
+  "empty": "No scenarios declared.",
+  "noSteps": "Expected at least one test step.",
+  "unknown": "Unknown scenario observation.",
+  "changed": "Scenario definitions changed during verification.",
+  "automation": "GoldDOS browser checks",
+  "automationHint": "Browser entry point for automated checks. The public Studio modules are available on this origin."
+}

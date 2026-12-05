@@ -1,15 +1,16 @@
+import {t, problem} from '../i18n.js';
 import {prepare, accept} from '../workflow.js';
 import {NAMES_FILE} from './names.js';
 
 export function required(value, label) {
   const text = String(value ?? '').trim();
-  if (!text) throw Error(`${label} fehlt.`);
+  if (!text) throw problem('story.required',{field:label});
   return text;
 }
 
 export function positive(value, label) {
   const number = Number(value);
-  if (!Number.isFinite(number) || number <= 0) throw Error(`${label} muss größer als null sein.`);
+  if (!Number.isFinite(number) || number <= 0) throw problem('story.positive',{field:label});
   return number;
 }
 
@@ -43,7 +44,7 @@ export class ChangeSet {
   read(path) { return this.changes.get(path) ?? this.book.files.get(path)?.data; }
   edit(path) {
     if (!this.changes.has(path)) {
-      if (!this.book.files.has(path)) throw Error(`Datei nicht gefunden: ${path}`);
+      if (!this.book.files.has(path)) throw problem('story.fileMissing',{path});
       this.changes.set(path, structuredClone(this.read(path)));
     }
     return this.changes.get(path);
@@ -52,14 +53,14 @@ export class ChangeSet {
   has(ref, kind) { return typeof ref === 'string' && ref.startsWith(`${kind}:`) && Object.hasOwn(this.manifest.definitions, ref); }
   doc(ref) {
     const result = this.read(this.manifest.definitions[ref]);
-    if (!result) throw Error(`Definition nicht gefunden: ${ref}`);
+    if (!result) throw problem('story.definitionMissing',{ref});
     return result;
   }
   update(ref) { return this.edit(this.manifest.definitions[ref]); }
-  alias(ref, name) { this.edit(NAMES_FILE).names[ref] = required(name, 'Name'); }
+  alias(ref, name) { this.edit(NAMES_FILE).names[ref] = required(name, t('common.name')); }
 
   create(kind, name, fields) {
-    if (!this.book.supports(kind)) throw Error(`Das gewählte Projektschema unterstützt „${kind}“ nicht.`);
+    if (!this.book.supports(kind)) throw problem('story.unsupportedKind',{kind});
     const defs = this.edit('manifest.json').definitions;
     const pathFor = id => `story/${kind}/${id}.json`;
     const usedPaths = new Set([...Object.keys(this.book.info.candidate.files), ...Object.values(defs)].map(p => p.toLowerCase()));
@@ -72,7 +73,7 @@ export class ChangeSet {
 
   capability(id) {
     const installed = this.book.info.capabilities.find(cap => cap.id === id);
-    if (!installed) throw Error(`Dein Projektschema unterstützt diese Aktion nicht: ${id}`);
+    if (!installed) throw problem('story.unsupportedAction',{id});
     this.edit('manifest.json').requires.capabilities[id] = installed.version;
   }
 
@@ -80,7 +81,7 @@ export class ChangeSet {
   // title and HUD headline). Explicit global text changes belong in "Texte".
   text(owner, field, values, previous) {
     const {languages, language} = this.book;
-    required(values[language], 'Text in der Projektsprache');
+    required(values[language], t('story.projectText'));
     const tables = this.manifest.locales.files;
     if (previous && languages.every(tag => (this.read(tables[tag])[previous] ?? '') === (values[tag] ?? '').trim())) return previous;
     const stem = `story.${owner.replace(':', '.')}.${field}`;
@@ -91,7 +92,7 @@ export class ChangeSet {
     const updates = new Map();
     for (const tag of languages) {
       const path = tables[tag], value = (values[tag] ?? '').trim();
-      if (updates.has(path) && updates.get(path) !== value) throw Error(`Die Sprachen teilen sich ${path}. Ihre Texte müssen übereinstimmen.`);
+      if (updates.has(path) && updates.get(path) !== value) throw problem('story.sharedFile',{path});
       updates.set(path, value);
     }
     for (const [path, value] of updates) {

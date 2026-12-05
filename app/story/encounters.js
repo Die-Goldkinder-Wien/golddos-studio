@@ -1,5 +1,7 @@
+import {problem} from '../i18n.js';
 import {findObject, speakerFor} from './figures.js';
 
+// Defaults written to GAME locale files: always use the project's language tag.
 const dialogueControls = {
   de: ['Weiter', 'Gespräch beenden'],
   en: ['Continue', 'End conversation']
@@ -20,9 +22,9 @@ function writeDialogue(tx, scene, obj, input) {
     tag, (input.words[tag] ?? '').split(/\r?\n/).map(s => s.trim()).filter(Boolean)
   ]));
   const length = lines[tx.book.language].length;
-  if (!length) throw Error('Schreibe mindestens eine Dialogzeile.');
+  if (!length) throw problem('dialogue.empty');
   for (const translated of Object.values(lines)) {
-    if (translated.length && translated.length !== length) throw Error('Gib pro Sprache gleich viele Dialogzeilen an oder lass die Übersetzung leer.');
+    if (translated.length && translated.length !== length) throw problem('dialogue.lineMismatch');
   }
   const speaker = speakerFor(tx, obj, input.speaker);
   const ref = tx.create('dialogue', `${tx.doc(scene).id}-${obj.id}`, {entry: 'satz-1', nodes: {}});
@@ -46,7 +48,7 @@ export function changeInteraction(tx, scene, id, input) {
   if (input.labels) obj.label = tx.text(scene, `${id}.aktion`, input.labels, obj.label);
   switch (input.mode) {
     case 'inherit':
-      if (!obj.entity) throw Error('Dieser Auftritt hat keine Vorlage.');
+      if (!obj.entity) throw problem('dialogue.noTemplate');
       delete obj.action;
       break;
     case 'feedback': {
@@ -56,12 +58,12 @@ export function changeInteraction(tx, scene, id, input) {
       break;
     }
     case 'event':
-      if (!tx.has(input.event, 'event')) throw Error('Wähle ein Ereignis.');
+      if (!tx.has(input.event, 'event')) throw problem('dialogue.chooseEvent');
       tx.capability('core:run-event');
       obj.action = {type: 'core:run-event', params: {event: input.event}};
       break;
     case 'transition':
-      if (!tx.book.exitsFrom(scene).includes(input.destination)) throw Error('Dieses Ziel gehört nicht zu allen Kapiteln der Szene.');
+      if (!tx.book.exitsFrom(scene).includes(input.destination)) throw problem('dialogue.invalidTarget');
       tx.capability('core:transition');
       obj.action = {type: 'core:transition', params: {scene: input.destination}};
       break;
@@ -69,11 +71,11 @@ export function changeInteraction(tx, scene, id, input) {
     case 'existing': {
       tx.capability('core:dialogue');
       const ref = input.mode === 'new' ? writeDialogue(tx, scene, obj, input) : input.dialogue;
-      if (!tx.has(ref, 'dialogue')) throw Error('Wähle einen Dialog.');
+      if (!tx.has(ref, 'dialogue')) throw problem('dialogue.choose');
       obj.action = {type: 'core:dialogue', params: {dialogue: ref}};
       break;
     }
-    default: throw Error('Wähle eine Aktion für den Auftritt.');
+    default: throw problem('dialogue.chooseAction');
   }
   return {scene, object: id};
 }

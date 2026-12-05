@@ -1,0 +1,10 @@
+{
+  "heading": "From draft to game",
+  "scenes": "Select a scene on the left, then click an object on the scene canvas. Its position and images appear under Properties.",
+  "media": "Choose an image to see where it is used and replace its file if needed.",
+  "texts": "Choose a game language, find the text and edit it directly in the list.",
+  "savePlay": "Saving and playing",
+  "savePlayHint": "Save (⌘S or Ctrl+S) writes your draft to the working copy. Play scene opens the saved version in a separate tab.",
+  "export": "Export",
+  "exportHint": "Choose Project → Export game to create a validated copy of the game."
+}

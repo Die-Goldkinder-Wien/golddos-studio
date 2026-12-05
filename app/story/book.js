@@ -1,3 +1,4 @@
+import {problem} from '../i18n.js';
 // Raw authored definitions at ONE saved revision. Never edit Engine-resolved objects:
 // their inherited properties would become accidental per-scene overrides.
 import {publishedRoot} from '../workflow.js';
@@ -17,11 +18,11 @@ export class StoryBook {
   }
 
   static async open(info) {
-    if (!info?.savedRevision || info.readOnly) throw Error('Öffne zuerst ein gültiges, bearbeitbares Spiel.');
+    if (!info?.savedRevision || info.readOnly) throw problem('story.openProject');
     const root = publishedRoot(info.savedRevision);
     const read = async url => {
       const response = await fetch(url);
-      if (!response.ok) throw Error(`Projektdatei nicht lesbar: ${url.pathname}`);
+      if (!response.ok) throw problem('story.readFile',{path:url.pathname});
       return response.json();
     };
     const schemaURL = new URL(`../web/contracts/${info.schemaSet}/schema.json`, import.meta.url);
@@ -29,7 +30,7 @@ export class StoryBook {
     const [manifest, schema, {calls}] = await Promise.all([
       read(new URL('manifest.json?source', root)), read(schemaURL), import('../web/engine/story-content.js')
     ]);
-    if (Object.hasOwn(info.candidate.files, NAMES_FILE)) throw Error(`${NAMES_FILE} ist für Studio-Anzeigenamen reserviert.`);
+    if (Object.hasOwn(info.candidate.files, NAMES_FILE)) throw problem('story.reserved',{path:NAMES_FILE});
     const files = new Map([
       ['manifest.json', {base: info.candidate.originalManifest, data: manifest}],
       [NAMES_FILE, info.storyNames]
@@ -50,7 +51,7 @@ export class StoryBook {
 
   get(ref) {
     const doc = this.files.get(this.manifest.definitions[ref])?.data;
-    if (!doc) throw Error(`Definition nicht gefunden: ${ref}`);
+    if (!doc) throw problem('story.definitionMissing',{ref});
     return doc;
   }
 

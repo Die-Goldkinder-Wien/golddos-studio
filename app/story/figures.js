@@ -1,10 +1,11 @@
+import {t, problem} from '../i18n.js';
 import {NAMES_FILE} from './names.js';
 import {positive, required, slug, unique} from './change-set.js';
 
 const visualFields = ['asset', 'width', 'height', 'anchor', 'sprite', 'model'];
 
 function makeCharacter(tx, name, template) {
-  name = required(name, 'Figurenname');
+  name = required(name, t('figures.name'));
   const ref = tx.create('entity', name, {category: 'character', template});
   const nameKey = tx.text(ref, 'name', Object.fromEntries(tx.book.languages.map(tag => [tag, name])));
   // A context-free default for new appearances. Story-specific actions stay local.
@@ -16,10 +17,10 @@ function makeCharacter(tx, name, template) {
 }
 
 export function saveFigure(tx, ref, {name, asset, width, height, sprite, speakerNames}) {
-  if (!tx.book.images().includes(asset)) throw Error('Wähle ein Bild für die Figur.');
+  if (!tx.book.images().includes(asset)) throw problem('figures.chooseImage');
   if (!ref) ref = makeCharacter(tx, name, {});
   const template = tx.update(ref).template;
-  Object.assign(template, {asset, width: positive(width, 'Breite'), height: positive(height, 'Höhe')});
+  Object.assign(template, {asset, width: positive(width, t('common.width')), height: positive(height, t('common.height'))});
   if (sprite === null) delete template.sprite;
   else if (sprite !== undefined) template.sprite = sprite;
   if (speakerNames) {
@@ -32,7 +33,7 @@ export function saveFigure(tx, ref, {name, asset, width, height, sprite, speaker
 
 export function promoteFigure(tx, sceneRef, objectId, name) {
   const obj = findObject(tx, sceneRef, objectId);
-  if (obj.entity) throw Error('Dieser Auftritt verwendet bereits eine Vorlage.');
+  if (obj.entity) throw problem('figures.alreadyTemplate');
   const template = {};
   for (const key of visualFields) {
     if (Object.hasOwn(obj, key)) {
@@ -48,7 +49,7 @@ export function promoteFigure(tx, sceneRef, objectId, name) {
 
 export function placeFigure(tx, sceneRef, entity) {
   const figure = tx.doc(entity);
-  if (figure.kind !== 'entity' || figure.category !== 'character') throw Error('Wähle eine Figurenvorlage.');
+  if (figure.kind !== 'entity' || figure.category !== 'character') throw problem('figures.chooseTemplate');
   const scene = tx.update(sceneRef);
   const location = tx.doc(scene.location);
   const id = unique(slug(figure.id), k => scene.objects.some(o => o.id === k));
@@ -58,13 +59,13 @@ export function placeFigure(tx, sceneRef, entity) {
 
 export function findObject(tx, scene, id) {
   const obj = tx.update(scene).objects.find(o => o.id === id);
-  if (!obj) throw Error('Der Auftritt ist nicht mehr in dieser Szene.');
+  if (!obj) throw problem('figures.missing');
   return obj;
 }
 
 export function speakerFor(tx, obj, chosen) {
   if (chosen) {
-    if (tx.doc(chosen).kind !== 'speaker') throw Error('Wähle eine Sprechrolle.');
+    if (tx.doc(chosen).kind !== 'speaker') throw problem('figures.chooseSpeaker');
     return chosen;
   }
   const names = tx.read(NAMES_FILE);
