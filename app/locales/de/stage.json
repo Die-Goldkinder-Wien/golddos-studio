@@ -1,4 +1,5 @@
 {
+  "entryPositions": "Objektpositionen beim Eintritt", "addPosition": "Objektposition hinzufügen", "duplicatePosition": "Wähle jedes Objekt pro Eingang nur einmal.",
   "shape": "Klickfläche & Erreichbarkeit", "rect": "Rechteck", "polygon": "Umriss aus Eckpunkten",
   "x": "Horizontal", "y": "Vertikal", "width": "Breite", "height": "Höhe", "reach": "Reichweite", "speed": "Gehgeschwindigkeit",
   "available": "Nur benutzbar, wenn …", "visible": "Nur sichtbar, wenn …", "approach": "Annäherungspunkt",

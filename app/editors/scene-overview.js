@@ -4,12 +4,21 @@ import {action} from '../story/form.js';
 import {table,renderRows} from '../data-table.js';
 
 export class SceneOverview {
-  constructor(open){
-    this.open=open;this.sort={column:0,descending:false};
-    $('sceneSearch').oninput=$('sceneChapterFilter').onchange=()=>this.draw();
+  constructor(open,changed){
+    this.open=open;this.changed=changed;this.sort={column:0,descending:false};
+    $('sceneSearch').oninput=$('sceneChapterFilter').onchange=()=>{this.draw();changed();};
   }
-  mount(book){
-    const filter=$('sceneChapterFilter'),previous=filter.value;
+  route(){
+    return {view:'scenes',query:$('sceneSearch').value||undefined,filter:$('sceneChapterFilter').value||undefined,
+      sort:this.sort.column||this.sort.descending?`${this.sort.descending?'-':'+'}${this.sort.column}`:undefined};
+  }
+  mount(book,state){
+    const filter=$('sceneChapterFilter'),previous=state?state.filter:filter.value;
+    if(state){
+      $('sceneSearch').value=state.query??'';
+      const sort=/^[+-][012]$/.test(state.sort)?state.sort:'+0';
+      this.sort.column=Number(sort[1]);this.sort.descending=sort[0]==='-';
+    }
     const owners=new Map(),chapters=book.refs('chapter'),collator=new Intl.Collator(uiLanguage);
     for(const ref of chapters)for(const scene of book.get(ref).scenes){
       if(!owners.has(scene))owners.set(scene,[]);
@@ -24,7 +33,7 @@ export class SceneOverview {
       ...chapters.map(ref=>new Option(book.name(ref),ref)));
     if(previous==='-'||chapters.includes(previous))filter.value=previous;
     this.list=table(t('scene.overview'),['chapters.sceneTitle','chapters.location',{label:'scene.chapters',value:r=>r.names}],
-      'scene-table',this.sort);
+      'scene-table',this.sort,this.changed);
     $('sceneTable').replaceChildren(this.list);this.draw();
   }
   draw(){

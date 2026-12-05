@@ -4,7 +4,7 @@ import {t,uiLanguage} from './i18n.js';
 // Authoring order belongs to the project. Display order only moves the rendered
 // rows (together with any disclosure), so inputs, focus and handlers survive.
 const controllers=new WeakMap();
-export function table(label,columns,style,sort={}) {
+export function table(label,columns,style,sort={},onSort) {
   const el=node('table',null,`data-table ${style}`),head=el.createTHead().insertRow();
   el.setAttribute('aria-label',label);
   const cols=columns.map(c=>typeof c==='string'||!c?{label:c}:c);
@@ -24,7 +24,7 @@ export function table(label,columns,style,sort={}) {
     const th=node('th');th.scope='col';head.append(th);
     if(!label||!sortable){th.append(node('span',()=>t(label??'chapters.actions'),label?'':'sr-only'));return;}
     const b=node('button',()=>t(label),'sort-heading');b.type='button';
-    b.onclick=()=>{sort.descending=sort.column===i&&!sort.descending;sort.column=i;order();};
+    b.onclick=()=>{sort.descending=sort.column===i&&!sort.descending;sort.column=i;order();onSort?.();};
     th.append(b);
   });
   const body=el.createTBody();

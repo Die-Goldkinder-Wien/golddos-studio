@@ -3,6 +3,7 @@ import {node, pretty} from '../display.js';
 import {slug} from './change-set.js';
 import {saveFigure, placeFigure, promoteFigure} from './figures.js';
 import {changeInteraction} from './encounters.js';
+import {transitionFields} from '../editors/transition-target.js';
 import {action, choices, group, input, mediaChoices, optional, sceneUses, select, toggleGroup, words} from './form.js';
 
 function animationFields(parent, book, sprite) {
@@ -64,11 +65,12 @@ export function promotionForm(parent, book, scene, id, prop=false) {
   return tx => promoteFigure(tx, scene, id, name.value,prop?category.value:'character');
 }
 
-export function placementForm(parent, book, chapter, scene, figure, objects=false) {
+export function placementForm(parent, book, chapter, scene, figure, objects=false,here=false) {
   const prop = objects || (figure && book.get(figure).category!=='character');
   const characters = prop ? book.objects() : book.characters();
   if (!characters.length) throw problem(prop?'objects.noProps':'figures.noTemplates');
   const actor = select(parent, 'figure', t(prop?'editors.prop':'figures.template'), choices(book, characters), figure);
+  if(here)return tx=>({...placeFigure(tx,scene,actor.value),chapter});
   const visits = book.game.chapters.flatMap(c => book.get(c).scenes.map(s => [
     JSON.stringify([c, s]), `${book.name(c)} › ${book.name(s)}`
   ]));
@@ -110,7 +112,10 @@ export function interactionForm(parent, book, scene, id) {
   if (book.exitsFrom(scene).length) modes.push(['transition', t('dialogue.transition')]);
   if (obj.entity) modes.push(['inherit', t('dialogue.inherit')]);
   if (!modes.length) throw problem('dialogue.unsupported');
-  const mode = select(parent, 'mode', t('dialogue.mode'), modes);
+  const activeMode={'core:transition':'transition','core:dialogue':'existing','core:feedback':'feedback',
+    'core:run-event':'event','core:open-view':'view','core:solve':'puzzle'}[current?.type];
+  if(current&&!modes.some(([id])=>id===activeMode))modes.unshift(['keep',t('scene.keepAction')]);
+  const mode = select(parent, 'mode', t('dialogue.mode'), modes,activeMode);
   const fresh = group(parent);
   const assignedSpeaker = obj.sprite?.speaker ?? (obj.entity && book.speakerOf(obj.entity));
   const speaker = select(fresh, 'speaker', t('dialogue.speaker'), [['', t('dialogue.thisFigure')], ...choices(book, book.refs('speaker'))], assignedSpeaker);
@@ -127,7 +132,7 @@ export function interactionForm(parent, book, scene, id) {
   const take=group(parent),item=select(take,'item',t('objects.items'),choices(book,book.refs('item')));
   take.append(node('p',t('objects.pickupHint'),'subtle'));
   const exit = group(parent);
-  const destination = select(exit, 'destination', t('dialogue.destination'), choices(book, book.exitsFrom(scene)), current?.params.scene);
+  const transition=transitionFields(exit,book,scene,current?.type==='core:transition'?current.params:{});
   const change = () => {
     toggleGroup(fresh, mode.value === 'new');
     toggleGroup(reuse, mode.value === 'existing');
@@ -141,7 +146,7 @@ export function interactionForm(parent, book, scene, id) {
     const names = labels();
     const changed = book.languages.some(tag => names[tag] !== (book.table(tag)[labelKey] ?? ''));
     return changeInteraction(tx, scene, id, {
-      mode: mode.value, speaker: speaker.value, dialogue: dialogue.value, event: event.value, destination: destination.value,
+      mode: mode.value, speaker: speaker.value, dialogue: dialogue.value, event: event.value, transition:mode.value==='transition'?transition():undefined,
       item:item.value,target:mode.value==='view'?view.value:puzzle.value,
       words: mode.value === 'new' ? lines() : message(), labels: changed ? names : undefined
     });

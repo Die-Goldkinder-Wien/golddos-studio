@@ -5,14 +5,17 @@ import {publishedRoot} from './workflow.js';
 const image=(url,cls)=>{
   const img=node('img',null,cls);img.src=url;img.alt='';img.draggable=false;return img;
 };
+const geometry={posX:'x',posY:'y',objectWidth:'width',objectHeight:'height',objectLayer:'layer'};
 // A design surface in reference-art units, independent of the runtime's camera and playback.
 export class SceneBoard {
   constructor({draft,edit,selectMedia,reveal}) {
     Object.assign(this,{draft,edit,selectMedia,reveal});
     $('board').addEventListener('click',e=>{if(!e.target.closest('button')&&this.selection)this.select(null);});
-    for(const [id,key] of [['posX','x'],['posY','y']]) $(id).oninput=()=>{
+    $('allSceneObjects').onclick=()=>{const id=this.selection;this.select(null);[...$('sceneObjects').children].find(b=>b.dataset.object===id)?.focus();};
+    for(const [id,key] of Object.entries(geometry)) $(id).oninput=()=>{
       const input=$(id);
-      if(input.value!==''&&input.validity.valid&&Number.isFinite(input.valueAsNumber))this.move({[key]:input.valueAsNumber});
+      if(input.value!==''&&input.validity.valid&&Number.isFinite(input.valueAsNumber)&&
+        (!['width','height'].includes(key)||input.valueAsNumber>0))this.move({[key]:input.valueAsNumber});
     };
   }
   show(info,entry,file,selected=this.file===file?this.selection:null) {
@@ -40,7 +43,7 @@ export class SceneBoard {
   draw() {
     const d=this.draft(),text=d?.base.path===this.file?d.text:'';
     const locked=!d || this.info?.readOnly || !!d.external || $('appframe').getAttribute('aria-busy')==='true';
-    $('posX').disabled=$('posY').disabled=!!locked;
+    for(const id of Object.keys(geometry))$(id).disabled=!!locked;
     if(this.drawn===text)return;
     this.drawn=text;
     const board=$('board'),b=this.entry?.board,doc=this.sceneDoc();
@@ -54,6 +57,7 @@ export class SceneBoard {
       return {...o,...Object.fromEntries(['x','y','width','height','scale','rotation','anchor','asset','layer','depth'].filter(k=>raw&&Object.hasOwn(raw,k)).map(k=>[k,raw[k]]))};
     }).filter(o=>!doc||doc.objects.some(v=>v.id===o.id));
     const selected=objects.find(o=>o.id===this.selection);
+    $('sceneObjectList').hidden=!!selected;$('allSceneObjects').hidden=!selected;
     const nameOf=o=>this.info.storyNames?.data.names[o.entity]??pretty(o.id);
     board.style.aspectRatio=`${b.width} / ${b.height}`;
     $('boardSize').textContent=`${b.width} × ${b.height}`;$('objectCount').textContent=objects.length;
@@ -97,7 +101,7 @@ export class SceneBoard {
     for(const o of objects){
       const chip=node('button',null,'menu-entry');chip.dataset.object=o.id;chip.setAttribute('aria-pressed',String(this.selection===o.id));
       const url=this.url(o.asset);if(url){const img=image(url);img.className='art-thumb';chip.append(img);}
-      chip.append(node('span',nameOf(o)));chip.onclick=()=>this.select(o.id);$('sceneObjects').append(chip);
+      chip.append(node('span',nameOf(o)));chip.onclick=()=>{this.select(o.id);$('allSceneObjects').focus();};$('sceneObjects').append(chip);
     }
     if(!objects.length)$('sceneObjects').append(node('p',t('scene.empty'),'subtle'));
     $('selectedName').textContent=selected?nameOf(selected):t('scene.artwork');
@@ -109,7 +113,9 @@ export class SceneBoard {
     $('editObjectFigure').textContent=t(selected?.character?'scene.openTemplate':'editors.openObject');
     $('openEncounter').hidden=!selected?.encounter;
     $('openEncounter').textContent=t(selected?.encounter?.startsWith('dialogue:')?'editors.openDialogue':'editors.openInteraction');
-    if(selected){for(const [id,k] of [['posX','x'],['posY','y']])if($(id)!==document.activeElement||Number($(id).value)!==selected[k])$(id).value=selected[k];}
+    if(selected){for(const [id,k] of Object.entries(geometry)){
+      const value=selected[k]??0;if($(id)!==document.activeElement||Number($(id).value)!==value)$(id).value=value;
+    }}
     const uses=new Map(),secondary=new Map();
     const add=(id,role)=>{if(id&&!uses.has(id))uses.set(id,role);};
     if(selected){

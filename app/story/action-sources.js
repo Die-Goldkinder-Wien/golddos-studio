@@ -82,12 +82,12 @@ export function* sceneCallRoots(book,chapter,scene) {
     const name=counts.get(labels[i])>1?`${labels[i]} (${o.id})`:labels[i];
     const names=field==='verbs'?[name,word(book,o.verbs[verb].label,verb)]:[name];
     if(role==='condition')names.push(t(field==='visibleWhen'?'chapters.visibility':'chapters.availability'));
-    yield {scene,owner,call,role,route,path:inherited?path.replace(`/objects/${i}/`,'/template/'):path,
+    yield {scene,owner,object:o.id,call,role,route,path:inherited?path.replace(`/objects/${i}/`,'/template/'):path,
       click:field==='action',labels:names};
   }
   for(const [reason,target] of Object.entries(raw.onEnter??{}))yield {scene,target,labels:[t(`chapters.${reason}`)]};
   for(const [id,event] of Object.entries(raw.onObjective??{})){
-    const goal=book.get(chapter).objectives?.[id];
+    const goal=chapter&&book.get(chapter).objectives?.[id];
     yield {scene,target:event,labels:[t('chapters.goalReached',{name:word(book,goal?.label,id)})]};
   }
 }

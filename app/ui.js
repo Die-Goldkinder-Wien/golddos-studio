@@ -42,7 +42,7 @@ function render() {
   const mediaSave=bench?.view==='media'&&mediaPending&&!draft?.dirty;
   const buffer=activeDraft(),unsaved=buffer?.dirty||mediaPending;
   $('editHit').hidden=!project?.hitAreas;
-  for(const id of ['editThisScene','createScene','addAppearance','addProp','appearanceAction','editHit','promoteObject','promoteProp']){
+  for(const id of ['createScene','addAppearance','addProp','appearanceAction','editHit','promoteObject','promoteProp']){
     const unavailable=['addAppearance','addProp'].includes(id)&&!project?.characterTemplates;
     $(id).disabled=busy||!!unsaved||!!draft?.external||!project?.savedRevision||unavailable;
     $(id).title=unsaved?t('common.saveDraftFirst'):unavailable?t('scene.noTemplates'):'';
@@ -91,7 +91,6 @@ function render() {
   authoring.form(draft, busy, editText);
   bench?.render(busy);
   $('textRows').inert=busy;
-  for(const id of ['posX','posY'])$(id).disabled=busy||!!project?.readOnly||!!draft?.external;
 }
 
 async function run(action,description=t('shell.wait'),{keepNotice=false}={}) {

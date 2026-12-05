@@ -48,6 +48,7 @@ export function changeInteraction(tx, scene, id, input) {
   // explicit referrer. A new local label must get its own key.
   if (input.labels) obj.label = tx.text(scene, `${id}.aktion`, input.labels, obj.label);
   switch (input.mode) {
+    case 'keep':break;
     case 'pickup':
       pickup(tx,scene,obj,input.item);break;
     case 'view':
@@ -71,9 +72,8 @@ export function changeInteraction(tx, scene, id, input) {
       obj.action = {type: 'core:run-event', params: {event: input.event}};
       break;
     case 'transition':
-      if (!tx.book.exitsFrom(scene).includes(input.destination)) throw problem('dialogue.invalidTarget');
       tx.capability('core:transition');
-      obj.action = {type: 'core:transition', params: {scene: input.destination}};
+      obj.action = {type: 'core:transition', params: input.transition};
       break;
     case 'new':
     case 'existing': {

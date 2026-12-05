@@ -1,4 +1,4 @@
-import {t} from '../i18n.js';
+import {t,problem} from '../i18n.js';
 import {node} from '../display.js';
 import {input,select,optional,group,toggleGroup,mediaChoices,sceneUses} from '../story/form.js';
 import {findObject} from '../story/figures.js';
@@ -50,7 +50,13 @@ export function sceneSpace(host,book,d){
   const entries=schema.entries&&repeat(optional(host,t('stage.entrances')),Object.entries(d.entries??{}),(el,entry)=>{
     const [id,old]=entry??[],name=input(el,'entrance',t('stage.entrance'),id??'');name.readOnly=!!id;
     const left=input(el,'camera',t('stage.camera'),old?.cameraLeft??'',{type:'number',required:false});left.min=0;
-    return ()=>({id:id??slug(name.value),old,left:left.value});
+    const positions=d.objects.length&&repeat(optional(el,t('stage.entryPositions')),Object.entries(old?.positions??{}),(host,entry)=>{
+      const [object,point]=entry??[];
+      const pick=select(host,'entryObject',t('common.name'),d.objects.map(o=>[o.id,o.id]),object);
+      const read=numbers(host,['x','y'],point??[0,0],'entry');
+      return ()=>[pick.value,read()];
+    },t('stage.addPosition'));
+    return ()=>({id:id??slug(name.value),old,left:left.value,positions:positions?positions():[]});
   },t('stage.addEntrance'));
   let walker,read,art;
   if(schema.walker){
@@ -70,6 +76,11 @@ export function sceneSpace(host,book,d){
       for(const row of entries()){
         const key=row.old?row.id:unique(row.id,k=>used.has(k));used.add(key);
         const val={...row.old};if(row.left==='')delete val.cameraLeft;else val.cameraLeft=Number(row.left);
+        if(row.positions.length){
+          const positions=Object.fromEntries(row.positions);
+          if(Object.keys(positions).length!==row.positions.length)throw problem('stage.duplicatePosition');
+          val.positions=positions;
+        }else delete val.positions;
         mapped[key]=val;
       }
       if(Object.keys(mapped).length)scene.entries=mapped;else delete scene.entries;

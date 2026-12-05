@@ -1,4 +1,5 @@
 {
+  "entryPositions": "Object positions on entry", "addPosition": "Add object position", "duplicatePosition": "Choose each object only once per entrance.",
   "shape": "Clickable area & access", "rect": "Rectangle", "polygon": "Outline of corner points",
   "x": "Horizontal", "y": "Vertical", "width": "Width", "height": "Height", "reach": "Reach", "speed": "Walking speed",
   "available": "Only usable when …", "visible": "Only visible when …", "approach": "Approach point",

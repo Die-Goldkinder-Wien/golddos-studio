@@ -11,7 +11,7 @@ import {assignItemForm,ownerForm,recipeForm} from './inventory-forms.js';
 import {assignPuzzleForm} from './chapter-puzzles.js';
 import {transitionTargetForm} from './transition-target.js';
 import {hitForm} from './stage.js';
-import {chapterForm,createSceneForm,sceneForm,assignSceneForm,detachForm} from '../story/chapter-forms.js';
+import {chapterForm,createSceneForm,sceneForm,sceneHooksForm,scenePathsForm,assignSceneForm,detachForm} from '../story/chapter-forms.js';
 import {flagsForm,variableForm} from './value-forms.js';
 import {placeForm} from '../story/place-form.js';
 import {figureForm,placementForm,promotionForm,interactionForm} from '../story/figure-forms.js';
@@ -45,12 +45,15 @@ export const commands={
   flags:['chapters.editFlag',flagsForm],createFlag:['chapters.createFlag',flagsForm],
   variable:['chapters.editVariable',variableForm],createVariable:['chapters.createVariable',variableForm],
   scene:['story.editScene',sceneForm],
+  sceneHooks:['scene.events',sceneHooksForm],scenePaths:['scene.paths',scenePathsForm],
   assignScene:['chapters.assignScene',assignSceneForm],createScene:['chapters.createScene',createSceneForm],
   transitionTarget:['chapters.editTransition',transitionTargetForm],
   detach:['story.detach',detachForm],place:['story.editPlace',placeForm,'story.addPlace'],
   figure:['story.editFigure',figureForm,'story.addFigure'],
   placeFigure:['story.placeFigure',(h,b,ref,_,c)=>placementForm(h,b,c.chapter,c.scene,ref)],
   placeProp:['objects.place',(h,b,ref,_,c)=>placementForm(h,b,c.chapter,c.scene,ref,true)],
+  placeFigureHere:['story.placeFigure',(h,b,ref,_,c)=>placementForm(h,b,c.chapter,c.scene,ref,false,true)],
+  placePropHere:['objects.place',(h,b,ref,_,c)=>placementForm(h,b,c.chapter,c.scene,ref,true,true)],
   promote:['story.promote',(h,b,_,detail,c)=>promotionForm(h,b,c.scene,c.object)],
   promoteProp:['objects.promote',(h,b,_,detail,c)=>promotionForm(h,b,c.scene,c.object,true)],
   interaction:['story.interaction',(h,b,_,detail,c)=>interactionForm(h,b,c.scene,c.object)],

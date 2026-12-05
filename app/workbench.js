@@ -2,6 +2,7 @@ import {t,present,problem} from './i18n.js';
 import {$,node,pretty,languageName,labelOf} from './display.js';
 import {editors, available, mountPicker, markEditor, updatePicker} from './editors/navigation.js';
 import {SceneOverview} from './editors/scene-overview.js';
+import {drawSceneSection,sceneTabs} from './editors/scene-sections.js';
 import {standaloneScene} from './workflow.js';
 import {closeMenus} from './menus.js';
 import {SceneBoard} from './scene-board.js';
@@ -59,8 +60,17 @@ export class Workbench {
       if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
       event.preventDefault();this.navigate({view:'home'},'menu');
     };
-    this.scenes=new SceneOverview(scene=>this.navigate({view:'scenes',scene}));
-    $('toSceneOverview').onclick=$('openSceneOverview').onclick=()=>this.navigate({view:'scenes'},'menu');
+    this.scenes=new SceneOverview(scene=>this.visit({view:'scenes',scene}),()=>this.navigated(false));
+    $('openSceneOverview').onclick=()=>this.navigate({view:'scenes'},'menu');
+    $('toSceneOverview').onclick=()=>{
+      const origin=this.sceneListOrigin();
+      if(origin)this.navigate(origin,'return');
+      else this.navigate({view:'scenes'},'menu');
+    };
+    for(const [tab,key] of Object.entries(sceneTabs)){
+      const b=node('button',()=>t(key),'menu-entry');b.dataset.sceneTab=tab;
+      b.onclick=()=>this.navigate({...this.route(),tab});$('sceneSections').append(b);
+    }
     $('scenePlace').onclick=()=>this.visit({view:'places',ref:this.entry?.location});
     $('mediaClips').onclick=()=>this.visit({view:'clips'});
     $('backContext').onclick=()=>{
@@ -83,11 +93,15 @@ export class Workbench {
   }
   scrollInspector(){if(matchMedia('(max-width:59rem)').matches)$('inspector').scrollIntoView({block:'start'});}
   reveal(){this.expanded=true;this.layout();this.scrollInspector();}
+  sceneListOrigin(){
+    const origin=this.trail.at(-1)?.target;
+    return (origin?.view==='chapters'&&origin.detail==='scenes')||(origin?.view==='scenes'&&!origin.scene)?origin:null;
+  }
   route() {
     const view=this.view;
     if(view==='chapters')return this.chapters.route();
     if(view==='game-settings')return this.settings.route();
-    if(view==='scenes')return this.overview?{view}:{view,chapter:this.chapter?.chapter,scene:this.entry?.scene,object:this.board.selection||undefined};
+    if(view==='scenes')return this.overview?this.scenes.route():{view,chapter:this.chapter?.chapter,scene:this.entry?.scene,object:this.board.selection||undefined,tab:this.sceneTab==='canvas'?undefined:this.sceneTab};
     if(view==='texts')return {view,language:this.language};
     if(view==='media')return {view,ref:this.production.current()?.id,kind:$('assetType').value||undefined};
     if(view==='tools')return {view,tool:this.tool,...(this.tool==='filesTool'?this.files.location():{})};
@@ -98,6 +112,9 @@ export class Workbench {
     return {view};
   }
   visit(target,edit) {
+    if(this.view==='scenes'&&!this.overview&&target.view==='scenes'&&target.scene===this.entry?.scene){
+      this.navigate(target,undefined,edit);return;
+    }
     if(isStoryView(this.view)&&isStoryView(target.view)&&this.scopeChapter)target={chapter:this.scopeChapter,...target};
     this.navigate(target,'link',edit);
   }
@@ -135,16 +152,24 @@ export class Workbench {
     const home=this.view==='home',library=isStoryView(this.view),tools=this.view==='tools';
     const overview=this.view==='scenes'&&this.overview,detail=this.view==='scenes'&&!overview;
     $('sceneOverview').hidden=$('sideSceneOverview').hidden=!overview;
-    $('scenePage').hidden=$('sideScenes').hidden=$('sceneInspector').hidden=!detail;
+    const canvas=detail&&this.sceneTab==='canvas';
+    $('sideScenes').hidden=!detail;$('scenePage').hidden=$('sceneInspector').hidden=!canvas;
+    $('sceneSectionPage').hidden=!detail||canvas;
+    if(detail){
+      $('sceneNavTitle').textContent=this.entry.title||pretty(this.entry.scene);
+      $('toSceneOverview').textContent=t(this.sceneListOrigin()?.view==='chapters'?'scene.toChapterScenes':'scene.toOverview');
+      for(const b of $('sceneSections').children)b.setAttribute('aria-current',String(b.dataset.sceneTab===this.sceneTab));
+    }
     const local=this.view==='chapters'&&!!this.chapters.ref;
     const profile=local&&this.chapters.profiles?.profile;
     $('sideProfile').hidden=!profile;$('regularProfileHint').hidden=!profile||!this.chapters.profiles.regular;
     $('sideChapter').hidden=!local||!!profile;$('sideChapters').hidden=this.view!=='chapters'||local;
-    const hasInspector=this.view==='media'||detail,expanded=this.expanded&&hasInspector;
+    const hasInspector=this.view==='media'||canvas,expanded=this.expanded&&hasInspector;
     $('sideStory').hidden=$('storyPage').hidden=$('newStoryItem').hidden=!library;
     $('appframe').classList.toggle('no-inspector',!expanded);$('appframe').classList.toggle('tools',tools);
     $('inspector').hidden=!expanded;$('toggleInspector').hidden=!hasInspector;$('toggleInspector').setAttribute('aria-expanded',String(expanded));
     $('launch').hidden=!detail;
+    $('scenePlayHint').hidden=!detail||!!$('profile').value;
     $('menuInspector').disabled=!hasInspector;
     markEditor(this.view);
     $('backContext').hidden=!this.trail.length;
@@ -189,12 +214,13 @@ export class Workbench {
     }else if(view==='scenes'){
       if(scene&&this.info.candidate.manifest.definitions[scene]&&scene.startsWith('scene:')){
         const parents=this.info.navigation.filter(c=>c.scenes.some(s=>s.scene===scene));
-        const parent=parents.find(c=>c.chapter===chapter)??parents[0];
+        const parent=parents.find(c=>c.chapter===chapter)??
+          parents.find(c=>this.info.contexts.some(p=>p.chapter===c.chapter&&p.scene===scene))??parents[0];
         const entry=parent?.scenes.find(s=>s.scene===scene)??await standaloneScene(this.info,scene);
-        return this.selectScene(parent,entry,object??null);
+        return this.selectScene(parent,entry,object??null,target.tab);
       }
       if(this.draft()?.dirty||this.draft()?.external)throw problem('shell.resolveDraft');
-      this.scenes.mount(await this.story.ready());this.files.close();this.overview=true;
+      this.scenes.mount(await this.story.ready(),target);this.files.close();this.overview=true;
     }else if(view==='texts'){
       return this.selectLanguage(Object.hasOwn(this.info.candidate.manifest.locales.files,language)?language:this.language);
     }else if(view==='chapters'){
@@ -217,12 +243,17 @@ export class Workbench {
     }
     this.view=view;this.layout();return true;
   }
-  async selectScene(chapter,s,object) {
+  async selectScene(chapter,s,object,tab) {
     const file=this.info.candidate.manifest.definitions[s.scene];
     if(this.draft()?.base.path!==file&&!await this.open(file))return false;
+    if(object||this.view!=='scenes'||this.overview||this.entry?.scene!==s.scene)this.expanded=true;
+    this.sceneTab=Object.hasOwn(sceneTabs,tab)?tab:'canvas';
     this.entry=s;this.chapter=chapter;this.view='scenes';this.overview=false;
-    if(object)this.expanded=true;
+    if(this.sceneTab!=='canvas')await this.drawSceneSection();
     this.syncProfile();this.layout();this.board.show(this.info,s,file,object);this.markScene();return true;
+  }
+  async drawSceneSection(){
+    drawSceneSection($('sceneSectionPage'),await this.story.ready(),this.story,this.entry.scene,this.chapter?.chapter,this.sceneTab);
   }
   syncProfile(){
     const sel=$('profile'),choices=(this.info?.contexts??[]).filter(c=>c.scene===this.entry?.scene&&c.chapter===this.chapter?.chapter);
@@ -234,7 +265,7 @@ export class Workbench {
     $('sharedScene').hidden=owners.length<2;
     $('sharedScene').textContent=owners.length>1?t('scene.shared',{chapters:owners.map(c=>c.title||pretty(c.chapter)).join(', ')}):'';
     const place=this.entry?.location;
-    $('scenePlace').textContent=place?t('scene.location',{name:this.info.storyNames?.data.names[place]??pretty(place)}):'';
+    $('scenePlace').textContent=place?t('scene.openNamedPlace',{name:this.info.storyNames?.data.names[place]??pretty(place)}):'';
   }
   async selectLanguage(tag) {
     const file=this.info.candidate.manifest.locales.files[tag];
@@ -284,6 +315,7 @@ export class Workbench {
       const file=info.candidate.manifest.definitions[this.entry.scene];
       if(!this.draft()||first||(!this.draft().dirty&&this.draft().base.path!==file))await this.open(file);
       this.syncProfile();this.board.show(info,this.entry,file);
+      if(this.sceneTab!=='canvas')await this.drawSceneSection();
     }
     else if(this.view==='chapters') await this.chapters.enter(this.chapters.route());
     else if(this.view==='game-settings')await this.settings.enter(this.settings.page,true);
@@ -299,6 +331,7 @@ export class Workbench {
     if(this.view==='game-settings')this.settings.sync();
     $('mediaClips').disabled=busy||!this.info?.savedRevision||this.info.readOnly;
     $('sceneOverview').inert=$('sideSceneOverview').inert=busy;
+    $('sceneSectionPage').inert=$('sideScenes').inert=$('sceneObjectList').inert=busy;
     $('backContext').disabled=busy;
     if(this.view==='scenes'&&!this.overview&&this.entry)this.board.draw();
     if(this.view==='texts')this.texts.draw();
@@ -310,6 +343,8 @@ export class Workbench {
     this.texts.configure(this.info);
     this.board.drawn=null;
     if(this.view==='scenes'&&this.overview)this.scenes.mount(this.story.book);
+    if(this.view==='scenes'&&!this.overview&&this.sceneTab!=='canvas')
+      drawSceneSection($('sceneSectionPage'),this.story.book,this.story,this.entry.scene,this.chapter?.chapter,this.sceneTab);
     if(this.view==='chapters')this.chapters.draw(true);
     if(this.view==='game-settings')this.settings.mount();
     if(isStoryView(this.view))this.story.draw(this.view,this.story.selected[this.view],this.story.detail);

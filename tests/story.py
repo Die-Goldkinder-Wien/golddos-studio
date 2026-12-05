@@ -132,9 +132,9 @@ def main():
             target=json.loads(js(cmd,"return document.querySelector('#profile').value"))
             chapter,scene=target['chapter'],target['scene']
             assert doc(scene)['location']==intro['location'] and doc(target['profile'])['chapter']==chapter
-            ed.click('#sideScenes .fold summary');ed.click('#addAppearance');ed.save()
+            ed.click('#addAppearance');ed.save()
             ed.click('#appearanceAction')
-            ed.fields(**{'line.de':'Wir treffen uns am Tor.\nBis morgen!','line.en':'Meet me at the gate.\nUntil tomorrow!',
+            ed.fields(**{'mode':'new','line.de':'Wir treffen uns am Tor.\nBis morgen!','line.en':'Meet me at the gate.\nUntil tomorrow!',
                          'actionLabel.de':'Am Tor sprechen','actionLabel.en':'Talk at the gate'})
             ed.save()
             obj=doc(scene)['objects'][0];assert obj['entity']==ref and obj['action']['type']=='core:dialogue'
@@ -155,7 +155,7 @@ def main():
             ed.button('Vorlage bearbeiten');ed.fields(height='125');ed.save()
             assert doc('entity:kollegin')['template']['height']==125
             ed.editor('chapters');ed.chapter(chapter);ed.section('scenes')
-            ed.click(f'tr[data-scene="{scene}"] .chapter-link');ed.click('#editThisScene');ed.fields(place='location:depot');ed.save()
+            ed.click(f'tr[data-scene="{scene}"] .chapter-link');ed.click('[data-scene-tab=settings]');ed.click('#editThisScene');ed.fields(place='location:depot');ed.save()
             assert doc(scene)['location']=='location:depot' and doc('scene:morning')['location']==intro['location']
             ed.click('#editThisScene');ed.fields(place=intro['location']);ed.save()
 

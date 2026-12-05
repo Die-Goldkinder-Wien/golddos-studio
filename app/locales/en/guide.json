@@ -1,7 +1,7 @@
 {
   "gameSettings": "Choose Editor → Game settings to edit the main menu title, in-game display and save slots. From schema 1.10.0, use Browser & sharing for the tab title, icons and link preview. Save the changes together in the header.",
   "heading": "From draft to game",
-  "scenes": "Choose Scenes, then open a title in the overview. Search by title, filter by chapter or create a scene before assigning it. In an open scene, its appearances are listed on the left.",
+  "scenes": "Open a title in the scenes overview. Place characters and objects on the scene canvas. Use Properties to select obscured objects. The sidebar opens the scene’s paths, entrances, actions and settings.",
   "media": "Choose an image to see where it is used and replace its file if needed.",
   "texts": "Choose a game language, find the text and edit it directly in the list.",
   "savePlay": "Saving and playing",

@@ -30,7 +30,7 @@ def main():
             assert [doc(c) for c in ('chapter:intro',chapter)]==chapters
             assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Hof am Morgen'
             assert js(cmd,"return document.querySelector('#launch').disabled")
-            ed.click('#editThisScene');ed.fields(**{'sceneName.de':'Hof bei Nacht'});ed.save()
+            ed.click('[data-scene-tab=settings]');ed.click('#editThisScene');ed.fields(**{'sceneName.de':'Hof bei Nacht'});ed.save()
             cmd('/refresh',{});ed.idle()
             assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Hof bei Nacht'
             ed.click('#toSceneOverview');sort(3)
@@ -38,7 +38,7 @@ def main():
             sort(3);assert rows()[-1][0]=='Hof bei Nacht'
             filter('sceneChapterFilter',chapter);filter('sceneSearch','of');sort(2)
             assert [r[0] for r in rows()]==['Hof']
-            ed.scene('scene:morning');ed.click('#toSceneOverview')
+            ed.scene('scene:morning');cmd('/refresh',{});ed.idle();ed.click('#toSceneOverview')
             assert [r[0] for r in rows()]==['Hof']
             assert js(cmd,"return document.querySelector('#sceneChapterFilter').value") == chapter
             assert js(cmd,"return document.querySelector('#sceneTable th:nth-child(2)').getAttribute('aria-sort')")=='ascending'
@@ -46,7 +46,7 @@ def main():
             filter('sceneChapterFilter','-');ed.scene(ref);ed.click('#toSceneOverview')
             ed.editor('chapters');ed.chapter(chapter);ed.section('scenes');ed.button('Szene zuordnen')
             ed.fields(existing=ref);ed.save();ed.click(f'#chapterDetail [data-scene="{ref}"] .chapter-link')
-            ed.click('#backContext')
+            ed.click('#toSceneOverview')
             assert js(cmd,"return document.querySelector('#localChapterName').textContent")=='Rückkehr'
             assert js(cmd,"return document.querySelector('#chapterDetail').dataset.section")=='scenes'
             print('PASS: shared location, shared and standalone scenes, empty list creation, editing, search/filter/sort and both return paths.')
