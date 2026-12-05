@@ -1,6 +1,6 @@
 import {t, problem} from '../i18n.js';
 import {node} from '../display.js';
-import {createChapter, editChapter, editScene, addScene, detachScene} from './chapters.js';
+import {createChapter, startAt, editScene, addScene, detachScene} from './chapters.js';
 import {select, input, group, words, choices, toggleGroup, sceneUses, optional} from './form.js';
 import {slug} from './change-set.js';
 import {sceneSpace} from '../editors/stage.js';
@@ -29,29 +29,23 @@ function chooseScene(parent, book, chapter, preferredPlace) {
   return () => mode.value === 'existing' ? {existing: existing.value} : {titles: titles(), location: place.value};
 }
 
-export function chapterForm(parent, book, ref, preferredPlace) {
-  const chapter = ref && book.get(ref);
+export function chapterForm(parent, book, preferredPlace) {
   const localised = !!book.schema.$defs.chapter.properties.title;
-  const names = localised ? words(parent, book, 'chapterName', t('chapters.name'), {key: chapter?.title, initial: ref ? book.name(ref) : ''})
-    : input(parent, 'chapterName', t('chapters.studioName'), ref ? book.name(ref) : '');
+  const names = localised ? words(parent, book, 'chapterName', t('chapters.name'))
+    : input(parent, 'chapterName', t('chapters.studioName'));
   const titles = () => localised ? names() : {[book.language]: names.value.trim()};
-  if (!ref) {
-    const choice = chooseScene(group(parent, t('chapters.firstScene')), book, null, preferredPlace);
-    return tx => createChapter(tx, {titles: titles(), choice: choice()});
-  }
+  const choice = chooseScene(group(parent, t('chapters.firstScene')), book, null, preferredPlace);
+  return tx => createChapter(tx, {titles: titles(), choice: choice()});
+}
+
+export function startSceneForm(parent,book,ref) {
+  const chapter=book.get(ref);
   const start = select(parent, 'start', t('story.entryScene'), choices(book, chapter.scenes), chapter.entryScene);
-  const next = book.schema.$defs.chapter.properties.completion && select(parent, 'nextChapter', t('chapters.nextChapter'),
-    [['', t('chapters.noNext')], ...choices(book, book.game.chapters)], chapter.completion?.nextChapter ?? '');
-  const check = node('input');
-  check.type = 'checkbox';
-  check.name = 'firstChapter';
-  check.checked = book.game.entryChapter === ref;
-  check.disabled = check.checked;
-  const label = node('label', null, 'check');
-  label.append(check, t('chapters.firstChapter'));
-  parent.append(label);
-  const setup = optional(parent, t('chapters.setup'));
-  const access = select(setup, 'accessible', t('chapters.accessible'), [['yes', t('common.yes')], ['no', t('chapters.devOnly')]], chapter.playerAccessible === false ? 'no' : 'yes');
+  return tx=>{startAt(tx,ref,start.value);return {view:'chapters',ref,detail:'scenes'};};
+}
+
+export function flagsForm(setup,book,ref) {
+  const chapter=book.get(ref);
   setup.append(node('p', t('chapters.flagsHint'), 'subtle'));
   const values = [['false', t('chapters.off')], ['true', t('chapters.on')]];
   const flags = Object.entries(chapter.flags).map(([k, v]) => [k, select(setup, 'flag.' + k, k, values, String(v))]);
@@ -64,8 +58,8 @@ export function chapterForm(parent, book, ref, preferredPlace) {
       if (Object.hasOwn(result, key)) throw problem('chapters.duplicateFlag');
       result[key] = initial.value === 'true';
     }
-    return editChapter(tx, ref, {titles: titles(), entryScene: start.value, first: check.checked,
-      flags: result, accessible: access.value === 'yes', nextChapter: next?.value});
+    tx.update(ref).flags=result;
+    return {view:'chapters',ref,detail:'values'};
   };
 }
 

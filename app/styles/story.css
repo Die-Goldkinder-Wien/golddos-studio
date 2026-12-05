@@ -49,6 +49,16 @@
 }
 #chapterSettings select { max-width: 36rem; }
 #startChapterHint { margin-top: 8px; }
+.chapter-return { padding-bottom: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--gd-border); }
+.chapter-tools { padding-top: 12px; margin-top: 16px; border-top: 1px solid var(--gd-border); }
+#localChapterName { overflow-wrap: anywhere; }
+#chapterDetail .chapter-access { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--gd-border); }
+#chapterDetail > button { margin: 0 8px 8px 0; }
+#chapterDetail[data-section=settings] { max-width: 48rem; }
+#chapterDetail .fold > label { margin-block: 8px; }
+@media (min-width: 50rem) {
+  #chapterDetail label:has(input[lang]) { grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr); align-items: center; gap: 12px; }
+}
 @media (max-width: 41rem) {
   .chapter-table :is(th,td) { padding-inline: 4px; }
 }

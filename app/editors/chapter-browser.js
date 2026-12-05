@@ -1,16 +1,23 @@
-import {t} from '../i18n.js';
+import {t,problem} from '../i18n.js';
 import {$,node} from '../display.js';
 import {action} from '../story/form.js';
-import {row} from './records.js';
+import {ChapterSettings} from './chapter-settings.js';
+import {sections,drawChapterSection} from './chapter-sections.js';
 
 // Order and starting chapter belong to the same game document. Bind both pages
 // to Studio's normal file draft so Save, Undo and conflict checks stay shared.
 export class ChapterBrowser {
-  constructor({story,draft,edit,open,navigate}) {
-    Object.assign(this,{story,draft,edit,open,navigate});
+  constructor({story,draft,edit,open,closeFile,navigate}) {
+    Object.assign(this,{story,draft,edit,open,closeFile,navigate});
     for (const button of $('sideChapters').querySelectorAll('[data-chapter-page]')) {
       button.onclick=()=>navigate(null,button.dataset.chapterPage);
     }
+    $('toChapterOverview').onclick=()=>navigate(null,'overview');
+    for(const [section,key] of Object.entries(sections)){
+      const b=action(()=>t(key),()=>navigate(this.ref,section));
+      b.dataset.section=section;$('chapterSections').append(b);
+    }
+    $('sideChapter').querySelector('[data-section=media]').onclick=()=>navigate(this.ref,'media');
     $('createChapter').onclick=()=>story.command('chapter');
     $('startChapter').onchange=event=>{
       const ref=event.target.value;
@@ -25,16 +32,28 @@ export class ChapterBrowser {
   async enter(ref, page) {
     const book=await this.story.ready();
     const file=book.manifest.definitions[book.manifest.entryGame];
-    if (this.draft()?.base.path!==file && !await this.open(file)) return false;
+    ref=book.game.chapters.includes(ref)?ref:null;
+    if(ref){
+      if(this.draft()?.dirty||this.draft()?.external)throw problem('shell.resolveDraft');
+      if(this.draft())this.closeFile();
+    }else if(this.draft()?.base.path!==file && !await this.open(file))return false;
     this.book=book;this.file=file;
-    this.ref=book.game.chapters.includes(ref)?ref:null;
-    this.page=this.ref?'detail':page==='settings'?'settings':'overview';
+    this.ref=ref;
+    this.page=ref?(Object.hasOwn(sections,page)||page==='media'?page:'settings'):page==='settings'?'settings':'overview';
+    if(ref&&this.page==='settings'){
+      if(this.settings?.ref!==ref||(this.settings.book!==book&&!this.settings.dirty))this.settings=new ChapterSettings(book,ref);
+    }else this.settings=null;
     this.draw(true);
     return true;
   }
 
   get heading() {
-    return this.ref?this.book.name(this.ref):t(this.page==='settings'?'chapters.globalSettings':'shell.chapterOverview');
+    return this.ref?t(sections[this.page]??'chapters.mediaList'):t(this.page==='settings'?'chapters.globalSettings':'shell.chapterOverview');
+  }
+  get entry() {
+    if(!this.ref)return null;
+    const ch=this.book.get(this.ref);
+    return this.book.info.contexts.find(c=>c.chapter===this.ref&&c.profile===ch.entryProfile&&c.scene===ch.entryScene);
   }
 
   game() {
@@ -69,6 +88,19 @@ export class ChapterBrowser {
   }
 
   draw(force=false) {
+    if(this.ref){
+      if(force){
+        $('chapterOverview').hidden=$('chapterSettings').hidden=$('chapterUnavailable').hidden=true;
+        $('chapterDetail').hidden=false;
+        $('chapterDetail').dataset.section=this.page;
+        $('localChapterName').textContent=this.book.name(this.ref);
+        for(const b of $('sideChapter').querySelectorAll('[data-section]'))
+          b.setAttribute('aria-current',String(b.dataset.section===this.page));
+        if(this.settings)this.settings.mount($('chapterDetail'),this.edit);
+        else drawChapterSection($('chapterDetail'),this.book,this.ref,this.page,this.story);
+      }else if(this.settings)this.settings.sync();
+      return;
+    }
     const d=this.draft();
     if (!force && this.bound===d && this.text===d?.text && this.external===d?.external) return;
     this.bound=d;this.text=d?.text;this.external=d?.external;
@@ -79,11 +111,9 @@ export class ChapterBrowser {
     $('chapterUnavailable').hidden=!!game;
     $('chapterOverview').hidden=!game || this.page!=='overview';
     $('chapterSettings').hidden=!game || this.page!=='settings';
-    $('chapterDetail').hidden=!game || this.page!=='detail';
+    $('chapterDetail').hidden=true;
     if (!game) return;
-    if (this.page==='detail') {
-      chapterRecord($('chapterDetail'),this.book,this.ref,this.story);
-    } else if (this.page==='settings') {
+    if (this.page==='settings') {
       const field=$('startChapter');
       field.replaceChildren(...game.chapters.map(ref=>new Option(this.book.name(ref),ref)));
       field.value=game.entryChapter;field.disabled=locked;
@@ -105,27 +135,4 @@ export class ChapterBrowser {
       }));
     }
   }
-}
-
-function chapterRecord(body,book,ref,ctl) {
-  const chapter=book.get(ref);
-  body.replaceChildren(action(t('story.editChapter'),()=>ctl.command('chapter',ref)),action(t('story.addScene'),()=>ctl.command('addScene',ref)),
-    node('h3',t('story.chapterScenes')));
-  for(const scene of chapter.scenes){
-    const start=scene===chapter.entryScene,count=book.chaptersOf(scene).length;
-    const buttons=[action(t('story.openScene'),()=>ctl.visit({chapter:ref,scene}))];
-    if(!start)buttons.push(action(t('story.detach'),()=>ctl.command('detach',ref,scene)));
-    body.append(row(book.name(scene),[start?t('story.entryScene'):'',book.name(book.get(scene).location),
-      count>1?t('story.useCount',{count}):''].filter(Boolean).join(' · '),buttons));
-  }
-  if(book.schema.$defs.chapter.properties.objectives)
-    body.append(action(t('chapters.goals'),()=>ctl.command('goals',ref)));
-  const starts=node('details',null,'fold');starts.append(node('summary',t('chapters.startSetups')));
-  for(const p of chapter.profiles)starts.append(row(book.name(p),book.name(book.get(p).scene),[
-    action(t('chapters.startSetup'),()=>ctl.command('profile',ref,p))
-  ]));
-  starts.append(action(t('chapters.addSetup'),()=>ctl.command('profile',ref)));body.append(starts);
-  for(const id of chapter.puzzles??[])body.append(row(book.name(id),t('rules.puzzles'),[
-    action(t('editors.open'),()=>ctl.visit({view:'interactions',ref:id}))
-  ]));
 }

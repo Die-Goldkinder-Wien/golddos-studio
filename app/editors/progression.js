@@ -14,6 +14,7 @@ export function objectivesForm(host,book,ref) {
   },t('chapters.addGoal'));
   const mode=select(host,'completion',t('chapters.completion'),[['explicit',t('chapters.explicit')],['automatic',t('chapters.automatic')]],chapter.completion?.mode);
   const when=conditionField(optional(host,t('rules.onlyWhen')),book,chapter.completion?.when,true);
+  const next=select(host,'nextChapter',t('chapters.nextChapter'),[['',t('chapters.noNext')],...choices(book,book.game.chapters)],chapter.completion?.nextChapter??'');
   return tx=>{
     const d=tx.update(ref),map=Object.create(null),rows=read(),used=new Set(Object.keys(chapter.objectives??{}));
     for(const r of rows){
@@ -22,11 +23,12 @@ export function objectivesForm(host,book,ref) {
     }
     if(rows.length)d.objectives=map;else delete d.objectives;
     const cond=when(tx,ref,'completion');
-    if(d.completion||cond||mode.value!=='explicit'){
+    if(d.completion||cond||next.value||mode.value!=='explicit'){
       (d.completion??={}).mode=mode.value;
       if(cond)d.completion.when=cond;else delete d.completion.when;
+      if(next.value)d.completion.nextChapter=next.value;else delete d.completion.nextChapter;
     }
-    return {view:'chapters',ref};
+    return {view:'chapters',ref,detail:'goals'};
   };
 }
 
@@ -60,14 +62,13 @@ export function profileForm(host,book,chapterRef,ref) {
     for(const [k,f] of flags){if(f.value)d.flags[k]=f.value==='true';else delete d.flags[k];}
     if(items){const list=items();if(list.length)d.items=list;else delete d.items;}
     if(start.value==='yes'){ch.entryProfile=id;ch.entryScene=d.scene;}
-    return {view:'chapters',ref:chapterRef};
+    return {view:'chapters',ref:chapterRef,detail:'profiles'};
   };
 }
 
 export function gameForm(host,book) {
   const ref=book.manifest.entryGame,game=book.game,props=book.schema.$defs.game.properties;
   const names=props.title&&words(host,book,'title',t('chapters.gameTitle'),{key:game.title,required:false});
-  const first=select(host,'entryChapter',t('chapters.startChapter'),choices(book,game.chapters),game.entryChapter);
   const layout=book.schema.$defs.hudLayout?.properties.mode&&select(host,'layout',t('chapters.displayMode'),[
     ['',t('objects.default')],['flow',t('chapters.flow')],['overlay',t('chapters.overlay')]
   ],game.hud?.layout?.mode??'');
@@ -79,7 +80,7 @@ export function gameForm(host,book) {
   },t('chapters.addSlot'));
   const manual=saveBox&&select(saveBox,'manual',t('chapters.manualSave'),[['no',t('common.no')],['yes',t('common.yes')]],game.saves?.manual?'yes':'no');
   return tx=>{
-    const d=tx.update(ref);d.entryChapter=first.value;
+    const d=tx.update(ref);
     if(names){const titles=names();if(Object.values(titles).some(Boolean))d.title=tx.text(ref,'title',titles,d.title);else delete d.title;}
     if(layout?.value)((d.hud??={}).layout??={}).mode=layout.value;else if(layout&&d.hud?.layout)delete d.hud.layout.mode;
     if(slots){

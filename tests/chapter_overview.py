@@ -43,8 +43,8 @@ def main():
             assert rows()==[[initial,'Hof','2']] and js(cmd,"return document.querySelectorAll('#chapterRows button:disabled').length")==2
             assert js(cmd,"const b=document.querySelector('#createChapter').getBoundingClientRect(),t=document.querySelector('.chapter-table').getBoundingClientRect();return b.bottom<=t.top && Math.abs(b.right-t.right)<1")
             ed.chapter(initial)
-            assert text('#pageTitle')=='Hof' and not js(cmd,"return document.querySelector('#chapterDetail').hidden")
-            page('overview');assert text('#pageTitle')=='Kapitelübersicht'
+            assert text('#pageTitle')=='Einstellungen' and text('#breadcrumb')=='Kapitel / Hof'
+            ed.click('#toChapterOverview');assert text('#pageTitle')=='Kapitelübersicht'
             ed.chapter(initial);ed.editor('chapters');assert text('#pageTitle')=='Kapitelübersicht'
             for title in ['Werkstatt','Am Ufer']:
                 ed.click('#createChapter')

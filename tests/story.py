@@ -78,6 +78,9 @@ class Editor:
     def chapter(self, ref):
         self.click(f'#chapterRows [data-ref="{ref}"] .chapter-link')
 
+    def section(self, key):
+        self.click(f'#sideChapter [data-section="{key}"]')
+
     def fields(self, **values):
         js(self.cmd, """for(const [k,v] of Object.entries(arguments[0])){
             const el=document.querySelector('#storyFields [name="'+k+'"]');
@@ -137,20 +140,20 @@ def main():
             ed.fields(figureName='Kollegin',width='55',height='110');ed.save()
             ed.button('Vorlage bearbeiten');ed.fields(height='125');ed.save()
             assert doc('entity:kollegin')['template']['height']==125
-            ed.editor('chapters');ed.chapter(chapter)
+            ed.editor('chapters');ed.chapter(chapter);ed.section('scenes')
             ed.button('Szene öffnen');ed.click('#editThisScene');ed.fields(place='location:depot');ed.save()
             assert doc(scene)['location']=='location:depot' and doc('scene:morning')['location']==intro['location']
             ed.click('#editThisScene');ed.fields(place=intro['location']);ed.save()
 
-            ed.editor('chapters');ed.chapter('chapter:intro')
+            ed.editor('chapters');ed.chapter('chapter:intro');ed.section('scenes')
             ed.button('Szene hinzufügen');ed.fields(source='existing',existing=scene);ed.save()
             assert set(doc('chapter:intro')['scenes'])=={'scene:morning',scene}
             assert js(cmd,"return !document.querySelector('#sharedScene').hidden")
-            ed.editor('chapters');ed.chapter('chapter:intro')
+            ed.editor('chapters');ed.chapter('chapter:intro');ed.section('scenes')
             old_start=doc('chapter:intro')['entryProfile']
-            ed.button('Kapitel bearbeiten');ed.fields(start=scene);ed.save()
+            ed.button('Startszene festlegen');ed.fields(start=scene);ed.save()
             assert doc(doc('chapter:intro')['entryProfile'])['scene']==scene
-            ed.button('Kapitel bearbeiten');ed.fields(start='scene:morning');ed.save()
+            ed.button('Startszene festlegen');ed.fields(start='scene:morning');ed.save()
             assert doc('chapter:intro')['entryProfile']==old_start
             ed.button('Zuordnung lösen');ed.save()
             assert doc('chapter:intro')['scenes']==['scene:morning'] and doc(chapter)['scenes']==[scene]

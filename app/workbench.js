@@ -7,7 +7,7 @@ import {TextCatalog} from './text-catalog.js';
 import {StoryLibrary, isStoryView, storyTitle} from './story/library.js';
 import {ChapterBrowser} from './editors/chapter-browser.js';
 
-const panes={home:['homePage'],chapters:['chapterPage','sideChapters'],scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPage','sideMedia','mediaInspector'],texts:['textPage','sideTexts'],tools:['toolsPage','sideTools']};
+const panes={home:['homePage'],chapters:['chapterPage'],scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPage','sideMedia','mediaInspector'],texts:['textPage','sideTexts'],tools:['toolsPage','sideTools']};
 export class Workbench {
   constructor({run,open,draft,edit,production,storyChanged,clean,navigated,files}) {
     Object.assign(this,{run,open,draft,production,navigated,files,view:'home',tool:'filesTool'});
@@ -21,14 +21,19 @@ export class Workbench {
     this.texts=new TextCatalog({draft,edit,visit:target=>this.visit(target)});
     this.story = new StoryLibrary({
       run, clean, navigated, changed: storyChanged, visit: target => this.visit(target),
-      context: () => {
+       context: () => {
+        const scope=this.view==='chapters'?this.chapters.ref:isStoryView(this.view)?this.scopeChapter:null;
+        if(scope&&this.story.book.game.chapters.includes(scope)){
+          const book=this.story.book,scene=book.get(scope).entryScene;
+          return {scopeChapter:scope,chapter:scope,scene,location:book.get(scene).location};
+        }
         const object = this.board.selection;
         const placed = this.entry?.board.objects.find(o => o.id === object);
         return {chapter: this.chapter?.chapter, scene: this.entry?.scene, location: this.entry?.location, object,
           entity:placed?.entity, character:placed?.character, encounter:placed?.encounter};
       }
     });
-    this.chapters=new ChapterBrowser({story:this.story,draft,edit,open,navigate:(ref,detail)=>this.navigate({view:'chapters',ref,detail})});
+    this.chapters=new ChapterBrowser({story:this.story,draft,edit,open,closeFile:files.close,navigate:(ref,detail)=>this.navigate({view:'chapters',ref,detail})});
     mountPicker(view=>this.navigate({view},'menu'));
     document.querySelector('.topbar .brand').onclick=event=>{
       if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -61,22 +66,27 @@ export class Workbench {
   reveal(){this.expanded=true;this.layout();this.scrollInspector();}
   route() {
     const view=this.view;
-    if(view==='chapters')return {view,ref:this.chapters.ref||undefined,detail:this.chapters.page==='settings'?'settings':undefined};
+    if(view==='chapters')return {view,ref:this.chapters.ref||undefined,
+      detail:this.chapters.page===(this.chapters.ref?'settings':'overview')?undefined:this.chapters.page};
     if(view==='scenes')return {view,chapter:this.chapter?.chapter,scene:this.entry?.scene,object:this.board.selection||undefined};
     if(view==='texts')return {view,language:this.language};
     if(view==='media')return {view,ref:this.production.current()?.id,kind:$('assetType').value||undefined};
     if(view==='tools')return {view,tool:this.tool,...(this.tool==='filesTool'?this.files.location():{})};
     if(isStoryView(view)){
       const ref=this.story.selected[view];
-      return {view,ref:ref||undefined,kind:ref?undefined:this.story.kinds[view],detail:this.story.detail||undefined};
+      return {view,ref:ref||undefined,kind:ref?undefined:this.story.kinds[view],detail:this.story.detail||undefined,chapter:this.scopeChapter};
     }
     return {view};
   }
-  visit(target) { this.navigate(target,'link'); }
+  visit(target) {
+    if(isStoryView(this.view)&&isStoryView(target.view)&&this.scopeChapter)target={chapter:this.scopeChapter,...target};
+    this.navigate(target,'link');
+  }
   navigate(target,mode) {
     this.run(async()=>{
       const origin=this.route();
-      const name=isStoryView(this.view)&&origin.ref?this.story.book.name(origin.ref):$('pageTitle').textContent;
+      const name=this.view==='chapters'&&origin.ref?this.chapters.book.name(origin.ref):
+        isStoryView(this.view)&&origin.ref?this.story.book.name(origin.ref):$('pageTitle').textContent;
       try {
         if(!await this.followStory(target))return;
         if(mode==='link'){this.trail.push({target:origin,name});if(this.trail.length>24)this.trail.shift();}
@@ -101,6 +111,8 @@ export class Workbench {
   layout() {
     for(const [view,ids] of Object.entries(panes))for(const id of ids)$(id).hidden=view!==this.view;
     const home=this.view==='home',library=isStoryView(this.view),tools=this.view==='tools';
+    const local=this.view==='chapters'&&!!this.chapters.ref;
+    $('sideChapter').hidden=!local;$('sideChapters').hidden=this.view!=='chapters'||local;
     const hasInspector=['media','scenes'].includes(this.view),expanded=this.expanded&&hasInspector;
     $('sideStory').hidden=$('storyPage').hidden=$('newStoryItem').hidden=!library;
     $('appframe').classList.toggle('no-inspector',!expanded);$('appframe').classList.toggle('tools',tools);
@@ -113,7 +125,7 @@ export class Workbench {
     for(const b of document.querySelectorAll('.toolnav button')){const on=tools&&b.dataset.tool===this.tool;$(b.dataset.tool).hidden=!on;b.setAttribute('aria-current',String(on));}
     const title=home?t('shell.startPage'):library?storyTitle(this.view):t(editors[this.view]??'shell.tools');
     $('breadcrumb').hidden=home;
-    $('breadcrumb').textContent=this.view==='scenes'&&this.chapter
+    $('breadcrumb').textContent=local?t('shell.chapterCrumb',{name:this.chapters.book.name(this.chapters.ref)}):this.view==='scenes'&&this.chapter
       ? t('shell.chapterCrumb',{name:this.chapter.title||pretty(this.chapter.chapter)})
       : t('shell.workspaceCrumb',{name:title});
     $('pageTitle').textContent=this.view==='chapters'?this.chapters.heading:
@@ -132,6 +144,11 @@ export class Workbench {
   async followStory(target,restoring=false) {
     const {view='scenes',ref,detail,kind,chapter,scene,object,language}=target;
     if(!this.info)return false;
+    if(this.view==='chapters'&&this.chapters.settings?.dirty&&
+        !(view==='chapters'&&ref===this.chapters.ref&&(!detail||detail==='settings'))){
+      if(!window.confirm(t('shell.discardDraft',{path:this.chapters.book.name(this.chapters.ref)})))return false;
+      this.chapters.settings.text=this.chapters.settings.base.text;
+    }
     if(view==='tools'||(view==='home'&&!this.info.savedRevision)){
       if(this.view==='media'&&!this.production.leaveFile())return false;
       const tool=[...$('sideTools').querySelectorAll('button')].some(b=>b.dataset.tool===target.tool)?target.tool:
@@ -154,6 +171,7 @@ export class Workbench {
       if(!await this.chapters.enter(ref,detail))return false;
     }else if(isStoryView(view)){
       await this.story.enter(view,ref,detail,kind);
+      this.scopeChapter=this.story.book.game.chapters.includes(chapter)?chapter:undefined;
     }else if(view==='media'){
       if(ref||kind||restoring){
         if(old!==view||ref!==this.production.current()?.id||(kind??'')!==$('assetType').value){
@@ -233,7 +251,7 @@ export class Workbench {
   }
   render(busy){
     updatePicker(this.info,busy,this.entry,this.language);
-    $('chapterPage').inert=$('sideChapters').inert=busy;
+    $('chapterPage').inert=$('sideChapters').inert=$('sideChapter').inert=busy;
     if(this.view==='chapters')this.chapters.draw();
     $('mediaClips').disabled=busy||!this.info?.savedRevision||this.info.readOnly;
     $('scenePicker').disabled=busy;

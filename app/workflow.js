@@ -1,6 +1,6 @@
 import {t, problem, uiLanguage} from './i18n.js';
 // PHP stages exact bytes; the actual Engine preflights them in the author's browser.
-import {readNames} from './story/names.js';
+import {readNames,studioName} from './story/names.js';
 export async function api(route, path = '', changes) {
   const headers={'X-Studio-Language':uiLanguage};
   const res = await fetch(`./api/${route}?${new URLSearchParams({path})}`, changes === undefined ? {headers} :
@@ -214,7 +214,7 @@ export async function inspect(verified) {
     info.navigation=[];info.entryChapter=game.entryChapter;
     for (const chapter of game.chapters) {
       const e=await chapterEvidence(c,chapter,m.locales.default);
-      info.navigation.push({chapter,title:e.title||info.storyNames?.data.names[chapter],entryScene:e.entryScene,scenes:e.scenes});info.contexts.push(...e.contexts);
+      info.navigation.push({chapter,title:e.title||studioName(info.storyNames?.data,chapter,m.locales.default),entryScene:e.entryScene,scenes:e.scenes});info.contexts.push(...e.contexts);
       for (const a of e.assets) {
         const row=rows.get(a.id);
         row.requirement=a.mandatory?'required':'optional'; row.availability=({file:'available',placeholder:'placeholder',unavailable:'missing'})[a.resolution];

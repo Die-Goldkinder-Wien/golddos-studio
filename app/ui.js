@@ -15,8 +15,10 @@ import {syncPreferences} from './preferences.js';
 const $ = id => document.getElementById(id);
 let folder = '', draft = null, busy = false, bench, routes, task='';
 const undo=[],redo=[];
-let lastInput=null,lastTime=0;
-const clearEdits=()=>{undo.length=redo.length=0;lastInput=null;};
+let lastInput=null,lastTime=0,editOwner=null;
+const clearEdits=()=>{undo.length=redo.length=0;lastInput=editOwner=null;};
+const chapterDraft=()=>bench?.view==='chapters'?bench.chapters.settings:null;
+const activeDraft=()=>chapterDraft()??draft;
 const authoring = new Authoring();
 const preview = new Preview(() => render());
 const production = new Production({ api, run, render, draft:() => draft, changed:async info => {
@@ -39,7 +41,7 @@ function render() {
   const file=!!$('importFile').files.length,mediaPending=file||production.noteDirty;
   for(const id of ['storyKinds','textLanguages','sceneObjects','objectArt','assetGrid','mediaTypes'])$(id).inert=busy;
   const mediaSave=bench?.view==='media'&&mediaPending&&!draft?.dirty;
-  const unsaved=draft?.dirty||mediaPending;
+  const buffer=activeDraft(),unsaved=buffer?.dirty||mediaPending;
   $('editHit').hidden=!project?.hitAreas;
   for(const id of ['editThisScene','addAppearance','addProp','appearanceAction','editHit','promoteObject','promoteProp']){
     const unavailable=['addAppearance','addProp'].includes(id)&&!project?.characterTemplates;
@@ -47,7 +49,7 @@ function render() {
     $(id).title=unsaved?t('common.saveDraftFirst'):unavailable?t('scene.noTemplates'):'';
   }
   $('storyRecord').inert=$('storyList').inert=busy;
-  $('state').textContent = busy?task:draft?.external?t('shell.fileChanged'):draft?.dirty?t('shell.unsavedDraft'):mediaPending?t('shell.unsavedMedia'):project?.readOnly?t('shell.readOnly'):project?t('common.saved'):t('common.opening');
+  $('state').textContent = busy?task:draft?.external?t('shell.fileChanged'):buffer?.dirty?t('shell.unsavedDraft'):mediaPending?t('shell.unsavedMedia'):project?.readOnly?t('shell.readOnly'):project?t('common.saved'):t('common.opening');
   $('state').dataset.tone=busy?'busy':draft?.external?'error':unsaved?'dirty':!project||project.readOnly?'neutral':'saved';
   $('replaceAsset').disabled=busy||!file||!!draft?.dirty||!production.current();
   $('importFile').disabled=busy||!!draft?.dirty||!!project?.readOnly||production.noteDirty;
@@ -56,16 +58,19 @@ function render() {
   if(mediaPending&&production.matches){$('previousAssets').disabled=$('nextAssets').disabled=true;}
   else if(production.matches){$('previousAssets').disabled=!production.page;$('nextAssets').disabled=(production.page+1)*50>=production.matches.length;}
   for(const id of ['variant','scope','assetSearch','assetType','assetSort','requirement','availability','productionFilter','sharedOnly','rescan'])$(id).disabled=busy||mediaPending;
+  if(chapterDraft()?.dirty)$('rescan').disabled=true;
   $('mediaTypes').inert=!!mediaPending||busy;
   $('applyProperty').disabled=busy||!!project?.readOnly;
-  $('save').disabled = $('menuSave').disabled=busy||(!draft?.dirty&&!mediaSave)||!!draft?.external||!!project?.readOnly;
-  $('undoEdit').disabled=busy||!undo.length;$('redoEdit').disabled=busy||!redo.length;
+  $('save').disabled = $('menuSave').disabled=busy||(!buffer?.dirty&&!mediaSave)||!!draft?.external||!!project?.readOnly;
+  $('undoEdit').disabled=busy||editOwner!==buffer||!undo.length;$('redoEdit').disabled=busy||editOwner!==buffer||!redo.length;
   $('exportDirty').hidden=!unsaved;
   $('exportPackage').disabled=busy||!!unsaved||!project?.exportDirectory||!project?.savedRevision;
   $('editor').readOnly = !!project?.readOnly;
   $('validate').disabled = busy || project?.mode !== 'project';
   $('openDefinition').disabled = busy || !$('definitions').value;
   $('launch').disabled = busy || !!unsaved || !project?.savedRevision || !$('profile').value;
+  $('testChapter').disabled=busy||!!unsaved||!!draft?.external||bench?.view!=='chapters'||!bench.chapters.entry;
+  $('testChapter').title=unsaved?t('common.saveDraftFirst'):'';
   $('launch').title=unsaved?t('common.saveDraftFirst'):$('profile').value?t('scene.playSaved'):t('scene.noEntry');
   $('boardHint').textContent=unsaved?t('scene.saveToPlay'):
     bench?.entry&&!$('profile').value?t('scene.noEntry'):t('scene.selectToEdit');
@@ -173,16 +178,18 @@ const check = async () => {
   if (changed && authoring.info?.mode === 'project') await inspectProject();
 };
 let editSequence=0;
-const editText = (text,record=true) => {
-  if(!draft||draft.text===text||busy||authoring.info?.readOnly)return;
+const editText = (text,record=true,buffer=draft) => {
+  if(!buffer||buffer!==activeDraft()||buffer.text===text||busy||authoring.info?.readOnly)return;
+  if(editOwner!==buffer){clearEdits();editOwner=buffer;}
   if(record){
     const el=document.activeElement,now=performance.now();
     if(!undo.length||!el?.matches('input,textarea')||el!==lastInput||now-lastTime>750){
-      undo.push(draft.text);if(undo.length>50)undo.shift();
+      undo.push(buffer.text);if(undo.length>50)undo.shift();
     }
     lastInput=el;lastTime=now;redo.length=0;
   }
-  draft.text = text;
+  buffer.text = text;
+  if(buffer!==draft){render();return;}
   const seq=++editSequence, current=draft;
   if (authoring.info?.mode==='project') setTimeout(async()=>{
     if (seq!==editSequence||current!==draft||busy||!draft.dirty||!$('liveChecks').checked) return;
@@ -201,6 +208,14 @@ $('validate').onclick = () => run(async () => {
 $('openDefinition').onclick = () => fileAction(() => openFile($('definitions').value));
 $('backDefinition').onclick=()=>fileAction(async()=>{if(backStack.length&&await openFile(backStack.at(-1),false))backStack.pop();});
 $('save').onclick = () => {
+  const chapter=chapterDraft();
+  if(chapter?.dirty){
+    run(async()=>{
+      await chapter.save();
+      await bench.story.changed({view:'chapters',ref:chapter.ref});
+      present($('message'),()=>t('story.saved'));
+    },t('shell.saving'));return;
+  }
   if(!draft?.dirty&&bench.view==='media'){if($('importFile').files.length)$('replaceAsset').click();else if(production.noteDirty)$('saveNotes').click();return;}
   run(async () => {
   try {
@@ -218,7 +233,7 @@ $('save').onclick = () => {
   },t('shell.saving'));
 };
 $('menuSave').onclick=()=>$('save').click();
-const travel=(from,to)=>{if(!draft||!from.length||busy)return;to.push(draft.text);editText(from.pop(),false);lastInput=null;};
+const travel=(from,to)=>{const d=activeDraft();if(!d||editOwner!==d||!from.length||busy)return;to.push(d.text);editText(from.pop(),false,d);lastInput=null;};
 $('undoEdit').onclick=()=>travel(undo,redo);$('redoEdit').onclick=()=>travel(redo,undo);
 document.addEventListener('keydown',e=>{
   if(!(e.ctrlKey||e.metaKey)||e.altKey||document.querySelector('dialog[open]'))return;
@@ -244,7 +259,7 @@ $('rescan').onclick = () => run(async () => {
 $('up').onclick = () => fileAction(() => browse(folder.split('/').slice(0, -1).join('/')));
 window.addEventListener('focus', () => { if (draft) run(check); });
 window.addEventListener('beforeunload', event => {
-  if (draft?.dirty||$('importFile').files.length||production.noteDirty||bench?.story.formDirty) { event.preventDefault(); event.returnValue = ''; }
+  if (activeDraft()?.dirty||$('importFile').files.length||production.noteDirty||bench?.story.formDirty) { event.preventDefault(); event.returnValue = ''; }
 });
 const ctx = () => JSON.parse($('profile').value);
 async function notifySaved() {
@@ -266,6 +281,7 @@ const previewAction = action => run(async () => {
   }
 });
 $('launch').onclick = () => previewAction(() => preview.open(authoring.info, ctx()));
+$('testChapter').onclick=()=>previewAction(()=>preview.open(authoring.info,bench.chapters.entry));
 $('attachPreview').onclick=()=>previewAction(async()=>{preview.pair($('previewSession').value.trim());return preview.connect(authoring.info);});
 $('enter').onclick = () => previewAction(() => preview.change('selectContext', authoring.info.savedRevision, ctx()));
 $('refreshPreview').onclick = () => previewAction(() => preview.change('refresh', authoring.info.savedRevision));
@@ -284,7 +300,7 @@ window.addEventListener('pagehide', () => preview.close(), { once: true });
 bench=new Workbench({
   run,open:openFile,draft:()=>draft,edit:editText,production,files,navigated:push=>routes?.record(push),
   clean:()=>{
-    if(draft?.dirty||draft?.external||$('importFile').files.length||production.noteDirty)
+    if(activeDraft()?.dirty||draft?.external||$('importFile').files.length||production.noteDirty)
       throw problem('shell.resolveDraft');
     if(!authoring.info?.savedRevision||authoring.info.readOnly)throw problem('shell.notEditable');
   },

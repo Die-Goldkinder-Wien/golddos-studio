@@ -3,7 +3,7 @@ import {problem} from '../i18n.js';
 // their inherited properties would become accidental per-scene overrides.
 import {publishedRoot} from '../workflow.js';
 import {pretty} from '../display.js';
-import {NAMES_FILE} from './names.js';
+import {NAMES_FILE,studioName} from './names.js';
 
 export class StoryBook {
   constructor(info, files, schema, calls) {
@@ -64,7 +64,7 @@ export class StoryBook {
     if (!doc) return pretty(ref);
     const key = doc.title ?? (['speaker','item'].includes(doc.kind) ? doc.name : null);
     const title = key ? this.table()[key] : null;
-    return (typeof title === 'string' && title) || this.files.get(NAMES_FILE).data.names[ref] || pretty(doc.id);
+    return (typeof title === 'string' && title) || studioName(this.files.get(NAMES_FILE).data,ref,this.language) || pretty(doc.id);
   }
 
   chaptersOf(scene) { return this.game.chapters.filter(ref => this.get(ref).scenes.includes(scene)); }

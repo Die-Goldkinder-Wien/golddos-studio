@@ -77,7 +77,7 @@ export class StoryLibrary {
       host.replaceChildren();
       if(!Object.hasOwn(commands,kind))throw problem('story.unknownAction');
       const [edit,form,create]=commands[kind];
-      this.session={book,build:form(host,book,ref,other,context),chapter:context.chapter};
+      this.session={book,build:form(host,book,ref,other,context),context};
       this.formDirty = false;
       $('storyTitle').textContent = t(!ref&&create?create:edit);
       $('storyError').textContent = '';
@@ -88,7 +88,7 @@ export class StoryLibrary {
   }
 
   async submit() {
-    const {book, build, chapter} = this.session;
+    const {book, build, context} = this.session;
     const errorBox = $('storyError');
     let target;
     try {
@@ -111,7 +111,7 @@ export class StoryLibrary {
       $('storySubmit').disabled = $('storyCancel').disabled = $('storyFields').inert = false;
     }
     $('storyDialog').close();
-    await this.changed({...target, chapter: target.chapter ?? chapter});
+    await this.changed({...target, chapter: target.chapter ?? (target.view?context.scopeChapter:context.chapter)});
     present($('message'),()=>t('story.saved'));
   }
 }

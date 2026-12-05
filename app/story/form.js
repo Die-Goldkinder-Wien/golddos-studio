@@ -50,23 +50,28 @@ export function group(parent, legend) {
 
 export function toggleGroup(box, visible) { box.hidden = box.disabled = !visible; }
 
-export function words(parent, book, name, caption, {key, initial = '', multiline = false, required = true} = {}) {
+export function wordFields(parent, book, name, caption, {key, initial = '', values, separateCaption=false, multiline = false, required = true} = {}) {
   const inputs = new Map();
   const tags = [book.language, ...book.languages.filter(tag => tag !== book.language)];
   let more;
   for (const tag of tags) {
     const main = tag === book.language;
     if (!main && !more) {
-      more = optional(parent, t('story.translations',{field:caption}));
-      more.append(node('p', t('story.translationHint'), 'subtle'));
+      more = optional(parent, separateCaption?t('chapters.translations'):t('story.translations',{field:caption}));
+      if(!separateCaption)more.append(node('p', t('story.translationHint'), 'subtle'));
     }
-    const value = key ? book.table(tag)[key] : undefined;
+    const value = values ? values[tag] : key ? book.table(tag)[key] : undefined;
     const language = languageName(tag);
-    const field = input(main ? parent : more, `${name}.${tag}`, main ? t('story.projectField',{field:caption,language}) : language,
+    const field = input(main ? parent : more, `${name}.${tag}`, main && !separateCaption ? t('story.projectField',{field:caption,language}) : language,
       typeof value === 'string' ? value : main ? initial : '', {required: main && required, multiline});
     field.lang = tag;
     inputs.set(tag, field);
   }
+  return inputs;
+}
+
+export function words(parent, book, name, caption, options) {
+  const inputs=wordFields(parent,book,name,caption,options);
   return () => Object.fromEntries([...inputs].map(([tag, el]) => [tag, el.value.trim()]));
 }
 

@@ -27,7 +27,7 @@ export function puzzleForm(host,book,ref,_,context) {
   const doc=ref&&book.get(ref);
   const names=words(host,book,'name',t('common.name'),{key:doc?.title});
   const chapter=select(host,'chapter',t('rules.register'),[['',t('rules.noAssignment')],...choices(book,book.game.chapters)],
-    ref?'':context.chapter);
+    context.scopeChapter??(ref?'':context.chapter));
   const condition=conditionField(host,book,doc?.when);
   const incomplete=words(host,book,'incomplete',t('rules.incomplete'),{key:doc?.incomplete});
   host.append(node('h3',t('rules.success')));

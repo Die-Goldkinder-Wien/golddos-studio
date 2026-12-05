@@ -23,19 +23,18 @@ def main():
             ed.click('.brand');at(home,'Startseite')
             ed.editor('chapters');overview=cmd('/url')
             ed.chapter('chapter:intro');detail=cmd('/url')
-            ed.click('#sideChapters [data-chapter-page=settings]');settings=cmd('/url')
-            assert len({home,overview,detail,settings})==4
-            ed.click('#sideChapters [data-chapter-page=settings]')  # no extra entry
-            travel('back',detail,'Hof');travel('back',overview,'Kapitelübersicht');travel('back',home,'Startseite')
+            ed.section('scenes');scenes=cmd('/url')
+            assert len({home,overview,detail,scenes})==4
+            ed.section('scenes')  # no extra entry
+            travel('back',detail,'Einstellungen');travel('back',overview,'Kapitelübersicht');travel('back',home,'Startseite')
             cmd('/back',{});assert cmd('/url')==book
             travel('forward',home,'Startseite');travel('forward',overview,'Kapitelübersicht')
-            travel('forward',detail,'Hof');travel('forward',settings,'Globale Einstellungen')
-            travel('back',detail,'Hof')
+            travel('forward',detail,'Einstellungen');travel('forward',scenes,'Szenen')
 
-            ed.button('Kapitel bearbeiten');ed.fields(**{'chapterName.de':'Offenes Formular'})
+            ed.button('Szene hinzufügen');ed.fields(**{'sceneName.de':'Offenes Formular'})
             cmd('/back',{})
-            ed.wait("document.querySelector('#storyError').textContent && location.href==="+repr(detail))
-            assert js(cmd,"return document.querySelector('#storyDialog').open && document.querySelector('[name=\"chapterName.de\"]').value")== 'Offenes Formular'
+            ed.wait("document.querySelector('#storyError').textContent && location.href==="+repr(scenes))
+            assert js(cmd,"return document.querySelector('#storyDialog').open && document.querySelector('[name=\"sceneName.de\"]').value")== 'Offenes Formular'
             ed.click('#storyCancel')
 
             # A different branch after Back drops the old Forward destination.
@@ -62,10 +61,10 @@ def main():
             travel('back',texts,'Texte & Übersetzungen');travel('back',scene,'Hof')
 
             # A copied detail address works without the original tab's history state.
-            cmd('/url',{'url':detail});at(detail,'Hof')
+            cmd('/url',{'url':detail});at(detail,'Einstellungen')
             assert not js(cmd,"return document.querySelector('#chapterDetail').hidden")
             ed.click('.topbar .brand');at(home,'Startseite')
-            travel('back',detail,'Hof')
+            travel('back',detail,'Einstellungen')
 
             # The file browser has real locations too, even within the same tool.
             ed.click('.menus details:first-child summary');ed.click('.menus [data-tool=filesTool]')

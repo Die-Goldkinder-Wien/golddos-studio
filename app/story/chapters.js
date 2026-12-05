@@ -1,5 +1,6 @@
 import {t, problem} from '../i18n.js';
 import {required} from './change-set.js';
+import {NAMES_FILE} from './names.js';
 
 function assertMember(chapter, ref) {
   if (!chapter.scenes.includes(ref)) throw problem('chapters.notMember');
@@ -16,7 +17,7 @@ function ensureProfile(tx, chapterRef, sceneRef) {
   return profile;
 }
 
-function startAt(tx, chapterRef, sceneRef) {
+export function startAt(tx, chapterRef, sceneRef) {
   const chapter = tx.update(chapterRef);
   assertMember(chapter, sceneRef);
   // Preserve custom entry points, supplied items and flags on existing profiles.
@@ -24,12 +25,24 @@ function startAt(tx, chapterRef, sceneRef) {
   chapter.entryScene = sceneRef;
 }
 
-function setChapterName(tx, ref, titles) {
+export function chapterTitles(book,ref) {
+  const key=book.get(ref).title,legacy=book.files.get(NAMES_FILE).data.chapterTitles?.[ref];
+  return Object.fromEntries(book.languages.map(tag=>{
+    const text=key?book.table(tag)[key]:legacy?.[tag];
+    return [tag,typeof text==='string'?text:tag===book.language?book.name(ref):''];
+  }));
+}
+
+export function setChapterName(tx, ref, titles) {
   if (tx.book.schema.$defs.chapter.properties.title) {
     const chapter = tx.update(ref);
     chapter.title = tx.text(ref, 'title', titles, chapter.title);
   } else {
-    tx.alias(ref, titles[tx.book.language]); // Older Engine schemas have no chapter.title field.
+    // Older runtimes have no chapter.title. Keep their Studio-only names out of the package.
+    tx.alias(ref, titles[tx.book.language]);
+    const meta=tx.edit(NAMES_FILE);
+    if(tx.book.languages.length>1 || meta.chapterTitles?.[ref])
+      (meta.chapterTitles??={})[ref]={...meta.chapterTitles?.[ref],...titles};
   }
 }
 
@@ -74,22 +87,6 @@ export function createChapter(tx, {titles, choice}) {
   return target;
 }
 
-export function editChapter(tx, ref, {titles, entryScene, first, flags, accessible, nextChapter}) {
-  setChapterName(tx, ref, titles);
-  startAt(tx, ref, entryScene);
-  if (first) tx.update(tx.manifest.entryGame).entryChapter = ref;
-  const chapter = tx.update(ref);
-  if (flags) chapter.flags = flags;
-  if (accessible !== undefined && accessible !== (chapter.playerAccessible ?? true)) chapter.playerAccessible = accessible;
-  if (nextChapter !== undefined && nextChapter !== (chapter.completion?.nextChapter ?? '')) {
-    if (nextChapter) {
-      if (!tx.book.game.chapters.includes(nextChapter)) throw problem('chapters.chooseChapter');
-      (chapter.completion ??= {mode: 'explicit'}).nextChapter = nextChapter;
-    } else delete chapter.completion.nextChapter;
-  }
-  return {view: 'chapters', ref};
-}
-
 export function detachScene(tx, ref, scene) {
   const chapter = tx.update(ref);
   assertMember(chapter, scene);
@@ -97,5 +94,5 @@ export function detachScene(tx, ref, scene) {
   chapter.scenes = chapter.scenes.filter(s => s !== scene);
   chapter.profiles = chapter.profiles.filter(p => tx.doc(p).scene !== scene);
   // The scene and profiles remain registered. The Engine checks incoming exits.
-  return {view: 'chapters', ref};
+  return {view: 'chapters', ref, detail:'scenes'};
 }
