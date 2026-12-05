@@ -89,7 +89,7 @@ export class Workbench {
       }
       closeMenus();dialog.addEventListener('close',()=>trigger.focus(),{once:true});dialog.showModal();
     });
-    $('toggleInspector').onclick=$('menuInspector').onclick=()=>{this.expanded=!this.expanded;this.layout();if(this.expanded)this.scrollInspector();};
+    $('menuInspector').onclick=()=>{this.expanded=!this.expanded;this.layout();if(this.expanded)this.scrollInspector();};
   }
   scrollInspector(){if(matchMedia('(max-width:59rem)').matches)$('inspector').scrollIntoView({block:'start'});}
   reveal(){this.expanded=true;this.layout();this.scrollInspector();}
@@ -166,7 +166,7 @@ export class Workbench {
     const hasInspector=this.view==='media'||canvas,expanded=this.expanded&&hasInspector;
     $('sideStory').hidden=$('storyPage').hidden=$('newStoryItem').hidden=!library;
     $('appframe').classList.toggle('no-inspector',!expanded);$('appframe').classList.toggle('tools',tools);
-    $('inspector').hidden=!expanded;$('toggleInspector').hidden=!hasInspector;$('toggleInspector').setAttribute('aria-expanded',String(expanded));
+    $('inspector').hidden=!expanded;$('menuInspector').setAttribute('aria-expanded',String(expanded));
     $('menuInspector').disabled=!hasInspector;
     markEditor(this.view);
     $('backContext').hidden=detail||!from;

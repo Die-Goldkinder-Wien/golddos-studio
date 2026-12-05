@@ -33,7 +33,7 @@
   <nav class="menus" data-t-aria-label="shell.menu">
     <details class="studio-menu"><summary data-t="common.project"></summary><div class="menu"><button class="menu-entry" data-dialog="exportDialog" data-t="export.menu"></button><button class="menu-entry" id="rescan" data-t="shell.rescan"></button></div></details>
     <details class="studio-menu"><summary data-t="shell.edit"></summary><div class="menu"><button class="menu-entry" id="undoEdit" data-t="shell.undo"></button><button class="menu-entry" id="redoEdit" data-t="shell.redo"></button><hr><button class="menu-entry" id="menuSave" data-t="shell.saveChanges"></button></div></details>
-    <details class="studio-menu"><summary data-t="shell.view"></summary><div class="menu"><button class="menu-entry" id="menuInspector" disabled data-t="shell.toggleInspector"></button></div></details>
+    <details class="studio-menu"><summary data-t="shell.view"></summary><div class="menu"><button class="menu-entry" id="menuInspector" disabled aria-controls="inspector" aria-expanded="false" data-t="shell.toggleInspector"></button></div></details>
     <details class="studio-menu"><summary data-t="shell.help"></summary><div class="menu">
       <button class="menu-entry" data-dialog="helpDialog" data-t="shell.howTo"></button>
       <a class="menu-entry" href="./handbook" target="_blank" rel="noopener" data-t-title="handbook.newTab" data-t="handbook.title"></a>
@@ -105,8 +105,7 @@
   <main id="workspace" tabindex="-1">
     <button id="backContext" class="context-back" hidden></button>
     <header class="workspace-head"><div class="head-titles"><p class="crumb" id="breadcrumb" hidden></p><h1 id="pageTitle" data-t="shell.startPage"></h1><p id="regularProfileHint" class="subtle" hidden data-t="chapters.regularEntry"></p></div>
-      <div class="actions"><button id="newStoryItem" class="primary" hidden></button>
-      <button id="toggleInspector" hidden aria-controls="inspector" aria-expanded="false" data-t-aria-label="shell.inspectorHint" data-t-title="shell.inspectorHint"><svg><use href="#i-panel"/></svg></button></div></header>
+      <button id="newStoryItem" class="primary" hidden></button></header>
     <p id="message" class="notice" role="status"></p>
     <div id="conflictBar" class="warning" hidden><span data-t="shell.externalChange"></span> <button data-tool="filesTool" data-t="shell.compare"></button></div>
     <div id="homePage">

@@ -64,8 +64,6 @@
 .head-titles { min-width: 0; overflow-wrap: anywhere; }
 .crumb { margin-bottom: 8px; font-size: .75rem; color: var(--gd-muted); }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-#toggleInspector { width: var(--gd-control); padding: 4px; }
-#toggleInspector svg { margin: 0; }
 .inspector { border-inline-start: 1px solid var(--gd-border); padding: 24px var(--shell-end); }
 .inspector-head { padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--gd-border); }
 .inspector-head svg { color: var(--gd-accent-text); }
