@@ -16,8 +16,6 @@ function collection(kind,title,add,command,refs=book=>book.refs(kind)){
   return {kind,title,add,command,refs};
 }
 export const sections={
-  chapters:{title:'story.chapters',lead:'story.chaptersIntro',groups:[
-    collection('chapter','story.chapters','story.addChapter','chapter',b=>b.game.chapters)]},
   places:{title:'story.places',lead:'story.placesIntro',groups:[
     collection('location','story.places','story.addPlace','place')]},
   figures:{title:'story.figures',lead:'characters.lead',draw:drawCharacter,groups:[

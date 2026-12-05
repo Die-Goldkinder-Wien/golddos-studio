@@ -48,7 +48,7 @@ def main():
                 name=>document.fonts.load('16px "Liberation '+name+' Web"','GoldDOS')));
                 return faces.every(group=>group.length && group.every(face=>face.status==='loaded'));""")
             ed.click('#storyCancel')
-            ed.editor('chapters'); ed.click('#newStoryItem')
+            ed.editor('chapters'); ed.click('#createChapter')
             assert text('#storyTitle')=='Create chapter' and 'Chapter name · German' in text('#storyFields')
             assert js(cmd,"return document.querySelector('[name=\"chapterName.de\"]').lang")== 'de'
             ed.click('#storyCancel')

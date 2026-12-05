@@ -68,11 +68,11 @@ Die Farb- und Schriftregeln stehen in [`app/styles/brand.css`](app/styles/brand.
 
 ## Die ersten fünf Minuten
 
-Oben unter **Editor** wählst du deinen Arbeitsbereich. Links steht immer die Sammlung des aktuellen Editors. Ein Verweis wie **Dialog öffnen** springt direkt zum Gespräch; mit **← Zurück zu …** kommst du zum ausgewählten Auftritt zurück.
+Oben unter **Editor** wählst du deinen Arbeitsbereich. Links steht die Navigation des aktuellen Editors. Ein Verweis wie **Dialog öffnen** springt direkt zum Gespräch; mit **← Zurück zu …** kommst du zum ausgewählten Auftritt zurück.
 
 | Editor | Was du hier gestaltest |
 |---|---|
-| Kapitel | Szenenzuordnung, Startsituationen, mitgegebenes Inventar, Aufgaben und Kapitelabschluss |
+| Kapitel | Reihenfolge, Startkapitel und – nach Klick auf einen Kapiteltitel – Szenen, Startsituationen, Aufgaben und Abschluss |
 | Szenen | Die Auftritte bei diesem Besuch: Platzierung, Klickflächen, Erreichbarkeit, Aktionen und Eingänge |
 | Schauplätze | Gemeinsame Kulissen, Abmessungen, Bilder und Ebenen |
 | Figuren | Steckbrief fürs Team, Aussehen und Bewegungsprobe, Sprechrolle, Auftritte und Dialogzeilen |
@@ -82,7 +82,9 @@ Oben unter **Editor** wählst du deinen Arbeitsbereich. Links steht immer die Sa
 | Medien & Animationen | Medienzuordnungen und Einsatzorte; unter **Animationen** auch Bildfolgen und deren Dauer |
 | Texte & Übersetzungen | Wortlaut je Spielsprache; von einer Zeile oder Antwort direkt zum passenden Dialog |
 
-Spieltitel, Einstiegskapitel, Anzeige und Speicherplätze liegen unter **Projekt → Spieleinstellungen**. Welche Bausteine angelegt werden können, richtet sich nach der gewählten GoldDOS-Version.
+**Editor → Kapitel** öffnet die **Kapitelübersicht**, auch bei einem einzelnen Kapitel. Die Pfeile verschieben ein Kapitel um einen Platz; der Titel öffnet seine Details. Über **Übersicht** kommst du zur Tabelle zurück. Unter **Globale Einstellungen → Startkapitel** wählst du, wo ein neues Spiel beginnt. Reihenfolge und Startkapitel lassen sich unabhängig ändern und mit **Speichern** in der Kopfzeile sichern.
+
+Spieltitel, Anzeige und Speicherplätze liegen unter **Projekt → Spieleinstellungen**. Welche Bausteine angelegt werden können, richtet sich nach der gewählten GoldDOS-Version.
 
 1. **Szenen:** Ein gültiges Spiel öffnet mit seiner ersten Szene. Wähle eine Figur im Bild oder links in der Liste. Rechts erscheinen ihre Position und ihre Medien. Ziehe die Figur im Bild oder ändere die Koordinaten. Die Szenenfläche ist ein statisches Layout mit Kulisse und Grundbildern; Bewegung, Spielregeln und Interaktionen siehst du über **Szene spielen**.
 2. **Ein Bild austauschen:** Klicke bei der Figur auf das gewünschte Bild. Studio wechselt direkt zu diesem Medium. Wähle die neue Datei, vergleiche die Vorschauen und klicke **Zuordnung speichern**. Bei gemeinsam genutzten Medien gilt die Zuordnung für alle Einsatzorte. Die Mediensammlung bietet außerdem Suche, Filter, Varianten, Freigaben und Sammelbearbeitung.
@@ -135,6 +137,7 @@ python3 tests/workflows.py
 python3 tests/assets.py
 python3 tests/design.py
 python3 tests/story.py  # benötigt eine Engine mit Schema 1.9
+python3 tests/chapter_overview.py  # Kapitel umordnen, Startkapitel wählen, speichern und neu laden
 python3 tests/languages.py  # Studio-Sprache wechseln, Spieltext-Entwurf behalten (Schema 1.9)
 python3 tests/handbook.py   # Lesewege, Sprachwechsel, Studio-Links und offener Entwurf
 python3 tests/editors.py    # Neun Editoren, Kontextwechsel und spielbarer Dialogzweig (Schema 1.9)

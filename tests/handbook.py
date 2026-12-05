@@ -1,12 +1,11 @@
 """Read from scratch, follow a topic across languages, and return to an untouched draft."""
-import shutil
 import tempfile
 from pathlib import Path
 from urllib.request import urlopen
 
-from browser import ENGINE, workspace
+from browser import workspace
 from driver import browser, js
-from story import Editor
+from story import Editor, sample
 
 
 def main():
@@ -19,8 +18,7 @@ def main():
             with urlopen(book+'?chapter=inventory') as page:
                 assert page.status==200 and b'<article id="puzzle"' in page.read()
             assert not list(root.iterdir())
-            shutil.copytree(ENGINE/'web/content-test',root,dirs_exist_ok=True,
-                            ignore=shutil.ignore_patterns('adventure','workshop','sternwarte','probeauftrag'))
+            sample(root,use_external=False)
             cmd('/url',{'url':base})
             ed = Editor(cmd)
             ed.wait("!document.querySelector('#launch').disabled")
@@ -44,7 +42,10 @@ def main():
             editor = cmd('/window')
             click(menu+' summary'); click(menu+' a')
             cmd('/window',{'handle':next(h for h in cmd('/window/handles') if h!=editor)})
-            assert cmd('/url')==book and text('h1')=='Spielbausteine'
+            # A new tab can be available before Firefox has loaded the handbook.
+            cmd('/timeouts',{'implicit':5000})
+            cmd('/element',{'using':'css selector','value':'#reading h1'})
+            assert (cmd('/url'), text('h1'))==(book,'Spielbausteine')
             assert js(cmd,"return document.querySelectorAll('.book-contents a').length")==8
             assert js(cmd,"return getComputedStyle(document.querySelector('#uiLanguage summary')).borderTopStyle")=='none'
             click('.book-primary'); click('.book-check summary'); click('a[rel=next]')
@@ -79,7 +80,7 @@ def main():
             cmd('/window/rect',{'width':1120,'height':800})
             # Follow the links as an author would, including those into the shared story library.
             for chapter,topic,view,pane in (
-                ('world','chapter','chapters','storyPage'),('world','location','places','storyPage'),
+                ('world','chapter','chapters','chapterPage'),('world','location','places','storyPage'),
                 ('world','scene','scenes','scenePage'),('cast','character','figures','storyPage'),
                 ('cast','object','objects','storyPage'),('conversation','dialogue','dialogues','storyPage'),
                 ('inventory','puzzle','interactions','storyPage'),

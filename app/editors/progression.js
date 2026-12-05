@@ -92,6 +92,6 @@ export function gameForm(host,book) {
       if(rows.length){d.saves={...d.saves,slots:map,manual:manual.value==='yes'};if(auto)d.saves.auto=auto;else delete d.saves.auto;}
       else delete d.saves;
     }
-    return {view:'chapters',ref:first.value};
+    return {view:'chapters'};
   };
 }

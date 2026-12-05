@@ -1,31 +1,8 @@
 import {t} from '../i18n.js';
 import {$,node} from '../display.js';
 import {sections} from '../editors/catalog.js';
-import {row,visits,thumbnail} from '../editors/records.js';
+import {visits,thumbnail} from '../editors/records.js';
 import {action} from './form.js';
-
-function chapterRecord(body,book,ref,ctl) {
-  const chapter=book.get(ref);
-  body.append(action(t('story.editChapter'),()=>ctl.command('chapter',ref)),action(t('story.addScene'),()=>ctl.command('addScene',ref)),
-    node('h3',t('story.chapterScenes')));
-  for(const scene of chapter.scenes){
-    const start=scene===chapter.entryScene,count=book.chaptersOf(scene).length;
-    const buttons=[action(t('story.openScene'),()=>ctl.visit({chapter:ref,scene}))];
-    if(!start)buttons.push(action(t('story.detach'),()=>ctl.command('detach',ref,scene)));
-    body.append(row(book.name(scene),[start?t('story.entryScene'):'',book.name(book.get(scene).location),
-      count>1?t('story.useCount',{count}):''].filter(Boolean).join(' · '),buttons));
-  }
-  if(book.schema.$defs.chapter.properties.objectives)
-    body.append(action(t('chapters.goals'),()=>ctl.command('goals',ref)));
-  const starts=node('details',null,'fold');starts.append(node('summary',t('chapters.startSetups')));
-  for(const p of chapter.profiles)starts.append(row(book.name(p),book.name(book.get(p).scene),[
-    action(t('chapters.startSetup'),()=>ctl.command('profile',ref,p))
-  ]));
-  starts.append(action(t('chapters.addSetup'),()=>ctl.command('profile',ref)));body.append(starts);
-  for(const id of chapter.puzzles??[])body.append(row(book.name(id),t('rules.puzzles'),[
-    action(t('editors.open'),()=>ctl.visit({view:'interactions',ref:id}))
-  ]));
-}
 
 function placeRecord(body,book,ref,ctl){
   const place=book.get(ref);
@@ -57,6 +34,6 @@ export function drawLibrary(book,view,wanted,ctl) {
     return null;
   }
   body.append(node('span',t(group.title),'eyebrow'),node('h2',book.name(ref)));
-  (section.draw??(view==='chapters'?chapterRecord:placeRecord))(body,book,ref,ctl);
+  (section.draw??placeRecord)(body,book,ref,ctl);
   return ref;
 }

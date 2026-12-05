@@ -5,8 +5,9 @@ import {closeMenus} from './menus.js';
 import {SceneBoard} from './scene-board.js';
 import {TextCatalog} from './text-catalog.js';
 import {StoryLibrary, isStoryView, storyTitle} from './story/library.js';
+import {ChapterBrowser} from './editors/chapter-browser.js';
 
-const panes={scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPage','sideMedia','mediaInspector'],texts:['textPage','sideTexts'],tools:['toolsPage','sideTools']};
+const panes={chapters:['chapterPage','sideChapters'],scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPage','sideMedia','mediaInspector'],texts:['textPage','sideTexts'],tools:['toolsPage','sideTools']};
 export class Workbench {
   constructor({run,open,draft,edit,production,storyChanged,clean}) {
     Object.assign(this,{run,open,draft,production,view:'scenes',tool:'filesTool'});
@@ -27,6 +28,9 @@ export class Workbench {
           entity:placed?.entity, character:placed?.character, encounter:placed?.encounter};
       }
     });
+    this.chapters=new ChapterBrowser({story:this.story,draft,edit,open,navigate:(ref,page)=>run(async()=>{
+      if(await this.switchTo('chapters',ref,page))$('workspace').focus({preventScroll:true});
+    })});
     mountPicker(view=>run(async()=>{if(await this.switchTo(view)){this.trail=[];this.layout();}}));
     $('scenePicker').onchange=()=>run(async()=>{
       const [chapter,scene]=JSON.parse($('scenePicker').value);
@@ -56,6 +60,7 @@ export class Workbench {
   visit(target) {
     this.run(async()=>{
       const origin=this.view==='scenes' ? {chapter:this.chapter?.chapter,scene:this.entry?.scene,object:this.board.selection}
+        : this.view==='chapters' ? {view:'chapters',ref:this.chapters.ref,detail:this.chapters.page}
         : {view:this.view,ref:this.view==='media'?this.production.current()?.id:this.story.selected[this.view],detail:this.story.detail};
       const name=isStoryView(this.view)&&origin.ref?this.story.book.name(origin.ref):$('pageTitle').textContent;
       if(await this.followStory(target)){
@@ -80,7 +85,8 @@ export class Workbench {
     $('breadcrumb').textContent=this.view==='scenes'&&this.chapter
       ? t('shell.chapterCrumb',{name:this.chapter.title||pretty(this.chapter.chapter)})
       : t('shell.workspaceCrumb',{name:title});
-    $('pageTitle').textContent=this.view==='scenes'&&this.entry?this.entry.title||pretty(this.entry.scene):title;
+    $('pageTitle').textContent=this.view==='chapters'?this.chapters.heading:
+      this.view==='scenes'&&this.entry?this.entry.title||pretty(this.entry.scene):title;
     $('noMedia').hidden=!!this.info?.inventoryRevision;
   }
   showTool(id,focus=false) {
@@ -97,7 +103,10 @@ export class Workbench {
     if(!this.info||!Object.hasOwn(editors,editorOf(view)))return false;
     if(!this.canLeave(view))return false;
     const old=this.view;
-    if(isStoryView(view)){
+    if(view==='chapters'){
+      if(!await this.chapters.enter(id,detail))return false;
+      this.view=view;this.layout();
+    }else if(isStoryView(view)){
       await this.story.enter(view,id,detail);
       this.view=view;this.layout();
     }
@@ -172,7 +181,7 @@ export class Workbench {
       const b=node('button',()=>languageName(lang));b.dataset.lang=lang;b.setAttribute('aria-current',String(lang===this.language));b.onclick=()=>this.run(()=>this.selectLanguage(lang));return b;
     }));
     $('project').textContent=pretty(info.packageId??info.name);
-    if((!this.entry&&(first||this.view==='scenes'))||(!info.inventoryRevision&&this.view==='media')||(!this.language&&this.view==='texts')||(!info.savedRevision&&isStoryView(this.view))){
+    if((!this.entry&&(first||this.view==='scenes'))||(!info.inventoryRevision&&this.view==='media')||(!this.language&&this.view==='texts')||(!info.savedRevision&&(isStoryView(this.view)||this.view==='chapters'))){
       this.showTool(info.project&&info.report?'checksTool':'filesTool');
       present($('message'),()=>t(info.readOnly?'shell.readOnlyHint':info.report?'shell.invalidHint':'shell.folderHint'));
     }
@@ -181,12 +190,15 @@ export class Workbench {
       if(!this.draft()||first||(!this.draft().dirty&&this.draft().base.path!==file))await this.open(file);
       this.syncProfile();this.board.show(info,this.entry,file);
     }
+    else if(this.view==='chapters') await this.chapters.enter(this.chapters.ref,this.chapters.page);
     else if(isStoryView(this.view)) await this.story.enter(this.view,undefined,this.story.detail);
     else if(this.view==='texts')await this.linkTexts();
     this.layout();
   }
   render(busy){
     updatePicker(this.info,busy,this.entry,this.language);
+    $('chapterPage').inert=$('sideChapters').inert=busy;
+    if(this.view==='chapters')this.chapters.draw();
     $('mediaClips').disabled=busy||!this.info?.savedRevision||this.info.readOnly;
     $('scenePicker').disabled=busy;
     $('backContext').disabled=busy;
@@ -199,6 +211,7 @@ export class Workbench {
     this.markScene();
     this.texts.configure(this.info);
     this.board.drawn=null;
+    if(this.view==='chapters')this.chapters.draw(true);
     if(isStoryView(this.view))this.story.select(this.view,this.story.selected[this.view],this.story.detail);
     this.layout();
   }

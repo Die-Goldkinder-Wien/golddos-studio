@@ -1,4 +1,12 @@
 {
+  "overview": "Overview",
+  "globalSettings": "Global settings",
+  "order": "Order",
+  "chapterTitle": "Chapter title",
+  "moveUp": "Move “{name}” up one place",
+  "moveDown": "Move “{name}” down one place",
+  "startChapterHint": "A new game begins with this chapter.",
+  "rescan": "The chapter list no longer matches the open game. Rescan the project.",
   "goals": "Objectives & completion", "goalType": "Objective type", "requiredGoal": "Required objective", "extraGoal": "Optional objective",
   "addGoal": "Add objective", "completion": "Complete the chapter", "explicit": "Through an action", "automatic": "Automatically after earning objectives",
   "startSetup": "Edit starting situation", "startSetups": "Starting situations", "addSetup": "Add starting situation",

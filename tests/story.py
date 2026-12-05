@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 from urllib.parse import urlencode, urljoin
 
-from browser import ENGINE, workspace
+from browser import workspace
 from driver import browser, js
 
 
@@ -15,9 +15,9 @@ def write(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False))
 
 
-def sample(root):
+def sample(root, *, use_external=True):
     # Optional: run the same journey on a disposable copy of the real WL intro.
-    if source := os.environ.get('STUDIO_WL_SAMPLE'):
+    if use_external and (source := os.environ.get('STUDIO_WL_SAMPLE')):
         shutil.copytree(source, root, ignore=shutil.ignore_patterns('.git'))
         return
     defs = {
@@ -43,8 +43,8 @@ def sample(root):
     write(root/'manifest.json', manifest)
     write(root/'assets/registry.json', {ref:{'category':'image','variants':[{'path':f'assets/{file}'}]}
                                         for ref,file in [('asset:room','room.svg'),('asset:actor','switch.svg')]})
-    for file in ('room.svg','switch.svg'):
-        shutil.copy2(ENGINE/'web/content-test/assets'/file, root/'assets'/file)
+    for file,width,height in [('room.svg',1000,500),('switch.svg',75,120)]:
+        (root/'assets'/file).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}"><rect width="100%" height="100%" fill="gold"/></svg>')
     for tag in ('de','en'):
         write(root/f'{tag}.json', {'title.shared':'Hof','sissi.label':'Sissi ansehen','sissi.first':'Ankunft.','engine.completed':'Fertig'})
 
@@ -66,13 +66,17 @@ class Editor:
         self.idle()
 
     def button(self, text):
-        js(self.cmd, """const b=[...document.querySelectorAll('#storyRecord button')].find(el=>el.textContent===arguments[0]);
+        js(self.cmd, """const host=document.querySelector(document.querySelector('#chapterDetail').getClientRects().length?'#chapterDetail':'#storyRecord');
+            const b=[...host.querySelectorAll('button')].find(el=>el.textContent===arguments[0]);
             if(!b)throw Error('Missing button: '+arguments[0]);b.click();""", text)
         self.idle()
 
     def editor(self, view):
         self.click('#editorPicker summary')
         self.click(f'#editorChoices [data-editor="{view}"]')
+
+    def chapter(self, ref):
+        self.click(f'#chapterRows [data-ref="{ref}"] .chapter-link')
 
     def fields(self, **values):
         js(self.cmd, """for(const [k,v] of Object.entries(arguments[0])){
@@ -105,7 +109,7 @@ def main():
             ref=stored['entity']
             resolved={**doc(ref)['template'],**stored};del resolved['entity']
             assert resolved==original, 'Promotion changed the original appearance'
-            ed.editor('chapters');ed.click('#newStoryItem')
+            ed.editor('chapters');ed.click('#createChapter')
             ed.fields(**{'chapterName.de':'Rückkehr','chapterName.en':'Return','sceneName.de':'Am Tor','sceneName.en':'At the gate'})
             ed.save()
             target=json.loads(js(cmd,"return document.querySelector('#profile').value"))
@@ -133,16 +137,16 @@ def main():
             ed.fields(figureName='Kollegin',width='55',height='110');ed.save()
             ed.button('Vorlage bearbeiten');ed.fields(height='125');ed.save()
             assert doc('entity:kollegin')['template']['height']==125
-            ed.editor('chapters');ed.click(f'#storyList [data-ref="{chapter}"]')
+            ed.editor('chapters');ed.chapter(chapter)
             ed.button('Szene öffnen');ed.click('#editThisScene');ed.fields(place='location:depot');ed.save()
             assert doc(scene)['location']=='location:depot' and doc('scene:morning')['location']==intro['location']
             ed.click('#editThisScene');ed.fields(place=intro['location']);ed.save()
 
-            ed.editor('chapters');ed.click('#storyList [data-ref="chapter:intro"]')
+            ed.editor('chapters');ed.chapter('chapter:intro')
             ed.button('Szene hinzufügen');ed.fields(source='existing',existing=scene);ed.save()
             assert set(doc('chapter:intro')['scenes'])=={'scene:morning',scene}
             assert js(cmd,"return !document.querySelector('#sharedScene').hidden")
-            ed.editor('chapters');ed.click('#storyList [data-ref="chapter:intro"]')
+            ed.editor('chapters');ed.chapter('chapter:intro')
             old_start=doc('chapter:intro')['entryProfile']
             ed.button('Kapitel bearbeiten');ed.fields(start=scene);ed.save()
             assert doc(doc('chapter:intro')['entryProfile'])['scene']==scene
