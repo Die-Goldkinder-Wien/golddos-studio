@@ -11,13 +11,15 @@ export const editors = {
   interactions:'editors.interactions', media:'editors.media', texts:'editors.texts'
 };
 export const editorOf = view => view==='clips' ? 'media' : view;
+const editorLists=['editorChoices','homeEditors'];
 
 export function mountPicker(change) {
   const picker = $('editorPicker');
-  for (const [view,key] of Object.entries(editors)) {
+  for (const list of editorLists) for (const [view,key] of Object.entries(editors)) {
     const button=node('button',()=>t(key));
     button.type='button';button.dataset.editor=view;
-    $('editorChoices').append(button);
+    if(list==='homeEditors')button.onclick=()=>change(view);
+    $(list).append(button);
   }
   onMenuChoice(picker,button=>change(button.dataset.editor));
 }
@@ -39,7 +41,7 @@ export function available(view,info,scene,language) {
 
 export function updatePicker(info, busy, scene, language) {
   $('editorPicker').inert=!info;
-  for (const button of $('editorChoices').children) {
+  for (const list of editorLists) for (const button of $(list).children) {
     button.disabled=busy || !available(button.dataset.editor,info,scene,language);
   }
 }

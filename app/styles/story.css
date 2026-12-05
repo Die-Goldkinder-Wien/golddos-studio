@@ -5,6 +5,12 @@
 }
 .story-record h2 { font-size: 1.75rem; margin: 4px 0 16px; }
 .story-record h3 { margin: 24px 0 8px; }
+#gameInfoList {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: .75rem 1rem; margin: 0; overflow-wrap: anywhere;
+}
+#gameInfoList dt { color: var(--gd-muted); }
+#gameInfoList dd { margin: 0; color: var(--gd-text); }
 .story-row, .scene-context {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
 }

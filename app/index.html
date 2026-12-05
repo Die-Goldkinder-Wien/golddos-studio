@@ -51,6 +51,10 @@
 <div class="appframe no-inspector" id="appframe">
   <aside class="sidebar" data-t-aria-label="shell.navigation">
     <div class="sidebar-scroll">
+      <nav id="sideHome" hidden aria-labelledby="homeNavTitle">
+        <div class="side-heading"><h2 id="homeNavTitle" data-t="shell.workspaces"></h2></div>
+        <div class="side-options" id="homeEditors"></div>
+      </nav>
       <nav id="sideGameSettings" hidden aria-labelledby="settingsNavTitle">
         <div class="side-heading"><h2 id="settingsNavTitle" data-t="chapters.gameSettings"></h2></div>
         <div class="side-options" id="gameSettingsNav"></div>
@@ -91,7 +95,12 @@
       <button id="toggleInspector" hidden aria-controls="inspector" aria-expanded="false" data-t-aria-label="shell.inspectorHint" data-t-title="shell.inspectorHint"><svg><use href="#i-panel"/></svg></button></div></header>
     <p id="message" class="notice" role="status"></p>
     <div id="conflictBar" class="warning" hidden><span data-t="shell.externalChange"></span> <button data-tool="filesTool" data-t="shell.compare"></button></div>
-    <div id="homePage"></div>
+    <div id="homePage">
+      <section id="gameInfo" class="story-record" hidden aria-labelledby="gameInfoTitle">
+        <h2 id="gameInfoTitle" data-t="shell.gameInfo"></h2>
+        <dl id="gameInfoList"></dl>
+      </section>
+    </div>
     <section id="gameSettingsPage" class="story-record" hidden></section>
     <div id="scenePage" hidden>
       <div class="scene-context"><label><span data-t="shell.currentScene"></span><select id="scenePicker"></select></label><div class="story-buttons"><button id="scenePlace" data-t-title="scene.openPlace"></button><button id="editThisScene" data-t="scene.edit"></button><button id="createScene" data-t="chapters.createScene"></button></div></div>

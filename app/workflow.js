@@ -203,6 +203,7 @@ export async function inspect(verified) {
     info.sourceTexts=await jsonAt(new URL(m.locales.files[m.locales.default],root),m.locales.files[m.locales.default]);
     try {info.storyNames=await readNames(api);} catch (error) {info.storyNamesError=error.message;}
     const game=await pkg.definition(m.entryGame);
+    info.gameTitle=game.title?info.sourceTexts[game.title]:null;
     if (game.hud?.stylesheet) info.related.push(game.hud.stylesheet);
     Object.assign(info,{engineApi:pkg.contracts.catalogue.engineApi,capabilities:pkg.contracts.catalogue.capabilities});
     const registry=await jsonAt(new URL(m.assetRegistry,root),m.assetRegistry), rows=new Map();

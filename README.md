@@ -68,7 +68,7 @@ Die Farb- und Schriftregeln stehen in [`app/styles/brand.css`](app/styles/brand.
 
 ## Die ersten fünf Minuten
 
-Studio öffnet auf der **Startseite**. Oben unter **Editor** wählst du deinen Arbeitsbereich. Mit **Zurück** und **Vorwärts** im Browser gehst du durch die besuchten Ansichten, auch zwischen Kapitelübersicht, Kapiteldetails und globalen Einstellungen. Die Adresse einer Ansicht lässt sich neu laden oder im Team teilen. Über das Studio-Logo kommst du zurück zur Startseite. Ein Verweis wie **Dialog öffnen** springt direkt zum Gespräch; mit **← Zurück zu …** kommst du zum ausgewählten Auftritt zurück.
+Studio öffnet auf der **Startseite**. Unter **Spielinformationen** siehst du Titel, Version, Spielsprachen und Schema des geöffneten Spiels. Links unter **Arbeitsbereiche** oder oben unter **Editor** wählst du deinen Editor. Mit **Zurück** und **Vorwärts** im Browser gehst du durch die besuchten Ansichten, auch zwischen Kapitelübersicht, Kapiteldetails und globalen Einstellungen. Die Adresse einer Ansicht lässt sich neu laden oder im Team teilen. Über das Studio-Logo kommst du zurück zur Startseite. Ein Verweis wie **Dialog öffnen** springt direkt zum Gespräch; mit **← Zurück zu …** kommst du zum ausgewählten Auftritt zurück.
 
 | Editor | Was du hier gestaltest |
 |---|---|

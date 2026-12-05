@@ -8,7 +8,21 @@ import {StoryLibrary, isStoryView, storyTitle} from './story/library.js';
 import {ChapterBrowser} from './editors/chapter-browser.js';
 import {GameSettings} from './editors/game-settings.js';
 
-const panes={home:['homePage'],chapters:['chapterPage'],'game-settings':['gameSettingsPage','sideGameSettings'],scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPage','sideMedia','mediaInspector'],texts:['textPage','sideTexts'],tools:['toolsPage','sideTools']};
+const panes={home:['homePage','sideHome'],chapters:['chapterPage'],'game-settings':['gameSettingsPage','sideGameSettings'],scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPage','sideMedia','mediaInspector'],texts:['textPage','sideTexts'],tools:['toolsPage','sideTools']};
+
+function showGameInfo(info,projectName){
+  $('gameInfo').hidden=!info.savedRevision;
+  const list=$('gameInfoList');list.replaceChildren();
+  if(!info.savedRevision)return;
+  const {packageVersion,schemaSet,locales}=info.candidate.manifest;
+  const others=Object.keys(locales.files).filter(tag=>tag!==locales.default);
+  const row=(key,value)=>list.append(node('dt',()=>t(key)),node('dd',value));
+  row('chapters.gameTitle',typeof info.gameTitle==='string'&&info.gameTitle.trim()?info.gameTitle:projectName);
+  row('shell.projectVersion',packageVersion);
+  row('shell.defaultLanguage',()=>languageName(locales.default));
+  if(others.length)row('shell.otherLanguages',()=>others.map(languageName).join(', '));
+  row('shell.schemaVersion',schemaSet);
+}
 export class Workbench {
   constructor({run,open,draft,edit,production,storyChanged,clean,navigated,files,testProfile}) {
     Object.assign(this,{run,open,draft,production,navigated,files,view:'home',tool:'filesTool'});
@@ -245,7 +259,9 @@ export class Workbench {
     $('textLanguages').replaceChildren(...Object.keys(locales?.files??{}).map(lang=>{
       const b=node('button',()=>languageName(lang));b.dataset.lang=lang;b.setAttribute('aria-current',String(lang===this.language));b.onclick=()=>this.navigate({view:'texts',language:lang});return b;
     }));
-    $('project').textContent=pretty(info.packageId??info.name);
+    const projectName=pretty(info.packageId??info.name);
+    $('project').textContent=projectName;
+    showGameInfo(info,projectName);
     if((!this.entry&&(first||this.view==='scenes'))||(!info.inventoryRevision&&this.view==='media')||(!this.language&&this.view==='texts')||(!info.savedRevision&&(isStoryView(this.view)||this.view==='chapters'||this.view==='game-settings'))){
       this.showTool(info.project&&info.report?'checksTool':'filesTool');
       present($('message'),()=>t(info.readOnly?'shell.readOnlyHint':info.report?'shell.invalidHint':'shell.folderHint'));
