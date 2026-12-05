@@ -90,7 +90,7 @@ def main():
             choose('away');start('away','quay');choose('late');start('late','morning')
             ed.click(row('morning')+' .chapter-link')
             assert parse_qs(urlsplit(cmd('/url')).query)['chapter']==[chapter]
-            ed.click('#backContext');start('late','morning')
+            ed.click('#toSceneOverview');start('late','morning')
             ed.click(row('morning')+' .scene-disclosure');expanded=cmd('/url')
             initial=table();assert len(initial)==6 and sum(target=='Galerie' for _,target in initial)==5,initial
             assert not any('Nur ansehen' in label or 'Unlinked' in label for label,_ in initial)
@@ -99,7 +99,7 @@ def main():
             click_exit('Werkstatttür')
             assert js(cmd,"return document.querySelector('#sceneObjects [aria-pressed=true]').dataset.object")=='gate'
             assert js(cmd,"return document.querySelector('#storyFields [name=entry]').value")=='arch'
-            ed.fields(destination='scene:quay');ed.save();ed.click('#backContext');at_list(expanded)
+            ed.fields(destination='scene:quay');ed.save();ed.click('#toSceneOverview');at_list(expanded)
             assert ('Werkstatttür','Kai') in map(tuple,table()) and ('Hebel','Galerie') in map(tuple,table())
             assert doc('scene:morning')['objects'][0]['action']['params']=={'scene':'scene:quay'}
 
@@ -117,7 +117,9 @@ def main():
             ed.click('#uiLanguage summary');ed.click('#uiLanguage button[value=en]')
             assert js(cmd,"return document.querySelector(arguments[0]+' h3').textContent",panel)=='Transitions'
             assert doc(chapter)==before and doc('chapter:intro')==first
-            ed.click(row('morning')+' .chapter-link');ed.click('#backContext')
+            ed.click(row('morning')+' .chapter-link')
+            assert js(cmd,"return document.querySelector('#toSceneOverview').textContent")=='← Back to scenes in “Rückkehr”'
+            ed.click('#toSceneOverview')
             assert cmd('/url')==expanded and table()
             ed.editor('scenes');ed.click('#createScene')
             assert not js(cmd,"return !!document.querySelector('#storyFields [name=chapter]')")

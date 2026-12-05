@@ -17,6 +17,11 @@ def main():
         def filter(id,value):
             js(cmd,"const e=document.getElementById(arguments[0]);e.value=arguments[1];e.dispatchEvent(new Event(e.type==='search'?'input':'change'))",id,value)
         def sort(i):ed.click(f'#sceneTable th:nth-child({i}) button')
+        def check_return(label,crumb):
+            for tab in ('canvas','paths','actions','settings'):
+                ed.click(f'#sceneSections [data-scene-tab={tab}]')
+                assert js(cmd,"return [...document.querySelectorAll('#backContext,#sideScenes .chapter-return button')].filter(b=>b.getClientRects().length).map(b=>[b.id,b.textContent])")==[['toSceneOverview',label]]
+                assert js(cmd,"return document.querySelector('#breadcrumb').textContent")==crumb
         before=manifest();chapters=[doc(c) for c in ('chapter:intro',chapter)]
         with workspace(root,tmp,logs) as url:
             cmd('/url',{'url':url});ed.idle();ed.click('#homeEditors [data-editor=scenes]')
@@ -38,9 +43,11 @@ def main():
             sort(3);assert rows()[-1][0]=='Hof bei Nacht'
             filter('sceneChapterFilter',chapter);filter('sceneSearch','of');sort(2)
             assert [r[0] for r in rows()]==['Hof']
-            ed.scene('scene:morning');cmd('/refresh',{});ed.idle();ed.click('#toSceneOverview')
+            ed.scene('scene:morning');cmd('/refresh',{});ed.idle()
+            check_return('← Zur Szenenübersicht','Arbeitsbereich / Szenen');ed.click('#toSceneOverview')
             assert [r[0] for r in rows()]==['Hof']
             assert js(cmd,"return document.querySelector('#sceneChapterFilter').value") == chapter
+            assert js(cmd,"return document.querySelector('#sceneSearch').value")=='of'
             assert js(cmd,"return document.querySelector('#sceneTable th:nth-child(2)').getAttribute('aria-sort')")=='ascending'
             assert js(cmd,"return document.querySelector('#save').disabled")
             filter('sceneChapterFilter','-');ed.scene(ref);ed.click('#toSceneOverview')
@@ -49,6 +56,11 @@ def main():
             ed.click('#toSceneOverview')
             assert js(cmd,"return document.querySelector('#localChapterName').textContent")=='Rückkehr'
             assert js(cmd,"return document.querySelector('#chapterDetail').dataset.section")=='scenes'
+            for ref,name in [('chapter:intro','Erster Besuch'),(chapter,'Rückkehr')]:
+                ed.click('#toChapterOverview');ed.chapter(ref);ed.section('scenes');source=cmd('/url')
+                ed.click('#chapterDetail [data-scene="scene:morning"] .chapter-link')
+                check_return(f'← Zu den Szenen von „{name}“',f'Kapitel / {name}')
+                ed.click('#toSceneOverview');assert cmd('/url')==source
             print('PASS: shared location, shared and standalone scenes, empty list creation, editing, search/filter/sort and both return paths.')
 
 

@@ -1,6 +1,6 @@
 {
   "overview": "Scenes overview",
-  "toChapterScenes": "← Back to chapter scenes",
+  "toChapterScenes": "← Back to scenes in “{name}”",
   "paths": "Paths & entrances",
   "actions": "Actions & transitions",
   "keepAction": "Keep current action",

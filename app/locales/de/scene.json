@@ -1,6 +1,6 @@
 {
   "overview": "Szenenübersicht",
-  "toChapterScenes": "← Zur Szenenliste des Kapitels",
+  "toChapterScenes": "← Zu den Szenen von „{name}“",
   "paths": "Wege & Eingänge",
   "actions": "Aktionen & Übergänge",
   "keepAction": "Aktuelle Aktion beibehalten",
