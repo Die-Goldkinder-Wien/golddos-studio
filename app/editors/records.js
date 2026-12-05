@@ -39,9 +39,10 @@ export function visits(book, scenes, ctl, entity) {
 export function targetFor(book,ref) {
   const kind=book.get(ref).kind;
   if(kind==='scene')return {chapter:book.chaptersOf(ref)[0],scene:ref};
-  const view={chapter:'chapters', profile:'chapters', location:'places', entity:book.get(ref).category==='character'?'figures':'objects',
+  if(kind==='profile')return {view:'chapters',ref:book.get(ref).chapter,detail:'profiles',profile:ref};
+  const view={chapter:'chapters', location:'places', entity:book.get(ref).category==='character'?'figures':'objects',
     item:'objects',speaker:'dialogues',dialogue:'dialogues',event:'interactions',puzzle:'interactions',view:'interactions',animation:'clips'}[kind];
-  return view?{view,ref:kind==='profile'?book.get(ref).chapter:ref}:null;
+  return view?{view,ref}:null;
 }
 
 export function usage(body,book,ref,ctl) {

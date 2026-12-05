@@ -68,6 +68,11 @@
           <button type="button" data-section="media"><svg aria-hidden="true"><use href="#i-media"/></svg><span data-t="chapters.mediaList"></span></button>
         </div>
       </nav>
+      <nav id="sideProfile" hidden data-t-aria-label="chapters.startSetup">
+        <div class="side-options chapter-return"><button type="button" id="toProfiles" data-t="chapters.toProfiles"></button></div>
+        <div class="side-options" id="profileSections"></div>
+        <div class="side-options chapter-tools"><button type="button" id="testProfile"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-t="chapters.testFromHere"></span></button></div>
+      </nav>
       <section id="sideStory" hidden><div class="side-heading"><h2 id="storySection" data-t="shell.library"></h2></div><div id="storyKinds" class="kind-picker"></div><div id="storyList" class="side-options"></div></section>
       <section id="sideMedia" hidden><div class="side-heading"><h2 data-t="shell.collection"></h2></div><div id="mediaTypes" class="side-options"></div><button id="mediaClips" data-t="editors.clips"></button></section>
       <section id="sideTexts" hidden><div class="side-heading"><h2 data-t="shell.gameLanguages"></h2></div><div id="textLanguages" class="side-options"></div></section>
@@ -77,7 +82,7 @@
   </aside>
   <main id="workspace" tabindex="-1">
     <button id="backContext" class="context-back" hidden></button>
-    <header class="workspace-head"><div class="head-titles"><p class="crumb" id="breadcrumb" hidden></p><h1 id="pageTitle" data-t="shell.startPage"></h1></div>
+    <header class="workspace-head"><div class="head-titles"><p class="crumb" id="breadcrumb" hidden></p><h1 id="pageTitle" data-t="shell.startPage"></h1><p id="regularProfileHint" class="subtle" hidden data-t="chapters.regularEntry"></p></div>
       <div class="actions"><button id="newStoryItem" class="primary" hidden></button><button id="launch" class="primary" hidden disabled><svg><use href="#i-play"/></svg><span data-t="scene.play"></span></button>
       <button id="toggleInspector" hidden aria-controls="inspector" aria-expanded="false" data-t-aria-label="shell.inspectorHint" data-t-title="shell.inspectorHint"><svg><use href="#i-panel"/></svg></button></div></header>
     <p id="message" class="notice" role="status"></p>

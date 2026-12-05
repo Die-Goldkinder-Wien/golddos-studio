@@ -17,14 +17,7 @@ export function drawChapterSection(body,book,ref,page,ctl) {
   const link=(key,target)=>action(t(key),()=>ctl.visit(target));
   const empty=key=>body.append(node('p',t(key),'subtle'));
   body.replaceChildren();
-  if(page==='profiles'){
-    body.append(button('chapters.addSetup','profile'));
-    for(const p of ch.profiles){
-      const item=row(book.name(p),[book.name(book.get(p).scene),
-        p===ch.entryProfile?t('chapters.regularEntry'):''].filter(Boolean).join(' · '),[button('chapters.startSetup','profile',p)]);
-      item.dataset.profile=p;body.append(item);
-    }
-  }else if(page==='inventory'||page==='puzzles'){
+  if(page==='inventory'||page==='puzzles'){
     if(!props[page])return empty('editors.unsupported');
     const items=page==='inventory',view=items?'objects':'interactions',kind=items?'item':'puzzle';
     const entries=items?Object.entries(ch.inventory?.slots??{}):(ch.puzzles??[]).map(id=>['',id]);

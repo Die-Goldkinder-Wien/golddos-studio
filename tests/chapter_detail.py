@@ -108,6 +108,12 @@ def main():
                     ed.click('#toChapterOverview');assert titles['pl'] in text('#chapterRows')
                     ed.chapter(ref);cmd('/refresh',{});ed.idle()
                     assert js(cmd,"return !document.querySelector('[name=playerAccessible]').checked && Object.fromEntries([...document.querySelectorAll('#chapterDetail input[lang]')].map(e=>[e.lang,e.value]))")=={t:titles[t] for t in tags}
+                    if legacy:
+                        ed.section('profiles');ed.click('[data-profile="profile:morning"] .chapter-link')
+                        assert js(cmd,"return [...document.querySelectorAll('#profileSections button')].map(b=>b.dataset.profileTab)")==['entry','flags']
+                        assert not js(cmd,"return !!document.querySelector('#chapterDetail [name=entry]')")
+                        ed.click('[data-profile-tab=flags]');ed.detail_fields(**{'flag.arrival-title':'false'});ed.click('#save')
+                        assert doc('profile:morning')=={'kind':'profile','id':'morning','chapter':ref,'scene':'scene:morning','flags':{'arrival-title':False}}
                     if not multi:continue
 
                     ed.section('scenes');assert 'Promenada' in text('#chapterDetail') and 'Port' in text('#chapterDetail') and 'Hof' not in text('#chapterDetail')
@@ -126,10 +132,10 @@ def main():
                     assert doc(ref)['flags']['laterne'] and 'laterne' not in doc('chapter:intro')['flags']
                     ed.section('goals');ed.button('Ziele & Abschluss bearbeiten');ed.fields(nextChapter='chapter:intro');ed.save()
                     assert doc(ref)['completion']['nextChapter']=='chapter:intro'
-                    ed.section('profiles');assert 'Regulärer Kapiteleinstieg' in text('#chapterDetail')
-                    ed.button('Startsituation bearbeiten');ed.fields(mainEntry='yes');ed.save()
+                    ed.section('profiles');assert 'Regulärer Kapitelstart' in text('#chapterDetail')
+                    ed.regular('profile:walk')
                     assert (doc(ref)['entryProfile'],doc(ref)['entryScene'])==('profile:walk','scene:walk')
-                    ed.click('[data-profile="profile:dock"] button');ed.fields(mainEntry='yes');ed.save()
+                    ed.regular('profile:dock')
                     assert (doc(ref)['entryProfile'],doc(ref)['entryScene'])==('profile:dock','scene:dock')
                     ed.section('media');assets=text('#chapterDetail');assert 'asset:water' in assets and 'asset:room' not in assets and 'asset:actor' not in assets
                     # The unrelated scene editor and first listed test profile both point elsewhere.

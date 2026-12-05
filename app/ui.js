@@ -17,7 +17,7 @@ let folder = '', draft = null, busy = false, bench, routes, task='';
 const undo=[],redo=[];
 let lastInput=null,lastTime=0,editOwner=null;
 const clearEdits=()=>{undo.length=redo.length=0;lastInput=editOwner=null;};
-const chapterDraft=()=>bench?.view==='chapters'?bench.chapters.settings:null;
+const chapterDraft=()=>bench?.view==='chapters'?bench.chapters.localDraft:null;
 const activeDraft=()=>chapterDraft()??draft;
 const authoring = new Authoring();
 const preview = new Preview(() => render());
@@ -102,8 +102,10 @@ async function run(action,description=t('shell.wait'),{keepNotice=false}={}) {
   render();
   try { await action(); }
   catch (error) {
+    const issue=chapterDraft()?.dirty&&error.report?.diagnostics?.find(d=>d.severity==='error');
     const message=()=>error.code==='CONFLICT'?t('shell.conflict'):
       error.code==='EXPORT_EXISTS'?t('export.exists'):
+      issue?t('story.rejected',{detail:diagnosticText(issue)}):
       error.report?t('shell.validationFailed'):errorText(error);
     $('message').dataset.tone='error';present($('message'),message);
     if($('exportDialog').open)present($('exportResult'),message);
@@ -211,8 +213,8 @@ $('save').onclick = () => {
   const chapter=chapterDraft();
   if(chapter?.dirty){
     run(async()=>{
-      await chapter.save();
-      await bench.story.changed({view:'chapters',ref:chapter.ref});
+      const route=bench.route(),saved=await chapter.save();
+      await bench.story.changed({...route,...saved},false);
       present($('message'),()=>t('story.saved'));
     },t('shell.saving'));return;
   }
@@ -282,6 +284,13 @@ const previewAction = action => run(async () => {
 });
 $('launch').onclick = () => previewAction(() => preview.open(authoring.info, ctx()));
 $('testChapter').onclick=()=>previewAction(()=>preview.open(authoring.info,bench.chapters.entry));
+const testProfile=(chapter,profile)=>previewAction(()=>{
+  // Resolve the exact registered profile against the revision we are about to
+  // open, independently of any form draft or selection in the scene editor.
+  const project=authoring.info,context=project.contexts.find(c=>c.chapter===chapter&&c.profile===profile);
+  if(!context)throw problem('story.rescan');
+  return preview.open(project,{chapter,profile,scene:context.scene});
+});
 $('attachPreview').onclick=()=>previewAction(async()=>{preview.pair($('previewSession').value.trim());return preview.connect(authoring.info);});
 $('enter').onclick = () => previewAction(() => preview.change('selectContext', authoring.info.savedRevision, ctx()));
 $('refreshPreview').onclick = () => previewAction(() => preview.change('refresh', authoring.info.savedRevision));
@@ -299,14 +308,15 @@ setInterval(async () => {
 window.addEventListener('pagehide', () => preview.close(), { once: true });
 bench=new Workbench({
   run,open:openFile,draft:()=>draft,edit:editText,production,files,navigated:push=>routes?.record(push),
+  testProfile,
   clean:()=>{
     if(activeDraft()?.dirty||draft?.external||$('importFile').files.length||production.noteDirty)
       throw problem('shell.resolveDraft');
     if(!authoring.info?.savedRevision||authoring.info.readOnly)throw problem('shell.notEditable');
   },
-  storyChanged:async target=>{
+  storyChanged:async (target,push=true)=>{
     if(draft)draft.observe(await api('document',draft.base.path));
-    clearEdits();await inspectProject();if(await bench.followStory(target))routes.record();await notifySaved();
+    clearEdits();await inspectProject();if(await bench.followStory(target))routes.record(push);await notifySaved();
   }
 });
 routes=new WorkspaceHistory(bench,run,()=>busy);
@@ -322,6 +332,7 @@ onMenuChoice($('uiLanguage'),button=>{
 reviewPanel({run,refresh:async()=>{if(draft&&!draft.dirty){try{draft=new Draft(await api('document',draft.base.path));}catch{draft=null;}clearEdits();}await inspectProject();await browse(folder);await notifySaved();},project:()=>authoring.info,draft:()=>draft});
 window.addEventListener('studio-diagnostic',event=>run(async()=>{
   const {file,pointer}=event.detail;
+  if(bench.view==='chapters'&&!bench.chapters.canLeave({view:'tools'}))return;
   if(bench.view==='media'&&!production.leaveFile())return;
   if(draft?.base.path!==file&&!await openFile(file))return;
   bench.showTool('filesTool');routes.record();render();if(!pointer)return;

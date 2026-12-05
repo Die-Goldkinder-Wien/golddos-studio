@@ -81,6 +81,16 @@ class Editor:
     def section(self, key):
         self.click(f'#sideChapter [data-section="{key}"]')
 
+    def regular(self, ref):
+        self.click(f'#chapterDetail [data-profile="{ref}"] input[type=radio]')
+        self.click('#save')
+
+    def detail_fields(self, **values):
+        js(self.cmd, """for(const [k,v] of Object.entries(arguments[0])){
+            const el=document.querySelector('#chapterDetail [name="'+k+'"]');
+            el.value=v;el.dispatchEvent(new Event(el.matches('select')?'change':'input',{bubbles:true}));
+        }""", values)
+
     def fields(self, **values):
         js(self.cmd, """for(const [k,v] of Object.entries(arguments[0])){
             const el=document.querySelector('#storyFields [name="'+k+'"]');
@@ -150,9 +160,11 @@ def main():
             assert set(doc('chapter:intro')['scenes'])=={'scene:morning',scene}
             assert 'Auch in:' in js(cmd,"return document.querySelector('#chapterDetail').innerText")
             old_start=doc('chapter:intro')['entryProfile']
-            ed.section('profiles');ed.button('Startsituation hinzufügen');ed.fields(name='Zweiter Einstieg',startScene=scene,mainEntry='yes');ed.save()
+            ed.section('profiles');ed.button('Startsituation anlegen');ed.detail_fields(profileName='Zweiter Einstieg',startScene=scene);ed.click('#save')
+            assert doc('chapter:intro')['entryProfile']==old_start
+            ed.click('#toProfiles');ed.regular(doc('chapter:intro')['profiles'][-1])
             assert doc(doc('chapter:intro')['entryProfile'])['scene']==scene
-            ed.click(f'[data-profile="{old_start}"] button');ed.fields(mainEntry='yes');ed.save()
+            ed.regular(old_start)
             assert doc('chapter:intro')['entryProfile']==old_start
             ed.section('scenes');ed.click(f'tr[data-scene="{scene}"] td:last-child button');ed.save()
             assert doc('chapter:intro')['scenes']==['scene:morning'] and doc(chapter)['scenes']==[scene]

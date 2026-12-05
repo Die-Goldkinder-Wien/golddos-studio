@@ -1,5 +1,5 @@
 import {t,problem} from '../i18n.js';
-import {input,select,choices,words,optional} from '../story/form.js';
+import {select,choices,words,optional} from '../story/form.js';
 import {slug,unique} from '../story/change-set.js';
 import {repeat} from './records.js';
 import {conditionField} from './calls.js';
@@ -29,40 +29,6 @@ export function objectivesForm(host,book,ref) {
       if(next.value)d.completion.nextChapter=next.value;else delete d.completion.nextChapter;
     }
     return {view:'chapters',ref,detail:'goals'};
-  };
-}
-
-export function profileForm(host,book,chapterRef,ref) {
-  const chapter=book.get(chapterRef),p=ref&&book.get(ref);
-  const name=input(host,'name',t('common.name'),ref?book.name(ref):'');
-  const scene=select(host,'startScene',t('story.entryScene'),choices(book,chapter.scenes),p?.scene??chapter.entryScene);
-  const schema=book.schema.$defs.profile.properties;
-  const entry=schema.entry&&select(host,'entry',t('rules.param-entry'),[]);
-  if(entry){
-    const sync=()=>entry.replaceChildren(new Option(t('objects.default'),''),...Object.keys(book.get(scene.value).entries??{}).map(k=>new Option(k,k)));
-    scene.onchange=sync;sync();entry.value=p?.entry??'';
-  }
-  const flags=Object.keys(chapter.flags??{}).map(k=>[k,select(host,`flag.${k}`,k,[
-    ['',t('objects.default')],['true',t('chapters.on')],['false',t('chapters.off')]
-  ],p?.flags?.[k]==null?'':String(p.flags[k]))]);
-  const start=select(host,'mainEntry',t('chapters.mainEntry'),[['no',t('common.no')],['yes',t('common.yes')]],chapter.entryProfile===ref?'yes':'no');
-  start.disabled=chapter.entryProfile===ref;
-  const slots=Object.entries(chapter.inventory?.slots??{}).map(([k,v])=>[k,`${book.name(v)} · ${k}`]);
-  const items=schema.items&&slots.length&&repeat(optional(host,t('chapters.startItems')),p?.items??[],(el,old)=>{
-    const slot=select(el,'slot',t('rules.param-slot'),slots,old?.slot);
-    const owner=select(el,'owner',t('rules.param-owner'),[['',t('objects.default')],...Object.keys(chapter.inventory.owners).map(k=>[k,k])],old?.owner??'');
-    const count=input(el,'count',t('rules.param-count'),old?.count??1,{type:'number'});count.min=1;count.step=1;
-    return ()=>({slot:slot.value,...(owner.value&&{owner:owner.value}),count:count.valueAsNumber});
-  },t('chapters.addItem'));
-  return tx=>{
-    const id=ref??tx.create('profile',name.value,{chapter:chapterRef,flags:{}}),d=tx.update(id),ch=tx.update(chapterRef);
-    if(!ref)ch.profiles.push(id);
-    tx.alias(id,name.value);d.scene=scene.value;
-    if(entry){if(entry.value)d.entry=entry.value;else delete d.entry;}
-    for(const [k,f] of flags){if(f.value)d.flags[k]=f.value==='true';else delete d.flags[k];}
-    if(items){const list=items();if(list.length)d.items=list;else delete d.items;}
-    if(start.value==='yes'){ch.entryProfile=id;ch.entryScene=d.scene;}
-    return {view:'chapters',ref:chapterRef,detail:'profiles'};
   };
 }
 

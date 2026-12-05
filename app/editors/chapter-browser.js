@@ -4,21 +4,25 @@ import {action} from '../story/form.js';
 import {ChapterSettings} from './chapter-settings.js';
 import {sections,drawChapterSection} from './chapter-sections.js';
 import {drawChapterScenes} from './chapter-scenes.js';
+import {ChapterProfiles} from './chapter-profiles.js';
+import {NEW_PROFILE} from '../story/profile-draft.js';
 
 // Order and starting chapter belong to the same game document. Bind both pages
 // to Studio's normal file draft so Save, Undo and conflict checks stay shared.
 export class ChapterBrowser {
-  constructor({story,draft,edit,open,closeFile,navigate}) {
-    Object.assign(this,{story,draft,edit,open,closeFile,navigate});
+  constructor({story,draft,edit,open,closeFile,navigate,test}) {
+    Object.assign(this,{story,draft,edit,open,closeFile,navigate,test});
     for (const button of $('sideChapters').querySelectorAll('[data-chapter-page]')) {
-      button.onclick=()=>navigate(null,button.dataset.chapterPage);
+      button.onclick=()=>navigate({detail:button.dataset.chapterPage});
     }
-    $('toChapterOverview').onclick=()=>navigate(null,'overview');
+    $('toChapterOverview').onclick=()=>navigate({});
+    this.openProfile=(profile,tab)=>navigate({ref:this.ref,detail:'profiles',profile,tab});
+    $('toProfiles').onclick=()=>this.openProfile();
     for(const [section,key] of Object.entries(sections)){
-      const b=action(()=>t(key),()=>navigate(this.ref,section));
+      const b=action(()=>t(key),()=>navigate({ref:this.ref,detail:section}));
       b.dataset.section=section;$('chapterSections').append(b);
     }
-    $('sideChapter').querySelector('[data-section=media]').onclick=()=>navigate(this.ref,'media');
+    $('sideChapter').querySelector('[data-section=media]').onclick=()=>navigate({ref:this.ref,detail:'media'});
     $('createChapter').onclick=()=>story.command('chapter');
     $('startChapter').onchange=event=>{
       const ref=event.target.value;
@@ -30,7 +34,7 @@ export class ChapterBrowser {
     };
   }
 
-  async enter(ref, page, expandedScene) {
+  async enter({ref,detail:page,scene,profile,tab},reuse=true) {
     const book=await this.story.ready();
     const file=book.manifest.definitions[book.manifest.entryGame];
     ref=book.game.chapters.includes(ref)?ref:null;
@@ -41,15 +45,35 @@ export class ChapterBrowser {
     this.book=book;this.file=file;
     this.ref=ref;
     this.page=ref?(Object.hasOwn(sections,page)||page==='media'?page:'settings'):page==='settings'?'settings':'overview';
-    this.expandedScene=this.page==='scenes'&&book.get(ref).scenes.includes(expandedScene)?expandedScene:undefined;
+    this.expandedScene=this.page==='scenes'&&book.get(ref).scenes.includes(scene)?scene:undefined;
     if(ref&&this.page==='settings'){
-      if(this.settings?.ref!==ref||(this.settings.book!==book&&!this.settings.dirty))this.settings=new ChapterSettings(book,ref);
+      if(!reuse||this.settings?.ref!==ref||(this.settings.book!==book&&!this.settings.dirty))this.settings=new ChapterSettings(book,ref);
     }else this.settings=null;
+    if(this.page==='profiles'){
+      if(profile!==NEW_PROFILE&&!(book.get(ref).profiles.includes(profile)&&book.get(profile).chapter===ref))profile=undefined;
+      const current=this.profiles;
+      if(!reuse||current?.ref!==ref||current.profile!==profile||(current.book!==book&&!current.draft.dirty)){
+        this.profiles=new ChapterProfiles(book,ref,profile,{edit:this.edit,navigate:this.openProfile,test:this.test});
+      }
+      this.profiles.tab=profile?(this.profiles.supported.includes(tab)?tab:'entry'):undefined;
+    }else this.profiles=null;
     this.draw(true);
     return true;
   }
 
+  get localDraft(){return this.profiles?.draft??this.settings;}
+  route() {
+    return {view:'chapters',ref:this.ref||undefined,detail:this.page===(this.ref?'settings':'overview')?undefined:this.page,
+      scene:this.expandedScene,profile:this.profiles?.profile,tab:this.profiles?.tab};
+  }
+  canLeave({view,ref,detail='settings',profile}) {
+    // Tabs are addresses within one draft. Leaving the chapter or changing the
+    // profile (including overview ↔ detail) is the discard boundary.
+    return !this.localDraft?.dirty || (view==='chapters'&&ref===this.ref&&detail===this.page&&profile===this.profiles?.profile) ||
+      window.confirm(t('shell.discardDraft',{path:this.profiles?.profile?this.heading:this.book.name(this.ref)}));
+  }
   get heading() {
+    if(this.profiles)return this.profiles.title;
     return this.ref?t(sections[this.page]??'chapters.mediaList'):t(this.page==='settings'?'chapters.globalSettings':'shell.chapterOverview');
   }
   focusExpanded() {
@@ -109,11 +133,13 @@ export class ChapterBrowser {
         for(const b of $('sideChapter').querySelectorAll('[data-section]'))
           b.setAttribute('aria-current',String(b.dataset.section===this.page));
         if(this.settings)this.settings.mount($('chapterDetail'),this.edit);
+        else if(this.profiles)this.profiles.mount($('chapterDetail'));
         else if(this.page==='scenes')drawChapterScenes($('chapterDetail'),this.book,this.ref,this.story,this.expandedScene,scene=>{
           this.expandedScene=scene||undefined;this.story.navigated(false);
         });
         else drawChapterSection($('chapterDetail'),this.book,this.ref,this.page,this.story);
-      }else if(this.settings)this.settings.sync();
+      }else if(this.profiles)this.profiles.sync();
+      else if(this.settings)this.settings.sync();
       return;
     }
     const d=this.draft();
@@ -144,7 +170,7 @@ export class ChapterBrowser {
           button.disabled=locked || i+step<0 || i+step>=game.chapters.length;controls.append(button);
         }
         order.append(controls);
-        const title=node('td');title.append(action(name,()=>this.navigate(ref),'chapter-link'));
+        const title=node('td');title.append(action(name,()=>this.navigate({ref}),'chapter-link'));
         tr.append(order,title,node('td',this.book.get(ref).scenes.length));
         return tr;
       }));

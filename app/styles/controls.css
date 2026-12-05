@@ -45,15 +45,15 @@ button:disabled, button.primary:disabled {
 }
 
 label { display: grid; gap: 4px; min-width: 0; font-size: .8125rem; font-weight: 700; }
-input:not([type="checkbox"]), textarea, select {
+input:not([type="checkbox"],[type="radio"]), textarea, select {
   min-width: 0; max-width: 100%; width: 100%; min-height: var(--gd-control);
   padding: 8px 12px; font-size: .9375rem; font-weight: 400;
   color: var(--gd-text); background: var(--gd-field); border: 1px solid var(--gd-control-border);
 }
 input::placeholder, textarea::placeholder { color: var(--gd-muted); opacity: 1; }
 input:focus, textarea:focus, select:focus { border-color: var(--gd-gold-deep); }
-input[type="checkbox"], input[type="range"] { accent-color: var(--gd-gold); }
-input[type="checkbox"] { width: 18px; height: 18px; flex: none; }
+input:is([type="checkbox"],[type="radio"],[type="range"]) { accent-color: var(--gd-gold); }
+input:is([type="checkbox"],[type="radio"]) { width: 18px; height: 18px; flex: none; }
 input[type="file"] { padding: 4px; font-size: .8125rem; }
 input::file-selector-button {
   min-height: 32px; border: 1px solid var(--gd-control-border); border-radius: 0;

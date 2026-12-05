@@ -88,6 +88,10 @@ Ein Klick auf einen Kapiteltitel öffnet seine **Einstellungen**. Hier bearbeite
 
 Unter **Kapitel → Szenen** öffnet der Titel die Szene in diesem Kapitel. **Startszene** kennzeichnet die Szene der regulären Startsituation; **Auch in: …** nennt weitere Kapitel, die dieselbe Szene verwenden. Der Pfeil zeigt ihre ausgehenden Übergänge. **Zum Auslöser** öffnet den konkreten Übergang im zuständigen Editor. Über **← Zurück zu …** kommst du zur aufgeklappten Zeile zurück.
 
+Unter **Kapitel → Startsituationen** wählst du den **regulären Kapitelstart** und speicherst oben. Ein Klick auf einen Profilnamen oder **Startsituation anlegen** öffnet den **Einstieg**. Je nach Projektschema kannst du auch **Startinventar**, **Schalterwerte** und **Mitgegebene Ziele** bearbeiten. Die Bereiche teilen sich einen Entwurf: Einmal **Speichern** sichert alle Änderungen. Mitgegebene Ziele sind Voraussetzungen für den Testlauf; als erspielt zählen sie erst durch eine Handlung im Spiel.
+
+Mit **Ab hier testen** startest du genau die gespeicherte Startsituation – aus ihrer Tabellenzeile oder der Einzelansicht. So kannst du dieselbe Szene einmal mit und einmal ohne Schlüssel spielen. **← Zu den Startsituationen** führt aus jedem Bereich zur Profilliste dieses Kapitels zurück.
+
 Spieltitel, Anzeige und Speicherplätze liegen unter **Projekt → Spieleinstellungen**. Welche Bausteine angelegt werden können, richtet sich nach der gewählten GoldDOS-Version.
 
 1. **Szenen:** Öffne **Editor → Szenen** und wähle unter **Aktuelle Szene** den gewünschten Besuch. Wähle eine Figur im Bild oder links in der Liste. Rechts erscheinen ihre Position und ihre Medien. Ziehe die Figur im Bild oder ändere die Koordinaten. Die Szenenfläche ist ein statisches Layout mit Kulisse und Grundbildern; Bewegung, Spielregeln und Interaktionen siehst du über **Szene spielen**.
@@ -144,6 +148,7 @@ python3 tests/story.py  # benötigt eine Engine mit Schema 1.9
 python3 tests/chapter_overview.py  # Kapitel umordnen, Startkapitel wählen, speichern und neu laden
 python3 tests/chapter_detail.py  # Zweites Kapitel, Sprachen, Facheditoren und regulärer Testlauf
 python3 tests/chapter_scenes.py  # Startsituationen, Zuordnungen und Rückweg zu den Übergängen
+python3 tests/chapter_profiles.py  # Profilentwurf, regulärer Einstieg und Engine-Vorschau mit/ohne Schlüssel
 python3 tests/navigation.py  # Browser-Zurück/Vorwärts, Direktadressen und Entwurfsschutz
 python3 tests/languages.py  # Studio-Sprache wechseln, Spieltext-Entwurf behalten (Schema 1.9)
 python3 tests/handbook.py   # Lesewege, Sprachwechsel, Studio-Links und offener Entwurf

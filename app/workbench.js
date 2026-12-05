@@ -9,7 +9,7 @@ import {ChapterBrowser} from './editors/chapter-browser.js';
 
 const panes={home:['homePage'],chapters:['chapterPage'],scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPage','sideMedia','mediaInspector'],texts:['textPage','sideTexts'],tools:['toolsPage','sideTools']};
 export class Workbench {
-  constructor({run,open,draft,edit,production,storyChanged,clean,navigated,files}) {
+  constructor({run,open,draft,edit,production,storyChanged,clean,navigated,files,testProfile}) {
     Object.assign(this,{run,open,draft,production,navigated,files,view:'home',tool:'filesTool'});
     // Reserve the toolbar's actual height, including its second row on tablets.
     new ResizeObserver(([entry])=>{
@@ -33,7 +33,8 @@ export class Workbench {
           entity:placed?.entity, character:placed?.character, encounter:placed?.encounter};
       }
     });
-    this.chapters=new ChapterBrowser({story:this.story,draft,edit,open,closeFile:files.close,navigate:(ref,detail)=>this.navigate({view:'chapters',ref,detail})});
+    this.chapters=new ChapterBrowser({story:this.story,draft,edit,open,closeFile:files.close,
+      navigate:target=>this.navigate({view:'chapters',...target}),test:testProfile});
     mountPicker(view=>this.navigate({view},'menu'));
     document.querySelector('.topbar .brand').onclick=event=>{
       if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -66,8 +67,7 @@ export class Workbench {
   reveal(){this.expanded=true;this.layout();this.scrollInspector();}
   route() {
     const view=this.view;
-    if(view==='chapters')return {view,ref:this.chapters.ref||undefined,
-      detail:this.chapters.page===(this.chapters.ref?'settings':'overview')?undefined:this.chapters.page,scene:this.chapters.expandedScene};
+    if(view==='chapters')return this.chapters.route();
     if(view==='scenes')return {view,chapter:this.chapter?.chapter,scene:this.entry?.scene,object:this.board.selection||undefined};
     if(view==='texts')return {view,language:this.language};
     if(view==='media')return {view,ref:this.production.current()?.id,kind:$('assetType').value||undefined};
@@ -115,7 +115,9 @@ export class Workbench {
     for(const [view,ids] of Object.entries(panes))for(const id of ids)$(id).hidden=view!==this.view;
     const home=this.view==='home',library=isStoryView(this.view),tools=this.view==='tools';
     const local=this.view==='chapters'&&!!this.chapters.ref;
-    $('sideChapter').hidden=!local;$('sideChapters').hidden=this.view!=='chapters'||local;
+    const profile=local&&this.chapters.profiles?.profile;
+    $('sideProfile').hidden=!profile;$('regularProfileHint').hidden=!profile||!this.chapters.profiles.regular;
+    $('sideChapter').hidden=!local||!!profile;$('sideChapters').hidden=this.view!=='chapters'||local;
     const hasInspector=['media','scenes'].includes(this.view),expanded=this.expanded&&hasInspector;
     $('sideStory').hidden=$('storyPage').hidden=$('newStoryItem').hidden=!library;
     $('appframe').classList.toggle('no-inspector',!expanded);$('appframe').classList.toggle('tools',tools);
@@ -147,11 +149,7 @@ export class Workbench {
   async followStory(target,restoring=false) {
     const {view='scenes',ref,detail,kind,chapter,scene,object,language}=target;
     if(!this.info)return false;
-    if(this.view==='chapters'&&this.chapters.settings?.dirty&&
-        !(view==='chapters'&&ref===this.chapters.ref&&(!detail||detail==='settings'))){
-      if(!window.confirm(t('shell.discardDraft',{path:this.chapters.book.name(this.chapters.ref)})))return false;
-      this.chapters.settings.text=this.chapters.settings.base.text;
-    }
+    if(this.view==='chapters'&&!this.chapters.canLeave(target))return false;
     if(view==='tools'||(view==='home'&&!this.info.savedRevision)){
       if(this.view==='media'&&!this.production.leaveFile())return false;
       const tool=[...$('sideTools').querySelectorAll('button')].some(b=>b.dataset.tool===target.tool)?target.tool:
@@ -172,7 +170,7 @@ export class Workbench {
       return this.selectLanguage(Object.hasOwn(this.info.candidate.manifest.locales.files,language)?language:this.language);
     }else if(view==='chapters'){
       const sameList=!restoring&&old===view&&ref===this.chapters.ref&&detail==='scenes'&&this.chapters.page===detail;
-      if(!await this.chapters.enter(ref,detail,scene??(sameList?this.chapters.expandedScene:undefined)))return false;
+      if(!await this.chapters.enter({...target,scene:scene??(sameList?this.chapters.expandedScene:undefined)},old===view))return false;
     }else if(isStoryView(view)){
       await this.story.enter(view,ref,detail,kind);
       this.scopeChapter=this.story.book.game.chapters.includes(chapter)?chapter:undefined;
@@ -248,14 +246,14 @@ export class Workbench {
       if(!this.draft()||first||(!this.draft().dirty&&this.draft().base.path!==file))await this.open(file);
       this.syncProfile();this.board.show(info,this.entry,file);
     }
-    else if(this.view==='chapters') await this.chapters.enter(this.chapters.ref,this.chapters.page,this.chapters.expandedScene);
+    else if(this.view==='chapters') await this.chapters.enter(this.chapters.route());
     else if(isStoryView(this.view)) await this.story.enter(this.view,undefined,this.story.detail);
     else if(this.view==='texts')await this.linkTexts();
     this.layout();
   }
   render(busy){
     updatePicker(this.info,busy,this.entry,this.language);
-    $('chapterPage').inert=$('sideChapters').inert=$('sideChapter').inert=busy;
+    $('chapterPage').inert=$('sideChapters').inert=$('sideChapter').inert=$('sideProfile').inert=busy;
     if(this.view==='chapters')this.chapters.draw();
     $('mediaClips').disabled=busy||!this.info?.savedRevision||this.info.readOnly;
     $('scenePicker').disabled=busy;

@@ -74,8 +74,7 @@ def main():
             status=js(cmd,"return [...document.querySelectorAll('#chapterDetail tr[data-scene]')].map(tr=>[tr.dataset.scene,!!tr.querySelector('.start-scene'),tr.cells[2].querySelector('button').disabled])")
             assert [r[0] for r in status if r[1]]==[ch['entryScene']] and all(r[1]==r[2] for r in status)
         def choose(profile):
-            ed.section('profiles');ed.click(f'[data-profile="profile:{profile}"] button')
-            ed.fields(mainEntry='yes');ed.save();ed.section('scenes')
+            ed.section('profiles');ed.regular('profile:'+profile);ed.section('scenes')
         with workspace(root,tmp,logs) as url:
             cmd('/url',{'url':url});ed.idle();ed.editor('chapters')
             assert js(cmd,"return !document.querySelector('#chapterOverview').hidden"),js(cmd,"return document.querySelector('#validation').textContent")
