@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GoldDOS Studio</title><link rel="stylesheet" href="./styles/brand.css">
-  <script type="module" src="./theme.js"></script>
+  <script type="module" src="./preferences.js"></script>
 </head>
 <body>
   <main class="studio-sheet">
@@ -11,8 +11,11 @@
     <h1 data-t="server.setupTitle"></h1>
     <p class="setup-problem"><!-- setup-error --></p>
     <p data-t="server.setupHint"></p>
-    <footer><nav data-t-aria-label="common.enterLanguage"><a lang="de" href="?ui=de">Deutsch</a> / <a lang="en" href="?ui=en">English</a></nav>
-      <!-- theme-picker -->
+    <footer>
+      <form class="preferences" id="setupPreferences" action="./" method="get">
+        <!-- preferences -->
+        <noscript><button type="submit" data-t="common.save"></button></noscript>
+      </form>
     </footer>
   </main>
 </body></html>

@@ -30,10 +30,8 @@ async function updateProject(info) {
 
 function render() {
   $('appframe').setAttribute('aria-busy',String(busy));
-  for (const button of $('uiLanguages').children) {
-    button.disabled=busy;
-    button.setAttribute('aria-pressed',String(button.dataset.uiLanguage===uiLanguage));
-  }
+  $('uiLanguage').disabled=busy;
+  if (!busy) $('uiLanguage').value=uiLanguage;
   $('path').textContent = draft?.base.path ?? t('common.noFile');
   const project = authoring.info;
   const file=!!$('importFile').files.length,mediaPending=file||production.noteDirty;
@@ -274,8 +272,8 @@ bench=new Workbench({
     clearEdits();await inspectProject();await bench.followStory(target);await notifySaved();
   }
 });
-$('uiLanguages').onclick = event => {
-  const language=event.target.dataset.uiLanguage;
+$('uiLanguage').onchange = event => {
+  const language=event.target.value;
   if (!language || language===uiLanguage) return;
   run(async () => {
     try { await setUiLanguage(language); }

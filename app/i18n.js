@@ -1,8 +1,8 @@
 // Presentation only. PHP renders the initial shell and serves one catalogue per language.
-export let uiLanguage = document.documentElement.lang === 'en' ? 'en' : 'de';
+export let uiLanguage = document.documentElement.lang;
 
 async function load(language) {
-  const response = await fetch(new URL(`./locales/${language}.json`, import.meta.url));
+  const response = await fetch(new URL(`./locales/${encodeURIComponent(language)}.json`, import.meta.url));
   if (!response.ok) throw Error(`Studio: ${response.status} (${language})`);
   return response.json();
 }
@@ -38,7 +38,7 @@ for (const el of document.querySelectorAll('[data-t]')) {
 }
 
 export async function setUiLanguage(language) {
-  if (!['de','en'].includes(language) || language === uiLanguage) return;
+  if (language === uiLanguage) return;
   catalogue = await load(language);
   uiLanguage = document.documentElement.lang = language;
   const path = new URL('.', import.meta.url).pathname;

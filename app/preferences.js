@@ -10,3 +10,7 @@ if (picker) {
     catch { /* The theme is still active in this tab when cookies are blocked. */ }
   };
 }
+
+// Setup errors are rendered by PHP. The editor switches language in place in ui.js.
+const setup = document.getElementById('setupPreferences');
+if (setup) setup.elements.ui.onchange = () => setup.requestSubmit();

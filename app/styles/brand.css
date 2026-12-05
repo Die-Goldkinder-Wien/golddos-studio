@@ -58,15 +58,27 @@ html[data-theme] body { margin: 0; font: 0.9375rem/1.6 var(--gd-font); }
 .brand .on-dark { display: var(--dark-logo); }
 .brand .on-light { display: var(--light-logo); }
 
-.theme-picker {
-  display: inline-flex; align-items: center; gap: 8px; margin: 0;
-  color: var(--gd-muted); font: 0.75rem/1.4 var(--gd-mono);
+/* One treatment for menu triggers, including the two native preference selects. */
+.menus summary, .menu-select select {
+  box-sizing: border-box; min-height: var(--gd-control); padding: 4px 8px;
+  border: 0; border-radius: 0; background: transparent; color: inherit;
+  font: .875rem/1.6 var(--gd-font); cursor: pointer;
 }
-.theme-picker select {
-  box-sizing: border-box; width: auto; min-height: var(--gd-control); padding: 4px 8px;
-  border: 1px solid var(--gd-control-border); border-radius: 0;
-  background: var(--gd-field); color: var(--gd-text); font: inherit; cursor: pointer;
+.menu-select { position: relative; display: inline-flex; min-width: 0; }
+.menu-select select {
+  appearance: none; width: auto; max-width: min(14rem, 100%); field-sizing: content;
+  padding-inline-end: 22px; text-overflow: ellipsis;
 }
+.menu-select option { background: var(--gd-surface); color: var(--gd-text); }
+.menus summary::after, .menu-select::after {
+  content: ""; box-sizing: border-box; width: 6px; height: 6px;
+  border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(45deg);
+}
+.menu-select::after { position: absolute; inset-inline-end: 8px; top: calc(50% - 3px); pointer-events: none; }
+.menus summary:hover, .menus details[open] summary, .menu-select:has(select:enabled:hover) {
+  background: var(--gd-raised); color: var(--gd-accent-text);
+}
+.preferences { display: flex; align-items: center; gap: 4px; }
 
 /* Standalone Studio surfaces: setup, CI landing page and the scenario report. */
 .studio-sheet {

@@ -3,9 +3,18 @@ declare(strict_types=1);
 namespace Studio;
 
 // These catalogues belong to Studio. Project locale files are never consulted.
+function uiLanguages(): array {
+    static $languages;
+    return $languages ??= json_decode(file_get_contents(dirname(__DIR__).'/app/locales/languages.json'), true, 512, JSON_THROW_ON_ERROR);
+}
+
+function supportsUiLanguage(mixed $language): bool {
+    return is_string($language) && isset(uiLanguages()[$language]);
+}
+
 function uiLanguage(): string {
     $language = $_SERVER['HTTP_X_STUDIO_LANGUAGE'] ?? $_COOKIE['golddos_studio_ui'] ?? 'de';
-    return in_array($language, ['de', 'en'], true) ? $language : 'de';
+    return supportsUiLanguage($language) ? $language : 'de';
 }
 
 function uiCatalogue(string $language, string $feature): array {

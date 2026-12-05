@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./styles/shell.css">
   <link rel="stylesheet" href="./styles/workspace.css">
   <link rel="stylesheet" href="./styles/story.css">
-  <script type="module" src="./theme.js"></script>
+  <script type="module" src="./preferences.js"></script>
   <script type="module" src="./ui.js"></script>
 </head>
 <body>
@@ -36,11 +36,7 @@
     <details><summary data-t="shell.help"></summary><div class="menu"><button data-dialog="helpDialog" data-t="shell.howTo"></button></div></details>
   </nav>
   <div class="preferences">
-    <div id="uiLanguages" role="group" data-t-aria-label="common.enterLanguage">
-      <button type="button" lang="de" data-ui-language="de">Deutsch</button>
-      <button type="button" lang="en" data-ui-language="en">English</button>
-    </div>
-    <!-- theme-picker -->
+    <!-- preferences -->
   </div>
   <div class="savegroup"><span id="state" class="save-state" role="status" data-t="shell.projectOpening"></span><button id="save" class="save" disabled><svg><use href="#i-save"/></svg><span data-t="common.save"></span></button></div>
 </header>

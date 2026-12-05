@@ -19,11 +19,17 @@ function signatures(string $language): array {
     return $keys;
 }
 $de = signatures('de');
-$en = signatures('en');
-$different = array_diff_assoc($de, $en) + array_diff_assoc($en, $de);
-if (!$de || $different) throw new RuntimeException('Catalogue mismatch: '.implode(', ', array_keys($different)));
+if (!$de || !Studio\supportsUiLanguage('de')) throw new RuntimeException('Missing default catalogue: de');
+foreach (Studio\uiLanguages() as $code => $name) {
+    if (!preg_match('/^[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$/D',$code) || !is_string($name) || trim($name)==='') {
+        throw new RuntimeException("Invalid language entry: $code");
+    }
+    $keys = signatures($code);
+    $different = array_diff_assoc($de, $keys) + array_diff_assoc($keys, $de);
+    if ($different) throw new RuntimeException("$code: catalogue mismatch: ".implode(', ', array_keys($different)));
+}
 foreach ([...glob(__DIR__.'/../app/*.html'), ...glob(__DIR__.'/../app/fragments/*.html')] as $file) {
     preg_match_all('/\bdata-t(?:-[a-z-]+)?="([^"]+)"/', file_get_contents($file), $matches);
     foreach ($matches[1] as $key) if (!isset($de[$key])) throw new RuntimeException("$file: $key");
 }
-echo 'PASS: German and English have matching keys and parameters (',count($de),").\n";
+echo 'PASS: matching keys and parameters for ',implode(', ', array_keys(Studio\uiLanguages())),' (',count($de),").\n";

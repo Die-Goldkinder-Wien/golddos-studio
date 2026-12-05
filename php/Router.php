@@ -54,7 +54,7 @@ try {
     header('Cache-Control: no-store'); header('X-Content-Type-Options: nosniff');
     $route=$studioRoute ?? rawurldecode(parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH));
     $method=$_SERVER['REQUEST_METHOD'];
-    if ($method==='GET' && $route==='/' && in_array($_GET['ui']??null,['de','en'],true)) {
+    if ($method==='GET' && $route==='/' && supportsUiLanguage($_GET['ui']??null)) {
         // Also works on the setup screen, before a project is configured.
         setcookie('golddos_studio_ui',$_GET['ui'],['expires'=>time()+31536000,
             'path'=>parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH),'samesite'=>'Lax']);
@@ -62,11 +62,12 @@ try {
         header('Location: ./'.($query?'?'.http_build_query($query):''),true,303);
         exit;
     }
-    if ($method==='GET' && preg_match('~^/locales/(de|en)\.json$~D',$route,$match)) {
+    if ($method==='GET' && preg_match('~^/locales/([a-zA-Z0-9-]+)\.json$~D',$route,$match)) {
+        demand(supportsUiLanguage($match[1]),'NOT_FOUND','server.resourceMissing',404);
         respond(uiBundle($match[1]));
     }
     // Installation assets, also available on the setup screen before a project is configured.
-    if ($method==='GET' && preg_match('~^/(?:styles/[\w-]+\.css|brand/GoldDOS(?:-Studio)?-(?:dark|light)\.svg|fonts/liberation/[\w-]+(?:\.[\w-]+)?\.(?:woff2|css)|theme\.js)$~D',$route)) {
+    if ($method==='GET' && preg_match('~^/(?:styles/[\w-]+\.css|brand/GoldDOS(?:-Studio)?-(?:dark|light)\.svg|fonts/liberation/[\w-]+(?:\.[\w-]+)?\.(?:woff2|css)|preferences\.js)$~D',$route)) {
         serveFile(dirname(__DIR__).'/app'.$route,basename($route));
     }
     $config=settings(isset($studioRoute));

@@ -44,15 +44,15 @@ Studio arbeitet ohne Git oder Internet. Der Browser prüft Spielinhalte; PHP pr�
 
 ## Studio-Sprache / Studio language
 
-Oben neben **Hilfe** wählst du **Deutsch** oder **English**. Studio merkt sich die Auswahl in einem Cookie dieses Browsers. Unter **Texte** wählst du unabhängig davon die **Spielsprache**. So kannst du mit deutschen Menüs einen englischen Dialog bearbeiten – auch ein ungespeicherter Entwurf bleibt beim Umschalten geöffnet.
+Oben in der Kopfzeile öffnest du das Dropdown mit der aktuellen Sprache, z. B. **Deutsch**, und wählst die gewünschte Studio-Sprache. Studio merkt sich die Auswahl in einem Cookie dieses Browsers. Unter **Texte** wählst du unabhängig davon die **Spielsprache**. So kannst du mit deutschen Menüs einen englischen Dialog bearbeiten – auch ein ungespeicherter Entwurf bleibt beim Umschalten geöffnet.
 
-**English:** Choose **English** in the top menu. Under **Texts**, select the game language you want to edit. For a walkthrough in English, open **Help → How to use Studio**.
+**English:** Open the language dropdown in the header and choose **English**. Under **Texts**, select the game language you want to edit. For a walkthrough in English, open **Help → How to use Studio**.
 
 Die Übersetzungen liegen in [`app/locales/de/`](app/locales/de/) und [`app/locales/en/`](app/locales/en/), jeweils nach Arbeitsbereich sortiert. **JSON ändern und die Seite neu laden genügt.** Ein Beispiel und die Dateiübersicht stehen [direkt bei den Sprachdateien](app/locales/README.md).
 
 ## Darstellung
 
-Neben der Sprachwahl steht **Darstellung → Dunkel / Hell / System**. Studio startet im dunklen GoldDOS-Design. **System** folgt dem Farbschema des Geräts; die Auswahl wird je Browser und Studio-Pfad gespeichert. Das Umschalten funktioniert auch bei offenem Entwurf. Die Spielvorschau und der Export verwenden weiterhin das Design des Spiels.
+Das zweite Dropdown zeigt das aktuelle Farbschema. Hier wählst du **Dunkel**, **Hell** oder **System**. Studio startet im dunklen GoldDOS-Design. **System** folgt dem Farbschema des Geräts; die Auswahl wird je Browser und Studio-Pfad gespeichert. Das Umschalten funktioniert auch bei offenem Entwurf. Die Spielvorschau und der Export verwenden weiterhin das Design des Spiels.
 
 Die Farb- und Schriftregeln stehen in [`app/styles/brand.css`](app/styles/brand.css), die freigegebenen SVGs in [`app/brand/`](app/brand/). Liberation Sans Web, Mono Web und Serif Web werden lokal mitgeliefert. Weitere Details: [Studio-Design pflegen](docs/appearance.md).
 

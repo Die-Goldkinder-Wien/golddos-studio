@@ -23,7 +23,7 @@ def main():
             cmd('/url', {'url':url})
             ed = Editor(cmd)
             ed.wait("!document.querySelector('#launch').disabled")
-            def switch(lang): ed.click(f'[data-ui-language={lang}]')
+            def switch(lang): ed.click(f'#uiLanguage option[value="{lang}"]')
             def text(sel): return js(cmd,'return document.querySelector(arguments[0]).textContent',sel)
             def appearance(mode=None):
                 return js(cmd,"""
