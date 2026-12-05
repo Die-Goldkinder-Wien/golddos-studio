@@ -143,13 +143,21 @@ def main():
             print('PASS: existing appearance promoted without changing its behaviour; second chapter/scene/profile and independent dialogue saved.')
 
             # Create an independent location, switch only this visit to it and back.
-            ed.editor('places');ed.button('Schauplatz bearbeiten')
+            ed.editor('places');ed.click('.place-table tbody .chapter-link');ed.button('Schauplatz bearbeiten')
             ed.fields(placeName='Werkstättenhof');ed.save()
             assert json.loads((root/'_studio/story-names.json').read_text())['names'][intro['location']]=='Werkstättenhof'
             uses=js(cmd,"return document.querySelector('#storyRecord').innerText")
             assert scene_title in uses and 'Am Tor' in uses,uses
             ed.click('#newStoryItem');ed.fields(placeName='Depot',width='800',height='400');ed.save()
             assert doc('location:depot')['width']==800
+            ed.editor('places')
+            assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Schauplatzübersicht'
+            js(cmd,"const q=document.querySelector('#storyRecord input[type=search]');q.value='DEP';q.dispatchEvent(new Event('input'))")
+            ed.click('.place-table th:first-child button')
+            overview=cmd('/url')
+            assert js(cmd,"return [...document.querySelectorAll('.place-table tbody button')].map(b=>b.textContent)")==['Depot']
+            ed.click('.place-table tbody button');cmd('/refresh',{});ed.idle();ed.click('#toPlaceOverview')
+            assert cmd('/url')==overview and js(cmd,"return document.querySelector('#storyRecord input').value")=='DEP'
             ed.editor('figures');ed.click('#newStoryItem')
             ed.fields(figureName='Kollegin',width='55',height='110');ed.save()
             ed.button('Vorlage bearbeiten');ed.fields(height='125');ed.save()

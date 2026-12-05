@@ -1,6 +1,10 @@
 {
   "chapters": "Chapters",
   "places": "Locations",
+  "placeOverview": "Locations overview",
+  "toPlaceOverview": "← Back to locations overview",
+  "searchPlaces": "Search locations",
+  "noPlaces": "No locations found.",
   "figures": "Characters",
   "addChapter": "Create chapter",
   "addPlace": "Create location",

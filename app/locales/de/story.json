@@ -1,6 +1,10 @@
 {
   "chapters": "Kapitel",
   "places": "Schauplätze",
+  "placeOverview": "Schauplatzübersicht",
+  "toPlaceOverview": "← Zur Schauplatzübersicht",
+  "searchPlaces": "Schauplatz suchen",
+  "noPlaces": "Keine Schauplätze gefunden.",
   "figures": "Figuren",
   "addChapter": "Kapitel anlegen",
   "addPlace": "Schauplatz anlegen",
