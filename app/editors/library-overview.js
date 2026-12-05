@@ -3,6 +3,20 @@ import {node} from '../display.js';
 import {table,renderRows} from '../data-table.js';
 import {action} from '../story/form.js';
 import {inventoryEntries} from '../story/inventory.js';
+import {matchingCalls,reachable,sceneCallRoots} from '../story/action-sources.js';
+import {chapterOnlyRoots} from '../story/chapter-actions.js';
+
+function conversationRefs(book,roots){
+  const refs=new Set();
+  for(const {site} of matchingCalls(book,null,roots,(call,role)=>role==='action'&&call.type==='core:dialogue',{once:true})){
+    const ref=site.call.params.dialogue;
+    if(refs.has(ref))continue;
+    refs.add(ref);
+    const dialogue=book.get(ref);
+    for(const id of reachable(dialogue))refs.add(dialogue.nodes[id].speaker);
+  }
+  return refs;
+}
 
 export const overviews={
   places:{title:'story.placeOverview',back:'story.toPlaceOverview',search:'story.searchPlaces',empty:'story.noPlaces',
@@ -12,14 +26,18 @@ export const overviews={
   objects:{title:'objects.overview',back:'objects.toOverview',search:'objects.search',empty:'objects.noMatches',
     style:'object-table',inScene:s=>s.objects.map(o=>o.entity),
     inChapter:(book,ch)=>inventoryEntries(book,ch).map(entry=>entry.item),
-    kind:ref=>ref.startsWith('item:')?'objects.items':'objects.props'}
+    kind:ref=>ref.startsWith('item:')?'objects.items':'objects.props'},
+  dialogues:{title:'conversations.overview',back:'conversations.toOverview',search:'conversations.search',empty:'conversations.noMatches',
+    style:'dialogue-table',inScene:(_,book,scene)=>conversationRefs(book,sceneCallRoots(book,null,scene)),
+    inChapter:(book,ch)=>conversationRefs(book,chapterOnlyRoots(book,ch,true)),
+    kind:ref=>ref.startsWith('speaker:')?'characters.roles':'editors.dialogues'}
 };
 
 export function drawLibraryOverview(host,book,refs,config,state,open,changed){
   const records=refs.map(ref=>({ref,name:book.name(ref),scenes:[],chapters:new Set()}));
   const byRef=new Map(records.map(r=>[r.ref,r])),byScene=new Map();
   for(const scene of book.refs('scene')){
-    const used=[...new Set(config.inScene(book.get(scene)))].map(ref=>byRef.get(ref)).filter(Boolean);
+    const used=[...new Set(config.inScene(book.get(scene),book,scene))].map(ref=>byRef.get(ref)).filter(Boolean);
     for(const record of used)record.scenes.push(book.name(scene));
     byScene.set(scene,used);
   }

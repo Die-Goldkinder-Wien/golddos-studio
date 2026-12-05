@@ -91,6 +91,16 @@ def main():
             ed.editor('texts')
             ed.click('.text-row .text-origin');assert current()=='dialogues'
             ed.click('#backContext');assert current()=='texts'
+            ed.editor('dialogues')
+            def dialogue_rows():
+                return js(cmd,"return [...document.querySelectorAll('.dialogue-table tbody tr')].map(tr=>[...tr.cells].map(td=>td.textContent))")
+            rows={r[0]:r[1:] for r in dialogue_rows()}
+            assert rows['Am Fenster'][1:]==rows['Mira'][1:] and '—' not in rows['Am Fenster'][1:]
+            kind('speaker')
+            js(cmd,"const q=document.querySelector('#storyRecord input[type=search]');q.value='MIRA';q.dispatchEvent(new Event('input'))")
+            ed.click('.dialogue-table th:first-child button');overview=cmd('/url')
+            ed.click('.dialogue-table tbody button');cmd('/refresh',{});ed.idle();ed.click('#toLibraryOverview')
+            assert cmd('/url')==overview and [r[0] for r in dialogue_rows()]==['Mira']
             ed.editor('objects')
             def object_rows():
                 return js(cmd,"return [...document.querySelectorAll('.object-table tbody tr')].map(tr=>[...tr.cells].map(td=>td.textContent))")

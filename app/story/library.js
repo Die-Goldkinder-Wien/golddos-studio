@@ -12,7 +12,7 @@ export class StoryLibrary {
   constructor({run, context, changed, visit, clean, navigated}) {
     Object.assign(this, {run, context, changed, visit, clean, navigated});
     this.selected = {};this.kinds={};this.details={};
-    this.listState={places:{},figures:{},objects:{}};
+    this.listState={places:{},figures:{},objects:{},dialogues:{}};
     const dialog = $('storyDialog');
     $('storyForm').onsubmit = event => {
       event.preventDefault();
@@ -58,6 +58,12 @@ export class StoryLibrary {
     await this.ready();
     if(kind)this.kinds[view]=kind;
     this.draw(view, ref ?? (kind?null:this.selected[view]),detail??(!kind&&!ref?this.details[view]:null));
+  }
+  async enterOverview(view,{query,filter,sort,kind}){
+    this.listState[view]={query,filter,sort};
+    const groups=sections[view].groups;
+    if(groups.length>1&&groups.some(g=>g.kind===kind))this.listState[view].kind=kind;
+    await this.ready();this.draw(view,null);
   }
   select(view, ref, detail) {
     this.draw(view,ref,detail);this.navigated();

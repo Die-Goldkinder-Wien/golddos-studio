@@ -240,9 +240,7 @@ export class Workbench {
       if(this.draft())this.files.close();
     }else if(isStoryView(view)){
       if(overviews[view]&&!ref){
-        this.story.listState[view]={query:target.query,filter:target.filter,sort:target.sort};
-        if(view==='objects'&&['entity','item'].includes(kind))this.story.listState[view].kind=kind;
-        await this.story.ready();this.story.draw(view,null);
+        await this.story.enterOverview(view,target);
       }else await this.story.enter(view,ref,detail,kind);
       this.scopeChapter=this.story.book.game.chapters.includes(chapter)?chapter:undefined;
     }else if(view==='media'){

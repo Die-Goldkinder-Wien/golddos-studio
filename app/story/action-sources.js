@@ -6,7 +6,7 @@ const word=(book,key,fallback)=>typeof book.table()[key]==='string'?book.table()
 
 // Ignore disconnected conversation nodes/pages, but include conditional openings
 // and all possible replies. This is a plan, not a simulation of one savegame.
-function reachable(doc) {
+export function reachable(doc) {
   const found=new Set([doc.entry,...(doc.entries??[]).map(e=>e.to)]);
   for(const id of found){
     const line=doc.nodes?.[id],page=doc.pages?.[id];

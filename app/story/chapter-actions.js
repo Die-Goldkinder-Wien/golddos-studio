@@ -58,13 +58,17 @@ function* hudRoots(book,chapter) {
   }
 }
 
-function* chapterRoots(book,chapter,assignedPuzzles) {
-  for(const scene of book.get(chapter).scenes)yield* sceneCallRoots(book,chapter,scene);
+export function* chapterOnlyRoots(book,chapter,assignedPuzzles) {
   yield* chapterRecordRoots(book,chapter);
   yield* hudRoots(book,chapter);
   // Registered puzzle definitions (including on-demand hints) belong to this
   // chapter even before an author places a solve action. Membership is not a trigger.
   if(assignedPuzzles)for(const target of book.get(chapter).puzzles??[])yield {target,labels:[]};
+}
+
+function* chapterRoots(book,chapter,assignedPuzzles) {
+  for(const scene of book.get(chapter).scenes)yield* sceneCallRoots(book,chapter,scene);
+  yield* chapterOnlyRoots(book,chapter,assignedPuzzles);
 }
 
 // One read-only projection of the saved revision. Keep both the playable

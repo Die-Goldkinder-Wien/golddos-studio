@@ -14,7 +14,7 @@ function placeRecord(body,book,ref,ctl){
 
 export function drawLibrary(book,view,wanted,ctl) {
   const section=sections[view],sets=section.groups.map(group=>({...group,refs:group.refs(book)}));
-  const selectedKind=view==='objects'&&!wanted?ctl.listState.objects.kind:ctl.kinds[view];
+  const selectedKind=overviews[view]&&!wanted?ctl.listState[view].kind:ctl.kinds[view];
   const group=sets.find(g=>g.refs.includes(wanted))??sets.find(g=>g.kind===selectedKind)??sets[0];
   ctl.kinds[view]=group.kind;ctl.createCommand=group.command;
   const overview=overviews[view];
