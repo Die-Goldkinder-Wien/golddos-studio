@@ -50,7 +50,7 @@ export class SceneBoard {
     board.replaceChildren();$('sceneObjects').replaceChildren();$('objectArt').replaceChildren();
     $('boardEmpty').hidden=!!b;$('objectPosition').hidden=true;
     if(!b){$('boardEmpty').textContent=t('scene.noPreview');
-      $('selectedName').textContent=t('scene.noScene');$('objectCount').textContent='0';$('selectedHint').textContent='';$('boardSize').textContent='';return;}
+      $('selectedName').hidden=false;$('selectedName').textContent=t('scene.noScene');$('objectCount').textContent='0';$('selectedHint').hidden=true;$('boardSize').textContent='';return;}
     const objects=b.objects.map(o=>{
       const raw=doc?.objects.find(v=>v.id===o.id);
       // Geometry only; labels and reusable entity defaults come from the Engine.
@@ -104,8 +104,8 @@ export class SceneBoard {
       chip.append(node('span',nameOf(o)));chip.onclick=()=>{this.select(o.id);$('allSceneObjects').focus();};$('sceneObjects').append(chip);
     }
     if(!objects.length)$('sceneObjects').append(node('p',t('scene.empty'),'subtle'));
-    $('selectedName').textContent=selected?nameOf(selected):t('scene.artwork');
-    $('selectedHint').textContent=selected?t('scene.objectHint'):t('scene.sceneHint');
+    $('selectedName').hidden=$('selectedHint').hidden=!selected;
+    $('selectedName').textContent=selected?nameOf(selected):'';
     $('objectPosition').hidden=!selected;
     $('appearanceTools').hidden=!selected;
     $('promoteProp').hidden=$('promoteObject').hidden=!selected||!!selected.entity||!this.info.characterTemplates;

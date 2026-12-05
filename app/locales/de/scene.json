@@ -56,7 +56,6 @@
   "empty": "Diese Szene enthält keine einzelnen Objekte.",
   "artwork": "Szenenbild",
   "objectHint": "Position auf der Fläche ändern oder die zugehörigen Medien öffnen.",
-  "sceneHint": "Klicke auf eine Figur oder einen Gegenstand. Hier findest du auch die Bilder der Kulisse.",
   "baseImage": "Grundbild",
   "openMedia": "{name} in Medien öffnen",
   "moreLayers": "Weitere Bildelemente ({count})",

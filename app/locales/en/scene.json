@@ -56,7 +56,6 @@
   "empty": "This scene has no individual objects.",
   "artwork": "Scene canvas",
   "objectHint": "Move the object on the canvas or open its media.",
-  "sceneHint": "Click a character or an object. The background images are also listed here.",
   "baseImage": "Base image",
   "openMedia": "Open {name} in Media",
   "moreLayers": "More image elements ({count})",
