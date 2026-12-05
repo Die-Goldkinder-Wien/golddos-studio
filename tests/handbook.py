@@ -85,6 +85,7 @@ def main():
                 ('cast','object','objects','storyPage'),('conversation','dialogue','dialogues','storyPage'),
                 ('inventory','puzzle','interactions','storyPage'),
                 ('staging','media','media','mediaPage'),('interface','translation','texts','textPage'),
+                ('interface','title-screen','game-settings','gameSettingsPage'),
             ):
                 cmd('/url',{'url':f'{book}?chapter={chapter}#{topic}'})
                 click(f'#{topic} .book-tool')
@@ -95,7 +96,7 @@ def main():
             cmd('/window',None,'DELETE'); cmd('/window',{'handle':editor})
             assert js(cmd,"return document.querySelector('#editor').value")==draft
             assert js(cmd,"return document.querySelector('#state').dataset.tone")=='dirty'
-            print('PASS: empty folder, both Help entries, reading order, Back, aliases, language/anchor, narrow themes, nine editor links and preserved draft.')
+            print('PASS: empty folder, both Help entries, reading order, Back, aliases, language/anchor, narrow themes, ten editor links and preserved draft.')
 
 
 if __name__=='__main__': main()

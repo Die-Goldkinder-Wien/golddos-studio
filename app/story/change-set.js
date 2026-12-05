@@ -83,7 +83,12 @@ export class ChangeSet {
     const {languages, language} = this.book;
     required(values[language], t('story.projectText'));
     const tables = this.manifest.locales.files;
-    if (previous && languages.every(tag => (this.read(tables[tag])[previous] ?? '') === (values[tag] ?? '').trim())) return previous;
+    // Keep an untouched translation verbatim, including intentional spacing.
+    const valueFor=tag=>{
+      const input=values[tag]??'';
+      return previous&&input===this.read(tables[tag])[previous]?input:input.trim();
+    };
+    if (previous && languages.every(tag => (this.read(tables[tag])[previous] ?? '') === valueFor(tag))) return previous;
     const stem = `story.${owner.replace(':', '.')}.${field}`;
     const uses = previous && Object.values(this.manifest.definitions).reduce(
       (n, path) => n >= 2 ? n : n + mentions(this.read(path), previous), 0);
@@ -91,11 +96,12 @@ export class ChangeSet {
       unique(stem, k => languages.some(tag => Object.hasOwn(this.read(tables[tag]), k)));
     const updates = new Map();
     for (const tag of languages) {
-      const path = tables[tag], value = (values[tag] ?? '').trim();
+      const path = tables[tag], value = valueFor(tag);
       if (updates.has(path) && updates.get(path) !== value) throw problem('story.sharedFile',{path});
       updates.set(path, value);
     }
     for (const [path, value] of updates) {
+      if(key===previous&&this.read(path)[key]===value)continue;
       if (value) this.edit(path)[key] = value;
       else if (Object.hasOwn(this.read(path), key)) delete this.edit(path)[key];
     }

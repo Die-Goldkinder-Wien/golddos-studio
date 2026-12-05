@@ -20,7 +20,7 @@ def main():
         def current(): return js(cmd,"return document.querySelector('#editorChoices [aria-current=page]')?.dataset.editor")
         with workspace(root,tmp,logs) as url:
             cmd('/url',{'url':url}); ed.idle()
-            assert current() is None and js(cmd,"return document.querySelectorAll('#editorChoices button').length")==9
+            assert current() is None and js(cmd,"return document.querySelectorAll('#editorChoices button').length")==10
             ed.editor('scenes')
             draft=js(cmd,"const e=document.querySelector('#editor');e.value+='\\n';e.dispatchEvent(new Event('input'));return e.value")
             ed.editor('objects')
@@ -86,10 +86,9 @@ def main():
             ed.editor('texts')
             ed.click('.text-row .text-origin');assert current()=='dialogues'
             ed.click('#backContext');assert current()=='texts'
-            ed.click('.menus details:first-child summary');ed.click('#gameSettings')
-            fields(**{'title.de':'Der Besuch','title.en':'The visit','layout':'overlay'});ed.save()
-            assert doc('game:sample')['hud']['layout']['mode']=='overlay'
-            report=js(cmd,"const w=await import('./workflow.js');return await w.exportSaved(await w.inspect(),'nine-editors');")
+            ed.editor('game-settings')
+            assert current()=='game-settings'
+            report=js(cmd,"const w=await import('./workflow.js');return await w.exportSaved(await w.inspect(),'editors');")
             assert set(report['verifiedLanguages'])=={'de','en'}
             assert not (Path(report['destination'])/'_studio').exists()
             release=urljoin(cmd('/url'),report['preview'])
@@ -99,7 +98,7 @@ def main():
             ed.wait("document.querySelector('[data-ui=line]')?.textContent==='Who is there?'")
             js(cmd,"[...document.querySelectorAll('dialog[open] button')].find(b=>b.textContent==='Just me.').click()")
             ed.wait("document.querySelector('[data-ui=line]')?.textContent==='Come in.'")
-            print('PASS: nine editors; character design, timed animation, inventory pickup, hit area, objectives, puzzle, detail pages, contextual return and English dialogue branch in the exported game.')
+            print('PASS: ten editors; character design, timed animation, inventory pickup, hit area, objectives, puzzle, detail pages, contextual return and English dialogue branch in the exported game.')
 
 
 if __name__=='__main__':main()

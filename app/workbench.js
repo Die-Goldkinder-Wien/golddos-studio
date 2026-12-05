@@ -6,8 +6,9 @@ import {SceneBoard} from './scene-board.js';
 import {TextCatalog} from './text-catalog.js';
 import {StoryLibrary, isStoryView, storyTitle} from './story/library.js';
 import {ChapterBrowser} from './editors/chapter-browser.js';
+import {GameSettings} from './editors/game-settings.js';
 
-const panes={home:['homePage'],chapters:['chapterPage'],scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPage','sideMedia','mediaInspector'],texts:['textPage','sideTexts'],tools:['toolsPage','sideTools']};
+const panes={home:['homePage'],chapters:['chapterPage'],'game-settings':['gameSettingsPage','sideGameSettings'],scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPage','sideMedia','mediaInspector'],texts:['textPage','sideTexts'],tools:['toolsPage','sideTools']};
 export class Workbench {
   constructor({run,open,draft,edit,production,storyChanged,clean,navigated,files,testProfile}) {
     Object.assign(this,{run,open,draft,production,navigated,files,view:'home',tool:'filesTool'});
@@ -35,6 +36,7 @@ export class Workbench {
     });
     this.chapters=new ChapterBrowser({story:this.story,draft,edit,open,closeFile:files.close,
       navigate:target=>this.navigate({view:'chapters',...target}),test:testProfile});
+    this.settings=new GameSettings({story:this.story,edit,navigate:detail=>this.navigate({view:'game-settings',detail})});
     mountPicker(view=>this.navigate({view},'menu'));
     document.querySelector('.topbar .brand').onclick=event=>{
       if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -68,6 +70,7 @@ export class Workbench {
   route() {
     const view=this.view;
     if(view==='chapters')return this.chapters.route();
+    if(view==='game-settings')return this.settings.route();
     if(view==='scenes')return {view,chapter:this.chapter?.chapter,scene:this.entry?.scene,object:this.board.selection||undefined};
     if(view==='texts')return {view,language:this.language};
     if(view==='media')return {view,ref:this.production.current()?.id,kind:$('assetType').value||undefined};
@@ -134,6 +137,7 @@ export class Workbench {
       ? t('shell.chapterCrumb',{name:this.chapter.title||pretty(this.chapter.chapter)})
       : t('shell.workspaceCrumb',{name:title});
     $('pageTitle').textContent=this.view==='chapters'?this.chapters.heading:
+      this.view==='game-settings'?this.settings.heading:
       this.view==='scenes'&&this.entry?this.entry.title||pretty(this.entry.scene):title;
     $('noMedia').hidden=!!this.info?.inventoryRevision;
   }
@@ -150,6 +154,7 @@ export class Workbench {
     const {view='scenes',ref,detail,kind,chapter,scene,object,language}=target;
     if(!this.info)return false;
     if(this.view==='chapters'&&!this.chapters.canLeave(target))return false;
+    if(this.view==='game-settings'&&!this.settings.canLeave(view))return false;
     if(view==='tools'||(view==='home'&&!this.info.savedRevision)){
       if(this.view==='media'&&!this.production.leaveFile())return false;
       const tool=[...$('sideTools').querySelectorAll('button')].some(b=>b.dataset.tool===target.tool)?target.tool:
@@ -171,6 +176,9 @@ export class Workbench {
     }else if(view==='chapters'){
       const sameList=!restoring&&old===view&&ref===this.chapters.ref&&detail==='scenes'&&this.chapters.page===detail;
       if(!await this.chapters.enter({...target,scene:scene??(sameList?this.chapters.expandedScene:undefined)},old===view))return false;
+    }else if(view==='game-settings'){
+      await this.settings.enter(detail,old===view);
+      if(this.draft())this.files.close();
     }else if(isStoryView(view)){
       await this.story.enter(view,ref,detail,kind);
       this.scopeChapter=this.story.book.game.chapters.includes(chapter)?chapter:undefined;
@@ -237,7 +245,7 @@ export class Workbench {
       const b=node('button',()=>languageName(lang));b.dataset.lang=lang;b.setAttribute('aria-current',String(lang===this.language));b.onclick=()=>this.navigate({view:'texts',language:lang});return b;
     }));
     $('project').textContent=pretty(info.packageId??info.name);
-    if((!this.entry&&(first||this.view==='scenes'))||(!info.inventoryRevision&&this.view==='media')||(!this.language&&this.view==='texts')||(!info.savedRevision&&(isStoryView(this.view)||this.view==='chapters'))){
+    if((!this.entry&&(first||this.view==='scenes'))||(!info.inventoryRevision&&this.view==='media')||(!this.language&&this.view==='texts')||(!info.savedRevision&&(isStoryView(this.view)||this.view==='chapters'||this.view==='game-settings'))){
       this.showTool(info.project&&info.report?'checksTool':'filesTool');
       present($('message'),()=>t(info.readOnly?'shell.readOnlyHint':info.report?'shell.invalidHint':'shell.folderHint'));
     }
@@ -247,6 +255,7 @@ export class Workbench {
       this.syncProfile();this.board.show(info,this.entry,file);
     }
     else if(this.view==='chapters') await this.chapters.enter(this.chapters.route());
+    else if(this.view==='game-settings')await this.settings.enter(this.settings.page,true);
     else if(isStoryView(this.view)) await this.story.enter(this.view,undefined,this.story.detail);
     else if(this.view==='texts')await this.linkTexts();
     this.layout();
@@ -255,6 +264,8 @@ export class Workbench {
     updatePicker(this.info,busy,this.entry,this.language);
     $('chapterPage').inert=$('sideChapters').inert=$('sideChapter').inert=$('sideProfile').inert=busy;
     if(this.view==='chapters')this.chapters.draw();
+    $('sideGameSettings').inert=$('gameSettingsPage').inert=busy;
+    if(this.view==='game-settings')this.settings.sync();
     $('mediaClips').disabled=busy||!this.info?.savedRevision||this.info.readOnly;
     $('scenePicker').disabled=busy;
     $('backContext').disabled=busy;
@@ -268,6 +279,7 @@ export class Workbench {
     this.texts.configure(this.info);
     this.board.drawn=null;
     if(this.view==='chapters')this.chapters.draw(true);
+    if(this.view==='game-settings')this.settings.mount();
     if(isStoryView(this.view))this.story.draw(this.view,this.story.selected[this.view],this.story.detail);
     this.layout();
   }

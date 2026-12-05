@@ -31,7 +31,7 @@
 <header class="topbar">
   <!-- brand -->
   <nav class="menus" data-t-aria-label="shell.menu">
-    <details class="studio-menu"><summary data-t="common.project"></summary><div class="menu"><button id="gameSettings" data-t="chapters.gameSettings"></button><button data-dialog="exportDialog" data-t="export.menu"></button><button id="rescan" data-t="shell.rescan"></button><hr><button data-tool="filesTool" data-t="shell.filesMenu"></button><button data-tool="checksTool" data-t="shell.reportMenu"></button></div></details>
+    <details class="studio-menu"><summary data-t="common.project"></summary><div class="menu"><button data-dialog="exportDialog" data-t="export.menu"></button><button id="rescan" data-t="shell.rescan"></button><hr><button data-tool="filesTool" data-t="shell.filesMenu"></button><button data-tool="checksTool" data-t="shell.reportMenu"></button></div></details>
     <details class="studio-menu"><summary data-t="shell.edit"></summary><div class="menu"><button id="undoEdit" data-t="shell.undo"></button><button id="redoEdit" data-t="shell.redo"></button><hr><button id="menuSave" data-t="shell.saveChanges"></button><button data-tool="historyTool" data-t="shell.historyMenu"></button></div></details>
     <details class="studio-menu"><summary data-t="shell.view"></summary><div class="menu"><button id="menuInspector" disabled data-t="shell.toggleInspector"></button><button data-tool="previewTool" data-t="shell.previewMenu"></button></div></details>
     <details class="studio-menu"><summary data-t="shell.help"></summary><div class="menu">
@@ -51,6 +51,10 @@
 <div class="appframe no-inspector" id="appframe">
   <aside class="sidebar" data-t-aria-label="shell.navigation">
     <div class="sidebar-scroll">
+      <nav id="sideGameSettings" hidden aria-labelledby="settingsNavTitle">
+        <div class="side-heading"><h2 id="settingsNavTitle" data-t="chapters.gameSettings"></h2></div>
+        <div class="side-options" id="gameSettingsNav"></div>
+      </nav>
       <section id="sideScenes" hidden><div class="side-heading"><h2 data-t="scene.objects"></h2><span id="objectCount" class="count"></span></div><div id="sceneObjects" class="side-options"></div><details class="fold"><summary data-t="editors.placeAppearance"></summary><div class="side-options"><button id="addAppearance" data-t="scene.placeFigure"></button><button id="addProp" data-t="objects.place"></button></div></details></section>
       <nav id="sideChapters" hidden aria-labelledby="chapterNavTitle">
         <div class="side-heading"><h2 id="chapterNavTitle" data-t="story.chapters"></h2></div>
@@ -88,6 +92,7 @@
     <p id="message" class="notice" role="status"></p>
     <div id="conflictBar" class="warning" hidden><span data-t="shell.externalChange"></span> <button data-tool="filesTool" data-t="shell.compare"></button></div>
     <div id="homePage"></div>
+    <section id="gameSettingsPage" class="story-record" hidden></section>
     <div id="scenePage" hidden>
       <div class="scene-context"><label><span data-t="shell.currentScene"></span><select id="scenePicker"></select></label><div class="story-buttons"><button id="scenePlace" data-t-title="scene.openPlace"></button><button id="editThisScene" data-t="scene.edit"></button><button id="createScene" data-t="chapters.createScene"></button></div></div>
       <p id="sharedScene" class="warning" hidden></p>
@@ -190,5 +195,5 @@
   </form>
 </dialog>
 <dialog id="exportDialog" aria-labelledby="exportTitle"><form method="dialog" class="dialog-close"><button data-t-aria-label="common.close">×</button></form><span class="eyebrow" data-t="common.project"></span><h2 id="exportTitle" data-t="export.title"></h2><p data-t="export.intro"></p><label data-t="export.folder"><input id="exportName" data-t-placeholder="export.example" maxlength="80"></label><small><span data-t="export.destination"></span> <span id="exportParent"></span></small><p id="exportDirty" class="warning" hidden data-t="export.dirty"></p><button id="exportPackage" class="primary" disabled data-t="export.run"></button><p id="exportResult" role="status"></p><a id="openRelease" hidden target="_blank" rel="noopener" data-t="export.open"></a> <button id="downloadExport" hidden data-t="common.reportDownload"></button></dialog>
-<dialog id="helpDialog" aria-labelledby="helpTitle"><form method="dialog" class="dialog-close"><button data-t-aria-label="common.close">×</button></form><span class="eyebrow" data-t="shell.quickGuide"></span><h2 id="helpTitle" data-t="guide.heading"></h2><dl><dt data-t="shell.scenes"></dt><dd data-t="guide.scenes"></dd><dt data-t="shell.media"></dt><dd data-t="guide.media"></dd><dt data-t="shell.texts"></dt><dd data-t="guide.texts"></dd><dt data-t="guide.savePlay"></dt><dd data-t="guide.savePlayHint"></dd><dt data-t="guide.export"></dt><dd data-t="guide.exportHint"></dd></dl></dialog>
+<dialog id="helpDialog" aria-labelledby="helpTitle"><form method="dialog" class="dialog-close"><button data-t-aria-label="common.close">×</button></form><span class="eyebrow" data-t="shell.quickGuide"></span><h2 id="helpTitle" data-t="guide.heading"></h2><dl><dt data-t="chapters.gameSettings"></dt><dd data-t="guide.gameSettings"></dd><dt data-t="shell.scenes"></dt><dd data-t="guide.scenes"></dd><dt data-t="shell.media"></dt><dd data-t="guide.media"></dd><dt data-t="shell.texts"></dt><dd data-t="guide.texts"></dd><dt data-t="guide.savePlay"></dt><dd data-t="guide.savePlayHint"></dd><dt data-t="guide.export"></dt><dd data-t="guide.exportHint"></dd></dl></dialog>
 </body></html>

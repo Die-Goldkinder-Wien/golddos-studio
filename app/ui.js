@@ -17,8 +17,8 @@ let folder = '', draft = null, busy = false, bench, routes, task='';
 const undo=[],redo=[];
 let lastInput=null,lastTime=0,editOwner=null;
 const clearEdits=()=>{undo.length=redo.length=0;lastInput=editOwner=null;};
-const chapterDraft=()=>bench?.view==='chapters'?bench.chapters.localDraft:null;
-const activeDraft=()=>chapterDraft()??draft;
+const localDraft=()=>bench?.view==='chapters'?bench.chapters.localDraft:bench?.view==='game-settings'?bench.settings.draft:null;
+const activeDraft=()=>localDraft()??draft;
 const authoring = new Authoring();
 const preview = new Preview(() => render());
 const production = new Production({ api, run, render, draft:() => draft, changed:async info => {
@@ -37,7 +37,6 @@ function render() {
   for(const button of $('uiLanguage').querySelectorAll('button'))button.disabled=busy;
   $('path').textContent = draft?.base.path ?? t('common.noFile');
   const project = authoring.info;
-  $('gameSettings').disabled=busy||!project?.savedRevision||project.readOnly;
   const file=!!$('importFile').files.length,mediaPending=file||production.noteDirty;
   for(const id of ['storyKinds','textLanguages','sceneObjects','objectArt','assetGrid','mediaTypes'])$(id).inert=busy;
   const mediaSave=bench?.view==='media'&&mediaPending&&!draft?.dirty;
@@ -58,7 +57,7 @@ function render() {
   if(mediaPending&&production.matches){$('previousAssets').disabled=$('nextAssets').disabled=true;}
   else if(production.matches){$('previousAssets').disabled=!production.page;$('nextAssets').disabled=(production.page+1)*50>=production.matches.length;}
   for(const id of ['variant','scope','assetSearch','assetType','assetSort','requirement','availability','productionFilter','sharedOnly','rescan'])$(id).disabled=busy||mediaPending;
-  if(chapterDraft()?.dirty)$('rescan').disabled=true;
+  if(localDraft()?.dirty)$('rescan').disabled=true;
   $('mediaTypes').inert=!!mediaPending||busy;
   $('applyProperty').disabled=busy||!!project?.readOnly;
   $('save').disabled = $('menuSave').disabled=busy||(!buffer?.dirty&&!mediaSave)||!!draft?.external||!!project?.readOnly;
@@ -102,7 +101,7 @@ async function run(action,description=t('shell.wait'),{keepNotice=false}={}) {
   render();
   try { await action(); }
   catch (error) {
-    const issue=chapterDraft()?.dirty&&error.report?.diagnostics?.find(d=>d.severity==='error');
+    const issue=localDraft()?.dirty&&error.report?.diagnostics?.find(d=>d.severity==='error');
     const message=()=>error.code==='CONFLICT'?t('shell.conflict'):
       error.code==='EXPORT_EXISTS'?t('export.exists'):
       issue?t('story.rejected',{detail:diagnosticText(issue)}):
@@ -210,10 +209,10 @@ $('validate').onclick = () => run(async () => {
 $('openDefinition').onclick = () => fileAction(() => openFile($('definitions').value));
 $('backDefinition').onclick=()=>fileAction(async()=>{if(backStack.length&&await openFile(backStack.at(-1),false))backStack.pop();});
 $('save').onclick = () => {
-  const chapter=chapterDraft();
-  if(chapter?.dirty){
+  const local=localDraft();
+  if(local?.dirty){
     run(async()=>{
-      const route=bench.route(),saved=await chapter.save();
+      const route=bench.route(),saved=await local.save();
       await bench.story.changed({...route,...saved},false);
       present($('message'),()=>t('story.saved'));
     },t('shell.saving'));return;
@@ -333,6 +332,7 @@ reviewPanel({run,refresh:async()=>{if(draft&&!draft.dirty){try{draft=new Draft(a
 window.addEventListener('studio-diagnostic',event=>run(async()=>{
   const {file,pointer}=event.detail;
   if(bench.view==='chapters'&&!bench.chapters.canLeave({view:'tools'}))return;
+  if(bench.view==='game-settings'&&!bench.settings.canLeave('tools'))return;
   if(bench.view==='media'&&!production.leaveFile())return;
   if(draft?.base.path!==file&&!await openFile(file))return;
   bench.showTool('filesTool');routes.record();render();if(!pointer)return;

@@ -14,6 +14,7 @@ final class Book {
         'object'=>['objects','editors.objects'], 'dialogue'=>['dialogues','editors.dialogues'],
         'event'=>['interactions','editors.interactions'], 'puzzle'=>['interactions','editors.interactions'],
         'item'=>['objects','editors.objects'], 'media'=>['media','editors.media'], 'translation'=>['texts','editors.texts'],
+        'title-screen'=>['game-settings','chapters.gameSettings'],
     ];
     public readonly array $chapters;
     public readonly array $topics;

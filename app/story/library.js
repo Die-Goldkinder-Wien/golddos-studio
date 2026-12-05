@@ -22,7 +22,6 @@ export class StoryLibrary {
     dialog.onclose = () => {this.session = null; this.formDirty = false;};
     $('storyForm').oninput = $('storyForm').onchange = () => {this.formDirty = true;};
     $('newStoryItem').onclick = () => this.command(this.createCommand);
-    $('gameSettings').onclick=()=>this.command('game');
     $('editThisScene').onclick = () => this.command('scene', this.context().scene);
     $('createScene').onclick = () => this.command('createScene');
     $('addAppearance').onclick = () => this.command('placeFigure');
