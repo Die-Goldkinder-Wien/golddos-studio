@@ -2,7 +2,7 @@ import {t} from './i18n.js';
 import {$,node,pretty,labelOf} from './display.js';
 import {publishedRoot} from './workflow.js';
 import {assetURL} from './editors/records.js';
-import {paintOrder} from './editors/scene-scenery.js';
+import {paintOrder,sceneryStage} from './editors/location-scenery.js';
 
 const image=(url,cls)=>{
   const img=node('img',null,cls);img.src=url;img.alt='';img.draggable=false;return img;
@@ -22,13 +22,17 @@ export class SceneBoard {
         (!['width','height'].includes(key)||input.valueAsNumber>0))this.move({[key]:input.valueAsNumber});
     };
   }
-  show(info,entry,file,mode,selected=this.file===file?this.selection:null) {
+  show(book,entry,file,mode,selected=this.file===file?this.selection:null) {
     this.selection=entry.board.objects.some(o=>o.id===selected)?selected:null;
-    Object.assign(this,{info,entry,file,mode,drawn:null});this.draw();
+    this.locations=new Set(book.refs('location'));
+    Object.assign(this,{book,info:book.info,entry,file,mode,drawn:null});this.draw();
+  }
+  showLocation(book){
+    Object.assign(this,{book,info:book.info,mode:'location',drawn:null});this.draw();
   }
   url(asset) {
-    const path=this.entry?.board.paths[asset];
-    return path?new URL(path,publishedRoot(this.info.savedRevision)).href:asset?assetURL(this.scenery.book,asset):null;
+    const path=this.mode!=='location'?this.entry.board.paths[asset]:null;
+    return path?new URL(path,publishedRoot(this.info.savedRevision)).href:asset?assetURL(this.book,asset):null;
   }
   sceneDoc(){
     const d=this.draft();
@@ -37,25 +41,32 @@ export class SceneBoard {
   }
   move(coords) {
     const d=this.draft(),doc=this.sceneDoc(),o=doc?.objects.find(v=>v.id===this.selection);
-    if(!o||this.locked)return;
+    if(!o||this.locked||this.mode!=='objects')return;
     Object.assign(o,coords);this.edit(JSON.stringify(doc,null,2)+(d.text.endsWith('\n')?'\n':''));
+  }
+  changeLocation(ref){
+    const d=this.draft(),doc=this.sceneDoc();
+    if(this.mode!=='canvas'||this.locked||!doc||!this.locations.has(ref)||doc.location===ref)return;
+    doc.location=ref;this.edit(JSON.stringify(doc,null,2)+(d.text.endsWith('\n')?'\n':''));
   }
   select(id,focus=false) {
     this.selection=id;this.drawn=null;this.draw();this.reveal();
     if(focus)[...$('board').querySelectorAll('button')].find(b=>b.dataset.object===id)?.focus({preventScroll:true});
   }
   draw() {
-    const d=this.draft(),text=d?.base.path===this.file?d.text:'';
-    this.locked=this.mode!=='objects'||!d||this.info?.readOnly||!!d.external||this.scenery.draft.dirty||
+    const mode=this.mode,locationEditor=mode==='location',d=this.draft();
+    const text=locationEditor?this.scenery.draft.text:d?.base.path===this.file?d.text:'';
+    this.locked=d?.base.path!==this.file||this.info.readOnly||!!d?.external||
       $('appframe').getAttribute('aria-busy')==='true';
-    for(const id of Object.keys(geometry))$(id).disabled=!!this.locked;
-    const sceneryText=this.scenery.draft.text;
-    if(this.drawn===text&&this.drawnScenery===sceneryText)return;
-    this.drawn=text;this.drawnScenery=sceneryText;
-    const board=$('board'),b=this.scenery.stage,doc=this.sceneDoc(),mode=this.mode;
+    for(const id of Object.keys(geometry))$(id).disabled=this.locked||mode!=='objects';
+    if(this.drawn===text)return;
+    this.drawn=text;
+    const board=$('board'),doc=locationEditor?null:this.sceneDoc();
+    if(!locationEditor)this.locationRef=this.locations.has(doc?.location)?doc.location:this.entry.location;
+    const b=locationEditor?this.scenery.stage:sceneryStage(this.book,this.book.get(this.locationRef));
     board.replaceChildren();
     $('boardEmpty').hidden=true;
-    const objects=this.entry.board.objects.map(o=>{
+    const objects=(mode==='objects'||mode==='actions'?this.entry.board.objects:[]).map(o=>{
       const raw=doc?.objects.find(v=>v.id===o.id);
       // Geometry only; labels and reusable entity defaults come from the Engine.
       return {...o,...Object.fromEntries(['x','y','width','height','scale','rotation','anchor','asset','layer','depth'].filter(k=>raw&&Object.hasOwn(raw,k)).map(k=>[k,raw[k]]))};
@@ -64,8 +75,9 @@ export class SceneBoard {
     board.style.aspectRatio=`${b.width} / ${b.height}`;
     $('boardSize').textContent=`${b.width} × ${b.height}`;
     const plane=(o,type)=>{
-      const obj=type==='object'&&mode==='objects',art=mode==='canvas'&&(type==='background'||type==='layer');
-      const el=node(obj||art?'button':'div',null,`plane${obj?' sprite':art?' scenery-plane':''}`);
+      const obj=type==='object'&&mode==='objects',art=type==='background'||type==='layer';
+      const editableArt=art&&locationEditor;
+      const el=node(obj||editableArt?'button':'div',null,`plane${obj?' sprite':editableArt?' scenery-plane':''}`);
       const [u,v]=type==='object'?(o.anchor??[.5,1]):[0,0],w=o.width,h=o.height;
       const pos=(x,y)=>{el.style.left=`${100*(x-u*w)/b.width}%`;el.style.top=`${100*(y-v*h)/b.height}%`;};
       pos(o.x,o.y);el.style.width=`${100*w/b.width}%`;el.style.height=`${100*h/b.height}%`;
@@ -77,9 +89,10 @@ export class SceneBoard {
         if(o.frame?.rect){const [x,y,sw,sh]=o.frame.rect;el.style.overflow='hidden';img.onload=()=>{
           Object.assign(img.style,{position:'absolute',width:`${100*img.naturalWidth/sw}%`,height:`${100*img.naturalHeight/sh}%`,left:`${-100*x/sw}%`,top:`${-100*y/sh}%`});};}
       }else el.classList.add('missing-art');
-      if(art){
-        const id=this.scenery.layerId(o);
-        el.type='button';el.dataset.sceneryLayer=id;el.setAttribute('aria-label',this.scenery.layerName(id));
+      if(art)el.dataset.sceneryLayer=this.scenery.layerId(o);
+      if(editableArt){
+        const id=el.dataset.sceneryLayer;
+        el.type='button';el.setAttribute('aria-label',this.scenery.layerName(id));
         el.setAttribute('aria-pressed',String(id===this.scenery.selection));el.onclick=()=>this.scenery.choose(id);
       }else if(obj){
         const name=nameOf(o);el.dataset.object=o.id;el.title=name;el.setAttribute('aria-label',t('scene.selectObject',{name}));el.setAttribute('aria-pressed',String(o.id===this.selection));
@@ -105,14 +118,14 @@ export class SceneBoard {
     const background={x:0,y:0,width:b.width,height:b.height,asset:b.background};
     plane(background,'background');
     const stack=b.layers.map(o=>({o,type:'layer'}));
-    if(mode==='objects'||mode==='actions')stack.push(...objects.map(o=>({o,type:'object'})));
+    stack.push(...objects.map(o=>({o,type:'object'})));
     stack.sort((a,c)=>(a.o.layer??0)-(c.o.layer??0)||(a.type==='object')-(c.type==='object')||paintOrder(a.o,c.o));
     for(const {o,type} of stack)plane(o,type);
-    if(mode==='canvas'&&this.scenery.selection){
+    if(locationEditor&&this.scenery.selection){
       const selected=b.layers.find(o=>o.id===this.scenery.selection)??background;
       plane(selected,'highlight');
     }
-    if(mode==='paths')this.drawPaths(board,b,this.scenery.book.get(this.entry.scene));
+    if(mode==='paths')this.drawPaths(board,b,this.book.get(this.entry.scene));
     if(mode==='objects')this.drawObjects(objects,nameOf);
   }
   drawPaths(board,{width,height},{walker,entries}){

@@ -1,7 +1,7 @@
 import {t} from '../i18n.js';
 import {node,pretty} from '../display.js';
 import {Draft} from '../draft.js';
-import {ChangeSet,positive} from '../story/change-set.js';
+import {ChangeSet,positive,unique} from '../story/change-set.js';
 import {action,input,select,optional,mediaChoices,choices} from '../story/form.js';
 import {row} from './records.js';
 
@@ -12,6 +12,21 @@ const base='@background'; // Separate from the IDs of additional layers.
 const name=id=>id===base?t('scene.baseImage'):pretty(id);
 const size=({width,height})=>t('scene.pixelSize',{width,height});
 const positiveNumber=value=>Number.isFinite(value)&&value>0;
+const initialGeometry={x:0,y:0,width:100,height:100};
+
+export function sceneryStage(book,location,saved=location){
+  // Keep the stage usable while someone is halfway through typing a size.
+  const dimensions=(entry,original)=>({
+    width:positiveNumber(entry.width)?entry.width:original.width,
+    height:positiveNumber(entry.height)?entry.height:original.height
+  });
+  const originals=new Map((saved.layers??[]).map(l=>[l.id,l]));
+  return {...dimensions(location,saved),background:location.background,layers:(location.layers??[]).map(layer=>{
+    const {x,y,animation}=layer,original=originals.get(layer.id)??initialGeometry;
+    return {...layer,...dimensions(layer,original),x:x??original.x,y:y??original.y,
+      frame:animation?book.get(animation).frames[0]:undefined};
+  })};
+}
 
 class SceneryDraft extends Draft {
   constructor(book,ref){
@@ -31,7 +46,7 @@ class SceneryDraft extends Draft {
   }
 }
 
-export class SceneScenery {
+export class LocationScenery {
   constructor(host,{edit,changed}){
     Object.assign(this,{host,edit,changed,selection:null});
   }
@@ -46,18 +61,7 @@ export class SceneScenery {
     return this.data;
   }
   get stage(){
-    const location=this.location,saved=this.draft.saved;
-    // Keep the stage usable while someone is halfway through typing a size.
-    const dimensions=(entry,original)=>({
-      width:positiveNumber(entry.width)?entry.width:original.width,
-      height:positiveNumber(entry.height)?entry.height:original.height
-    });
-    const originals=new Map((saved.layers??[]).map(l=>[l.id,l]));
-    return {...dimensions(location,saved),background:location.background,layers:(location.layers??[]).map(layer=>{
-      const {x,y,animation}=layer,original=originals.get(layer.id);
-      return {...layer,...dimensions(layer,original),x:x??original.x,y:y??original.y,
-        frame:animation?this.book.get(animation).frames[0]:undefined};
-    })};
+    return sceneryStage(this.book,this.location,this.draft.saved);
   }
   change(apply){
     if(this.locked)return;
@@ -73,6 +77,20 @@ export class SceneScenery {
     this.changed();
     panel.scrollTop=id?0:this.listTop;
     (id?this.host.querySelector('.chapter-return button'):this.rowButtons.get(previous))?.focus({preventScroll:true});
+  }
+  add(){
+    if(this.locked)return;
+    const layers=this.location.layers??[],id=unique('ebene',key=>layers.some(l=>l.id===key));
+    const layer=layers.length?Math.max(...layers.map(l=>l.layer))+1:0;
+    this.change(location=>(location.layers??=[]).push({id,asset:location.background,...initialGeometry,layer}));
+    this.choose(id);
+  }
+  remove(){
+    if(this.locked||!this.selection||this.selection===base)return;
+    const id=this.selection;
+    this.choose(null);
+    this.change(location=>{location.layers=location.layers.filter(l=>l.id!==id);});
+    this.host.querySelector('[data-scenery-edit=add]')?.focus({preventScroll:true});
   }
   move(id,step){
     this.change(location=>{
@@ -97,6 +115,10 @@ export class SceneScenery {
     if(!this.selection){
       this.host.append(node('h2',t('scene.sceneryLayers')));
       this.list=node('div');this.host.append(this.list);
+      if(this.book.schema.$defs.location.properties.layers){
+        const add=action(t('places.addLayer'),()=>this.add());
+        add.dataset.sceneryEdit='add';this.host.append(add);
+      }
     }else{
       this.list=null;
       const back=node('div',null,'side-options chapter-return');
@@ -139,6 +161,8 @@ export class SceneScenery {
           const layer=entry(location);
           if(animation.value)layer.animation=animation.value;else delete layer.animation;
         });
+        const remove=action(t('places.removeLayer'),()=>this.remove());
+        remove.dataset.sceneryEdit='remove';this.host.append(remove);
       }
       this.syncFields=()=>{
         const layer=entry(this.location);
@@ -156,6 +180,10 @@ export class SceneScenery {
   }
   sync(locked){
     this.locked=!!locked;
+    // Undoing the creation of the selected layer returns to the stack.
+    if(this.selection&&this.selection!==base&&!this.location.layers?.some(l=>l.id===this.selection)){
+      this.selection=null;this.mount();return;
+    }
     if(this.last!==this.draft.text){
       this.last=this.draft.text;
       if(this.list){
@@ -178,7 +206,7 @@ export class SceneScenery {
         this.list.replaceChildren(...layers.map(({id},i)=>layerRow(id,i)),layerRow(base));
       }else this.syncFields();
     }
-    for(const control of this.host.querySelectorAll('input,select,[data-step]'))
+    for(const control of this.host.querySelectorAll('input,select,[data-step],[data-scenery-edit]'))
       control.disabled=this.locked||control.dataset.edge==='true';
   }
   layerId(layer){

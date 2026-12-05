@@ -1,7 +1,7 @@
 {
   "gameSettings": "Choose Editor → Game settings to edit the main menu title, in-game display and save slots. From schema 1.10.0, use Browser & sharing for the tab title, icons and link preview. Save the changes together in the header.",
   "heading": "From draft to game",
-  "scenes": "Open a scene from the overview. Edit the scenery layers in Scene canvas. Switch to Characters & objects to edit individual appearances. Use the list on the right to select objects hidden behind others.",
+  "scenes": "Choose the location for this scene in Scene canvas. Edit the base image and its layers in Locations. Switch to Characters & objects to edit individual appearances.",
   "media": "Choose an image to see where it is used and replace its file if needed.",
   "texts": "Choose a game language, find the text and edit it directly in the list.",
   "savePlay": "Saving and playing",

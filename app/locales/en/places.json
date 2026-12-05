@@ -1,8 +1,7 @@
 {
-  "layers": "Edit image layers",
+  "canvas": "Scenery",
   "left": "Left",
   "top": "Top",
-  "order": "Layer order",
   "animation": "Animation",
   "removeLayer": "Remove layer",
   "addLayer": "Add image layer",

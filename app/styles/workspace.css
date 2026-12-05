@@ -35,6 +35,7 @@
 #sceneryInspector, #sceneSectionPage { overflow-wrap: anywhere; }
 #sceneryInspector .layer-size { display: block; color: var(--gd-muted); }
 #sceneryInspector .story-buttons button { min-width: var(--gd-control); padding-inline: 4px; }
+#stagePage:not([hidden]) ~ #storyPage { margin-block-start: 24px; }
 #sceneSectionPage .filterbar { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 #sceneSectionPage .filterbar label { margin: 0; }
 .section-block { margin-top: 32px; }

@@ -76,7 +76,7 @@
   .sidebar { position: sticky; top: var(--shell-header-height); align-self: start; height: calc(100dvh - var(--shell-header-height)); }
 }
 @media (width > 59rem) {
-  .scene-detail .inspector {
+  .stage-workspace .inspector {
     position: sticky; top: var(--shell-header-height); align-self: start;
     height: calc(100dvh - var(--shell-header-height)); overflow-y: auto;
   }

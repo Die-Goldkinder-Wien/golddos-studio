@@ -4,7 +4,8 @@ import {editors, available, mountPicker, markEditor, updatePicker} from './edito
 import {SceneOverview} from './editors/scene-overview.js';
 import {overviews} from './editors/library-overview.js';
 import {drawSceneSection,sceneTabs} from './editors/scene-sections.js';
-import {SceneScenery} from './editors/scene-scenery.js';
+import {LocationScenery} from './editors/location-scenery.js';
+import {locationSelect} from './story/form.js';
 import {standaloneScene} from './workflow.js';
 import {closeMenus} from './menus.js';
 import {SceneBoard} from './scene-board.js';
@@ -37,7 +38,7 @@ export class Workbench {
     }).observe(document.querySelector('.topbar'),{box:'border-box'});
     this.expanded=!matchMedia('(max-width:65rem)').matches;
     this.trail=[];
-    this.scenery=new SceneScenery($('sceneryInspector'),{edit,changed:()=>{
+    this.scenery=new LocationScenery($('sceneryInspector'),{edit,changed:()=>{
       if(!this.expanded)this.reveal();
       this.board.drawn=null;this.board.draw();
     }});
@@ -164,6 +165,7 @@ export class Workbench {
     const overview=this.view==='scenes'&&this.overview,detail=this.view==='scenes'&&!overview;
     const from=this.trail.at(-1);
     const overviewConfig=overviews[this.view],recordDetail=overviewConfig&&!!this.story.selected[this.view];
+    const place=this.view==='places'&&recordDetail,stage=detail||place;
     $('libraryReturn').hidden=!recordDetail;
     $('libraryOverviewNav').hidden=!overviewConfig||recordDetail;
     if(recordDetail)$('toLibraryOverview').textContent=t(overviewConfig.back);
@@ -171,11 +173,17 @@ export class Workbench {
     $('sceneOverview').hidden=$('sideSceneOverview').hidden=!overview;
     const canvas=detail&&this.sceneTab==='canvas';
     const objects=detail&&this.sceneTab==='objects';
-    $('sideScenes').hidden=$('scenePage').hidden=!detail;
-    $('sceneryInspector').hidden=!canvas;
+    $('sideScenes').hidden=!detail;$('stagePage').hidden=!stage;
+    if(!detail)$('sharedScene').hidden=true;
+    if(stage){
+      const label=t(place?'places.canvas':'scene.canvas');
+      $('boardTitle').textContent=label;$('board').setAttribute('aria-label',label);
+    }
+    $('sceneryInspector').hidden=!place;
+    $('sceneLocationInspector').hidden=!canvas;
     $('sceneInspector').hidden=$('boardHint').hidden=!objects;
     $('sceneSectionPage').hidden=!detail||canvas||objects;
-    $('inspectorHead').hidden=detail&&!objects;
+    $('inspectorHead').hidden=stage&&!objects;
     if(detail){
       $('sceneNavTitle').textContent=this.entry.title||pretty(this.entry.scene);
       $('toSceneOverview').textContent=fromChapterScenes?t('scene.toChapterScenes',{name:from.name}):
@@ -186,10 +194,11 @@ export class Workbench {
     const profile=local&&this.chapters.profiles?.profile;
     $('sideProfile').hidden=!profile;$('regularProfileHint').hidden=!profile||!this.chapters.profiles.regular;
     $('sideChapter').hidden=!local||!!profile;$('sideChapters').hidden=this.view!=='chapters'||local;
-    const hasInspector=this.view==='media'||detail,expanded=this.expanded&&hasInspector;
+    const hasInspector=this.view==='media'||stage,expanded=this.expanded&&hasInspector;
     $('sideStory').hidden=$('storyPage').hidden=!library;
+    $('storyLead').hidden=!!place;
     $('appframe').classList.toggle('no-inspector',!expanded);$('appframe').classList.toggle('tools',tools);
-    $('appframe').classList.toggle('scene-detail',detail);
+    $('appframe').classList.toggle('stage-workspace',stage);
     $('inspector').hidden=!expanded;$('menuInspector').setAttribute('aria-expanded',String(expanded));
     $('menuInspector').disabled=!hasInspector;
     markEditor(this.view);
@@ -217,15 +226,15 @@ export class Workbench {
     return this.view!=='media'||this.production.leaveFile();
   }
   get sceneryDraft(){
-    return this.view==='scenes'&&!this.overview?this.scenery.draft:null;
+    return this.view==='places'&&this.scenery.draft?.ref===this.story.selected.places?this.scenery.draft:null;
   }
-  checkSceneryDraft(view,scene){
-    if(this.sceneryDraft?.dirty&&(view!=='scenes'||scene!==this.entry?.scene))throw problem('shell.resolveDraft');
+  checkSceneryDraft(view,ref){
+    if(this.sceneryDraft?.dirty&&(view!=='places'||ref!==this.sceneryDraft.ref))throw problem('shell.resolveDraft');
   }
   async followStory(target,restoring=false) {
     const {view='scenes',ref,detail,kind,chapter,scene,object,language}=target;
     if(!this.info)return false;
-    this.checkSceneryDraft(view,scene);
+    this.checkSceneryDraft(view,ref);
     if(this.view==='chapters'&&!this.chapters.canLeave(target))return false;
     if(this.view==='game-settings'&&!this.settings.canLeave(view))return false;
     if(view==='tools'||(view==='home'&&!this.info.savedRevision)){
@@ -259,10 +268,16 @@ export class Workbench {
       await this.settings.enter(detail,old===view);
       if(this.draft())this.files.close();
     }else if(isStoryView(view)){
+      const previousPlace=old==='places'?this.story.selected.places:null;
       if(overviews[view]&&!ref){
         await this.story.enterOverview(view,target);
       }else await this.story.enter(view,ref,detail,kind);
       this.scopeChapter=this.story.book.game.chapters.includes(chapter)?chapter:undefined;
+      if(view==='places'&&this.story.selected.places){
+        const reset=previousPlace!==this.story.selected.places;
+        if(reset)this.expanded=true;
+        this.drawLocation(this.story.book,reset);
+      }
     }else if(view==='media'){
       if(ref||kind||restoring){
         if(old!==view||ref!==this.production.current()?.id||(kind??'')!==$('assetType').value){
@@ -284,16 +299,26 @@ export class Workbench {
     if(!same||(object&&mode==='objects'&&object!==this.board.selection))this.expanded=true;
     this.sceneTab=mode;
     this.entry=s;this.chapter=chapter;this.view='scenes';this.overview=false;
-    this.scenery.attach(book,s.location,reset);
-    this.drawScenePanel(book,!reset);
+    this.board.show(book,s,file,mode,object);
+    this.drawScenePanel(book);
     this.syncProfile();this.layout();
     if(reset)$('inspector').scrollTop=0;
-    this.board.show(this.info,s,file,mode,object);this.markScene();return true;
+    this.markScene();return true;
   }
-  drawScenePanel(book,keepOpen=true){
-    if(this.sceneTab==='canvas')this.scenery.mount(keepOpen);
-    else if(this.sceneTab!=='objects')
+  drawScenePanel(book){
+    if(this.sceneTab==='canvas'){
+      const host=$('sceneLocationInspector');host.replaceChildren();
+      this.locationPicker=locationSelect(host,book,this.board.locationRef);
+      this.locationPicker.id='sceneLocation';
+      this.locationPicker.onchange=()=>this.board.changeLocation(this.locationPicker.value);
+    }else if(this.sceneTab!=='objects')
       drawSceneSection($('sceneSectionPage'),book,this.story,this.entry.scene,this.chapter?.chapter,this.sceneTab);
+  }
+  drawLocation(book,reset=false){
+    this.scenery.attach(book,this.story.selected.places,reset);
+    this.scenery.mount(!reset);
+    this.board.showLocation(book);
+    if(reset)$('inspector').scrollTop=0;
   }
   syncProfile(){
     const sel=$('profile'),choices=(this.info?.contexts??[]).filter(c=>c.scene===this.entry?.scene&&c.chapter===this.chapter?.chapter);
@@ -353,13 +378,15 @@ export class Workbench {
       const file=info.candidate.manifest.definitions[this.entry.scene];
       if(!this.draft()||first||(!this.draft().dirty&&this.draft().base.path!==file))await this.open(file);
       const book=await this.story.ready();
-      this.scenery.attach(book,this.entry.location);
-      this.syncProfile();this.board.show(info,this.entry,file,this.sceneTab);
+      this.syncProfile();this.board.show(book,this.entry,file,this.sceneTab);
       this.drawScenePanel(book);
     }
     else if(this.view==='chapters') await this.chapters.enter(this.chapters.route());
     else if(this.view==='game-settings')await this.settings.enter(this.settings.page,true);
-    else if(isStoryView(this.view)) await this.story.enter(this.view,undefined,this.story.detail);
+    else if(isStoryView(this.view)){
+      await this.story.enter(this.view,undefined,this.story.detail);
+      if(this.view==='places'&&this.story.selected.places)this.drawLocation(this.story.book);
+    }
     else if(this.view==='texts')await this.linkTexts();
     this.layout();
   }
@@ -371,13 +398,19 @@ export class Workbench {
     if(this.view==='game-settings')this.settings.sync();
     $('mediaClips').disabled=busy||!this.info?.savedRevision||this.info.readOnly;
     $('sceneOverview').inert=$('sideSceneOverview').inert=busy;
-    $('sceneSectionPage').inert=$('sideScenes').inert=$('sceneObjectList').inert=$('scenePage').inert=$('sceneryInspector').inert=busy;
+    $('sceneSectionPage').inert=$('sideScenes').inert=$('sceneObjectList').inert=$('stagePage').inert=
+      $('sceneryInspector').inert=$('sceneLocationInspector').inert=busy;
     $('backContext').disabled=busy;
     if(this.view==='scenes'&&!this.overview&&this.entry){
+      this.board.draw();
       if(this.sceneTab==='canvas'){
-        const draft=this.draft();
-        this.scenery.sync(busy||draft?.dirty||draft?.external||this.info.readOnly);
+        this.locationPicker.value=this.board.locationRef;
+        this.locationPicker.disabled=this.board.locked;
       }
+    }
+    if(this.sceneryDraft){
+      const draft=this.draft();
+      this.scenery.sync(busy||draft?.dirty||draft?.external||this.info.readOnly);
       this.board.draw();
     }
     if(this.view==='texts')this.texts.draw();
@@ -393,6 +426,7 @@ export class Workbench {
     if(this.view==='chapters')this.chapters.draw(true);
     if(this.view==='game-settings')this.settings.mount();
     if(isStoryView(this.view))this.story.draw(this.view,this.story.selected[this.view],this.story.detail);
+    if(this.sceneryDraft)this.drawLocation(this.story.book);
     this.layout();
   }
 }

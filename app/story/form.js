@@ -77,6 +77,7 @@ export function words(parent, book, name, caption, options) {
 
 export const choices = (book, refs) => refs.map(ref => [ref, book.name(ref)]);
 export const mediaChoices = (book, refs) => refs.map(ref => [ref, ref.startsWith('asset:') ? ref.slice(6).replaceAll('-', ' ') : book.name(ref)]);
+export const locationSelect=(host,book,ref)=>select(host,'place',t('chapters.location'),choices(book,book.refs('location')),ref);
 
 export function sceneUses(parent, book, scene) {
   const chapters = book.chaptersOf(scene);

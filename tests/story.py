@@ -165,9 +165,10 @@ def main():
             ed.button('Vorlage bearbeiten');ed.fields(height='125');ed.save()
             assert doc('entity:kollegin')['template']['height']==125
             ed.editor('chapters');ed.chapter(chapter);ed.section('scenes')
-            ed.click(f'tr[data-scene="{scene}"] .chapter-link');ed.click('[data-scene-tab=settings]');ed.click('#editThisScene');ed.fields(place='location:depot');ed.save()
+            ed.click(f'tr[data-scene="{scene}"] .chapter-link')
+            ed.click('#sceneLocation option[value="location:depot"]');ed.click('#save')
             assert doc(scene)['location']=='location:depot' and doc('scene:morning')['location']==intro['location']
-            ed.click('#editThisScene');ed.fields(place=intro['location']);ed.save()
+            ed.click(f'#sceneLocation option[value="{intro["location"]}"]');ed.click('#save')
 
             ed.editor('chapters');ed.chapter('chapter:intro');ed.section('scenes')
             ed.button('Szene zuordnen');ed.fields(existing=scene);ed.save()

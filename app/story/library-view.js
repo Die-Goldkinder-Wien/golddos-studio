@@ -1,14 +1,12 @@
 import {t} from '../i18n.js';
 import {$,node} from '../display.js';
 import {sections} from '../editors/catalog.js';
-import {visits,thumbnail} from '../editors/records.js';
+import {visits} from '../editors/records.js';
 import {action} from './form.js';
 import {drawLibraryOverview,overviews} from '../editors/library-overview.js';
 
 function placeRecord(body,book,ref,ctl){
-  const place=book.get(ref);
-  body.append(action(t('story.editPlace'),()=>ctl.command('place',ref)),thumbnail(book,place.background),
-    node('small',`${t('story.dimensions',place)} · ${t('story.layerCount',{count:place.layers?.length??0})}`),
+  body.append(action(t('story.editPlace'),()=>ctl.command('place',ref)),
     node('h3',t('story.usedIn')),...visits(book,book.scenesAt(ref),ctl));
 }
 

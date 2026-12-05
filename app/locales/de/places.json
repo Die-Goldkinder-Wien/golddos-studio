@@ -1,8 +1,7 @@
 {
-  "layers": "Bildebenen bearbeiten",
+  "canvas": "Kulisse",
   "left": "Links",
   "top": "Oben",
-  "order": "Reihenfolge",
   "animation": "Animation",
   "removeLayer": "Ebene entfernen",
   "addLayer": "Bildebene hinzufügen",

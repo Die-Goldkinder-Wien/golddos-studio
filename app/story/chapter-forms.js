@@ -1,13 +1,13 @@
 import {t, problem} from '../i18n.js';
 import {node} from '../display.js';
 import {createChapter,createScene,editScene,assignScene,detachScene} from './chapters.js';
-import {select, input, group, words, choices, toggleGroup, sceneUses, optional} from './form.js';
+import {select, input, group, words, choices, toggleGroup, sceneUses, optional, locationSelect} from './form.js';
 import {sceneSpace} from '../editors/stage.js';
 import {repeat} from '../editors/records.js';
 
 function freshScene(parent,book,preferredPlace){
   const titles=words(parent,book,'sceneName',t('chapters.newName'));
-  const place=select(parent,'place',t('chapters.location'),choices(book,book.refs('location')),preferredPlace);
+  const place=locationSelect(parent,book,preferredPlace);
   return ()=>({titles:titles(),location:place.value});
 }
 
@@ -60,7 +60,6 @@ export function sceneForm(parent, book, ref) {
   sceneUses(parent, book, ref);
   const scene = book.get(ref);
   const titles = words(parent, book, 'sceneName', t('chapters.sceneName'), {key: scene.title});
-  const location = select(parent, 'place', t('chapters.location'), choices(book, book.refs('location')), scene.location);
   const locals=book.schema.$defs.scene.properties.locals&&repeat(optional(parent,t('scene.locals')),Object.entries(scene.locals??{}),(el,row)=>{
     const [key,v]=row??[],id=input(el,'localKey',t('chapters.identifier'),key);id.readOnly=!!key;
     const initial=select(el,'localInitial',t('chapters.initial'),[['false',t('chapters.off')],['true',t('chapters.on')]],String(v?.initial??false));
@@ -68,7 +67,7 @@ export function sceneForm(parent, book, ref) {
     return ()=>[id.value,{initial:initial.value==='true',restore:restore.value}];
   },t('chapters.createFlag'));
   return tx=>{
-    editScene(tx,ref,{titles:titles(),location:location.value});
+    editScene(tx,ref,{titles:titles(),location:scene.location});
     if(locals){
       const rows=locals(),values=Object.fromEntries(rows);
       if(Object.keys(values).length!==rows.length)throw problem('chapters.duplicateFlag');

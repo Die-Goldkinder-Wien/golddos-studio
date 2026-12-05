@@ -37,7 +37,7 @@ def main():
                 """)
             dark=appearance()
             assert dark['choice']=='dark' and dark['logos']==['GoldDOS-Studio-dark.svg'],dark
-            assert text('#pageTitle')=='Startseite' and js(cmd,"return document.querySelector('#scenePage').hidden && !document.querySelector('#editor').value")
+            assert text('#pageTitle')=='Startseite' and js(cmd,"return document.querySelector('#stagePage').hidden && !document.querySelector('#editor').value")
             ed.editor('scenes');ed.scene('scene:morning')
             switch('en')
             assert text('#languageValue')=='English' and text('#themeValue')=='Dark'

@@ -20,10 +20,7 @@ const clearEdits=()=>{undo.length=redo.length=0;lastInput=editOwner=null;};
 const localDraft=()=>{
   if(bench?.view==='chapters')return bench.chapters.localDraft;
   if(bench?.view==='game-settings')return bench.settings.draft;
-  // Keep the scenery draft across section changes. As for scene instances,
-  // resolve pending edits to one document before editing a different one.
-  const scenery=bench?.sceneryDraft;
-  return scenery&&(scenery.dirty||(bench.sceneTab==='canvas'&&!draft?.dirty&&!draft?.external))?scenery:null;
+  return bench?.sceneryDraft;
 };
 const activeDraft=()=>localDraft()??draft;
 const authoring = new Authoring();

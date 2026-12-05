@@ -61,8 +61,7 @@ export function drawSceneSection(host,book,ctl,scene,chapter,tab){
   }
   if(tab==='settings'){
     const owners=book.chaptersOf(scene).map(ch=>book.name(ch));
-    host.append(node('p',t('scene.location',{name:book.name(d.location)})),
-      node('p',owners.length?t('chapters.usedBy',{chapters:owners.join(', ')}):t('scene.unassigned')));
+    host.append(node('p',owners.length?t('chapters.usedBy',{chapters:owners.join(', ')}):t('scene.unassigned')));
     const edit=action(t('scene.edit'),()=>ctl.command('scene',scene));edit.id='editThisScene';host.append(edit);
   }
 }

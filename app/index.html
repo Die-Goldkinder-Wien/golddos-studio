@@ -128,10 +128,10 @@
       </div>
       <div id="sceneTable"></div><p id="noScenes" class="subtle" hidden data-t="scene.noResults"></p>
     </section>
-    <div id="scenePage" hidden>
+    <div id="stagePage" hidden>
       <p id="sharedScene" class="warning" hidden></p>
-      <section class="board-card"><header class="cardbar"><span><svg><use href="#i-grid"/></svg><span data-t="scene.canvas"></span></span><small id="boardSize"></small></header>
-        <div class="mat"><div id="board" data-t-aria-label="scene.canvas"></div><p id="boardEmpty" class="empty" data-t="scene.loading"></p></div>
+      <section class="board-card"><header class="cardbar"><span><svg><use href="#i-grid"/></svg><span id="boardTitle"></span></span><small id="boardSize"></small></header>
+        <div class="mat"><div id="board"></div><p id="boardEmpty" class="empty" data-t="scene.loading"></p></div>
         <footer class="cardbar"><small id="boardHint" data-t="scene.selectToEdit"></small><span class="badge" data-t="scene.still"></span></footer>
       </section>
     </div>
@@ -207,6 +207,7 @@
   </main>
   <aside id="inspector" class="inspector" hidden data-t-aria-label="common.properties"><header id="inspectorHead" class="inspector-head"><svg><use href="#i-panel"/></svg><h2 data-t="common.properties"></h2></header>
     <section id="sceneryInspector" hidden></section>
+    <section id="sceneLocationInspector" hidden></section>
     <section id="sceneSectionPage" hidden></section>
     <section id="sceneInspector" hidden>
       <div id="sceneObjectList"><div class="side-heading"><h2 data-t="scene.objects"></h2><span id="objectCount" class="count"></span></div><div id="sceneObjects" class="side-options"></div></div>
