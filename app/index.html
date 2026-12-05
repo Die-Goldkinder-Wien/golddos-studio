@@ -64,6 +64,10 @@
         <div class="side-options chapter-return"><button class="menu-entry" id="toSceneOverview"></button></div>
         <div class="side-heading"><h2 id="sceneNavTitle"></h2></div>
         <div class="side-options" id="sceneSections"></div>
+        <div class="side-options chapter-tools">
+          <button class="menu-entry" type="button" id="launch" disabled aria-describedby="scenePlayHint"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-t="scene.play"></span></button>
+          <small id="scenePlayHint" hidden></small>
+        </div>
       </nav>
       <nav id="sideChapters" hidden aria-labelledby="chapterNavTitle">
         <div class="side-heading"><h2 id="chapterNavTitle" data-t="story.chapters"></h2></div>
@@ -99,7 +103,7 @@
   <main id="workspace" tabindex="-1">
     <button id="backContext" class="context-back" hidden></button>
     <header class="workspace-head"><div class="head-titles"><p class="crumb" id="breadcrumb" hidden></p><h1 id="pageTitle" data-t="shell.startPage"></h1><p id="regularProfileHint" class="subtle" hidden data-t="chapters.regularEntry"></p></div>
-      <div class="actions"><button id="newStoryItem" class="primary" hidden></button><button id="launch" class="primary" hidden disabled aria-describedby="scenePlayHint"><svg><use href="#i-play"/></svg><span data-t="scene.play"></span></button><small id="scenePlayHint" hidden data-t="scene.noEntry"></small>
+      <div class="actions"><button id="newStoryItem" class="primary" hidden></button>
       <button id="toggleInspector" hidden aria-controls="inspector" aria-expanded="false" data-t-aria-label="shell.inspectorHint" data-t-title="shell.inspectorHint"><svg><use href="#i-panel"/></svg></button></div></header>
     <p id="message" class="notice" role="status"></p>
     <div id="conflictBar" class="warning" hidden><span data-t="shell.externalChange"></span> <button data-tool="filesTool" data-t="shell.compare"></button></div>

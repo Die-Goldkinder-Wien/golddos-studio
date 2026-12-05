@@ -67,10 +67,14 @@ function render() {
   $('editor').readOnly = !!project?.readOnly;
   $('validate').disabled = busy || project?.mode !== 'project';
   $('openDefinition').disabled = busy || !$('definitions').value;
-  $('launch').disabled = busy || !!unsaved || !project?.savedRevision || !$('profile').value;
+  const sceneTestHint=busy?task:unsaved?t('common.saveDraftFirst'):!project?.savedRevision?t('scene.noSavedRevision'):
+    !$('profile').value?t('scene.noEntry'):'';
+  $('launch').disabled=!!sceneTestHint;
+  $('scenePlayHint').textContent=sceneTestHint;
+  $('scenePlayHint').hidden=!sceneTestHint;
   $('testChapter').disabled=busy||!!unsaved||!!draft?.external||bench?.view!=='chapters'||!bench.chapters.entry;
   $('testChapter').title=unsaved?t('common.saveDraftFirst'):'';
-  $('launch').title=unsaved?t('common.saveDraftFirst'):$('profile').value?t('scene.playSaved'):t('scene.noEntry');
+  $('launch').title=sceneTestHint||t('scene.playSaved');
   $('boardHint').textContent=unsaved?t('scene.saveToPlay'):
     bench?.entry&&!$('profile').value?t('scene.noEntry'):t('scene.selectToEdit');
   $('enter').disabled = $('launch').disabled || !['active','idle'].includes(preview.state);

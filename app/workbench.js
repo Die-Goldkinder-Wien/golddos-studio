@@ -167,8 +167,6 @@ export class Workbench {
     $('sideStory').hidden=$('storyPage').hidden=$('newStoryItem').hidden=!library;
     $('appframe').classList.toggle('no-inspector',!expanded);$('appframe').classList.toggle('tools',tools);
     $('inspector').hidden=!expanded;$('toggleInspector').hidden=!hasInspector;$('toggleInspector').setAttribute('aria-expanded',String(expanded));
-    $('launch').hidden=!detail;
-    $('scenePlayHint').hidden=!detail||!!$('profile').value;
     $('menuInspector').disabled=!hasInspector;
     markEditor(this.view);
     $('backContext').hidden=detail||!from;

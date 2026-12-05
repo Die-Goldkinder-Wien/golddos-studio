@@ -35,6 +35,7 @@ def main():
             assert [doc(c) for c in ('chapter:intro',chapter)]==chapters
             assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Hof am Morgen'
             assert js(cmd,"return document.querySelector('#launch').disabled")
+            assert js(cmd,"const hint=document.querySelector('#sideScenes #scenePlayHint');return hint.getClientRects().length && hint.innerText")=='Für diese Szene ist kein direkter Einstieg verfügbar.'
             ed.click('[data-scene-tab=settings]');ed.click('#editThisScene');ed.fields(**{'sceneName.de':'Hof bei Nacht'});ed.save()
             cmd('/refresh',{});ed.idle()
             assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Hof bei Nacht'
@@ -61,6 +62,14 @@ def main():
                 ed.click('#chapterDetail [data-scene="scene:morning"] .chapter-link')
                 check_return(f'← Zu den Szenen von „{name}“',f'Kapitel / {name}')
                 ed.click('#toSceneOverview');assert cmd('/url')==source
+            ed.click('#chapterDetail [data-scene="scene:quay"] .chapter-link')
+            for tab in ('canvas','paths','actions','settings'):
+                ed.click(f'#sceneSections [data-scene-tab={tab}]')
+                assert js(cmd,"return [...document.querySelectorAll('button')].filter(b=>b.innerText==='Szene testen' && b.getClientRects().length).map(b=>b.closest('nav')?.id)")==['sideScenes']
+            ed.click('#launch')
+            js(cmd,"document.querySelector('#inspectPreview').click()");ed.idle()
+            inspection=json.loads(js(cmd,"return document.querySelector('#inspection').textContent"))
+            assert inspection['context']=={'chapter':chapter,'scene':'scene:quay','profile':'profile:away'}
             print('PASS: shared location, shared and standalone scenes, empty list creation, editing, search/filter/sort and both return paths.')
 
 

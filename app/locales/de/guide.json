@@ -5,7 +5,7 @@
   "media": "Wähle ein Bild, prüfe seine Einsatzorte und ersetze bei Bedarf die Datei.",
   "texts": "Wähle die Sprache, suche den Text und ändere ihn direkt in der Liste.",
   "savePlay": "Speichern und spielen",
-  "savePlayHint": "Speichern (⌘S oder Strg+S) schreibt deinen Entwurf in die Arbeitskopie. „Szene spielen“ startet den gespeicherten Stand im eigenen Fenster.",
+  "savePlayHint": "Speichern (⌘S oder Strg+S) schreibt deinen Entwurf in die Arbeitskopie. „Szene testen“ in der Seitenleiste öffnet den gespeicherten Stand in einem eigenen Tab.",
   "export": "Export",
   "exportHint": "Unter „Projekt → Spiel exportieren“ erzeugst du eine geprüfte Spielfassung."
 }
