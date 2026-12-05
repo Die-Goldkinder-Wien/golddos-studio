@@ -64,6 +64,9 @@ def main():
         with workspace(root,tmp,logs) as url:
             cmd('/window/rect',{'width':1440,'height':900})
             cmd('/url',{'url':url});ed.idle();ed.editor('scenes');ed.scene(scene)
+            assert js(cmd,"""const left=document.querySelector('.sidebar').getBoundingClientRect();
+              const right=document.querySelector('#inspector').getBoundingClientRect();
+              return Math.abs(left.top-right.top)<1 && Math.abs(left.bottom-right.bottom)<1;"""),'Inspector must fill its column even with a short layer list'
             assert js(cmd,"return document.querySelector('#sceneryInspector h2').textContent")=='Bildebenen'
             assert stack()==['front','rear','@background'] and canvas_order()==['@background','rear','front']
             assert not visible('#board [data-object]') and not visible('#board .path-marker')

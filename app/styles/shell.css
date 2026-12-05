@@ -78,7 +78,7 @@
 @media (width > 59rem) {
   .scene-detail .inspector {
     position: sticky; top: var(--shell-header-height); align-self: start;
-    max-height: calc(100dvh - var(--shell-header-height)); overflow-y: auto;
+    height: calc(100dvh - var(--shell-header-height)); overflow-y: auto;
   }
 }
 @media (max-width: 75.99rem) {
