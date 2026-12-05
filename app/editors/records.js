@@ -1,4 +1,5 @@
-import {t} from '../i18n.js';
+import {t,uiLanguage} from '../i18n.js';
+import {table,renderRows} from '../data-table.js';
 import {node,labelOf} from '../display.js';
 import {publishedRoot} from '../workflow.js';
 import {action} from '../story/form.js';
@@ -50,9 +51,34 @@ export function assetURL(book,id) {
 }
 
 export function mediaRows(host,assets,visit,emptyKey) {
-  if(!assets.length)host.append(node('p',t(emptyKey),'subtle'));
-  for(const a of assets)host.append(row(a.id,`${labelOf(a.type)} · ${labelOf(a.availability)}`,
-    [action(t('editors.open'),()=>visit({view:'media',ref:a.id}))]));
+  if(!assets.length){host.append(node('p',t(emptyKey),'subtle'));return;}
+  const filters=node('div',null,'filterbar'),search=node('input');search.type='search';
+  function field(key,control){
+    const label=node('label',t(key));label.append(control);filters.append(label);
+  }
+  function choices(key,property){
+    const select=node('select');
+    select.add(new Option(t('common.all'),''));
+    for(const value of [...new Set(assets.map(a=>a[property]))].sort((a,b)=>labelOf(a).localeCompare(labelOf(b),uiLanguage)))
+      select.add(new Option(labelOf(value),value));
+    field(key,select);return select;
+  }
+  field('media.search',search);
+  const type=choices('media.type','type'),status=choices('media.availability','availability');
+  const list=table(t('chapters.mediaList'),['media.id','media.kind','media.availability'],'media-table',{column:0});
+  const empty=node('p',t('media.noMatches'),'subtle');
+  function draw(){
+    const query=search.value.trim().toLocaleLowerCase(uiLanguage);
+    const matches=assets.filter(a=>a.id.toLocaleLowerCase(uiLanguage).includes(query)&&
+      (!type.value||type.value===a.type)&&(!status.value||status.value===a.availability));
+    renderRows(list,matches,(tr,a)=>{
+      tr.insertCell().append(action(a.id,()=>visit({view:'media',ref:a.id}),'chapter-link'));
+      tr.insertCell().textContent=labelOf(a.type);tr.insertCell().textContent=labelOf(a.availability);
+    });
+    empty.hidden=!!matches.length;
+  }
+  search.oninput=type.onchange=status.onchange=draw;
+  host.append(filters,list,empty);draw();
 }
 
 export function thumbnail(book,id) {

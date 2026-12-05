@@ -19,7 +19,7 @@ def main():
         def sort(i):ed.click(f'#sceneTable th:nth-child({i}) button')
         def media():
             ed.click('#sceneMediaList')
-            return js(cmd,"return [...document.querySelectorAll('#sceneSectionPage .story-row strong')].map(e=>e.textContent)")
+            return js(cmd,"return [...document.querySelectorAll('#sceneSectionPage .media-table tbody button')].map(e=>e.textContent)")
         def check_return(label,crumb):
             for tab in ('canvas','paths','actions','settings'):
                 ed.click(f'#sceneSections [data-scene-tab={tab}]')
@@ -59,6 +59,13 @@ def main():
             filter('sceneChapterFilter',chapter);filter('sceneSearch','of');sort(2)
             assert [r[0] for r in rows()]==['Hof']
             ed.scene('scene:morning');cmd('/refresh',{});ed.idle()
+            assert media()==['asset:actor','asset:room']
+            ed.click('#sceneSectionPage th:first-child button')
+            def media_ids():
+                return js(cmd,"return [...document.querySelectorAll('#sceneSectionPage tbody button')].map(e=>e.textContent)")
+            assert media_ids()==['asset:room','asset:actor']
+            js(cmd,"const q=document.querySelector('#sceneSectionPage input[type=search]');q.value='ACTOR';q.dispatchEvent(new Event('input'))")
+            assert media_ids()==['asset:actor']
             check_return('← Zur Szenenübersicht','Arbeitsbereich / Szenen');ed.click('#toSceneOverview')
             assert [r[0] for r in rows()]==['Hof']
             assert js(cmd,"return document.querySelector('#sceneChapterFilter').value") == chapter
@@ -78,7 +85,7 @@ def main():
                 ed.click('#toSceneOverview');assert cmd('/url')==source
             ed.click('#chapterDetail [data-scene="scene:quay"] .chapter-link')
             assert media()==['asset:room']
-            ed.click('#sceneSectionPage .story-row button');ed.click('#backContext')
+            ed.click('#sceneSectionPage .media-table tbody button');ed.click('#backContext')
             assert js(cmd,"return document.querySelector('#sceneMediaList').getAttribute('aria-current')")=='true'
             for tab in ('canvas','paths','actions','settings'):
                 ed.click(f'#sceneSections [data-scene-tab={tab}]')
