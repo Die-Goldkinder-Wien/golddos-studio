@@ -96,6 +96,8 @@ Mit **Ab hier testen** startest du genau die gespeicherte Startsituation – aus
 
 Unter **Besitzer** legst du fest, wessen Inventar im Spiel angezeigt wird und wie viele Gegenstände ein Besitzer aufnehmen kann. Eine leere Kapazität bedeutet unbegrenzt. Unter **Kombinationen** verbindest du zwei lokale Inventareinträge mit einer Bezeichnung, bei Bedarf einer Bedingung und einer Aktion. Eine Regel gilt für beide Reihenfolgen. Soll sich ein Gegenstandszustand ändern, definiere den Zustand im Gegenstandseditor und lass die Kombination das passende Ereignis auslösen.
 
+Unter **Kapitel → Rätsel** kannst du ein vorhandenes Rätsel zuordnen, auch wenn seine Spielhandlung noch fehlt. **Wird ausgelöst durch** zeigt für dieses Kapitel jeden Weg zum Lösungsversuch, etwa einen Klick oder eine Dialogantwort, die ein Ereignis auslöst. Über den Rätseltitel gelangst du zu Bedingung, Hinweisen, Rückmeldung und Erfolgsschritten in **Abläufe & Rätsel**. **← Zurück zu …** führt zur aktualisierten Liste desselben Kapitels.
+
 Spieltitel, Anzeige und Speicherplätze liegen unter **Projekt → Spieleinstellungen**. Welche Bausteine angelegt werden können, richtet sich nach der gewählten GoldDOS-Version.
 
 1. **Szenen:** Öffne **Editor → Szenen** und wähle unter **Aktuelle Szene** den gewünschten Besuch. Wähle eine Figur im Bild oder links in der Liste. Rechts erscheinen ihre Position und ihre Medien. Ziehe die Figur im Bild oder ändere die Koordinaten. Die Szenenfläche ist ein statisches Layout mit Kulisse und Grundbildern; Bewegung, Spielregeln und Interaktionen siehst du über **Szene spielen**.
@@ -154,6 +156,7 @@ python3 tests/chapter_detail.py  # Zweites Kapitel, Sprachen, Facheditoren und r
 python3 tests/chapter_scenes.py  # Startsituationen, Zuordnungen und Rückweg zu den Übergängen
 python3 tests/chapter_profiles.py  # Profilentwurf, regulärer Einstieg und Engine-Vorschau mit/ohne Schlüssel
 python3 tests/chapter_inventory.py # Inventar zuordnen, Besitzer festlegen und eine Kombination in beiden Reihenfolgen spielen
+python3 tests/chapter_puzzles.py   # Kapitelzuordnung und Lösungsversuche vor und nach einer gespeicherten Ablaufänderung
 python3 tests/navigation.py  # Browser-Zurück/Vorwärts, Direktadressen und Entwurfsschutz
 python3 tests/languages.py  # Studio-Sprache wechseln, Spieltext-Entwurf behalten (Schema 1.9)
 python3 tests/handbook.py   # Lesewege, Sprachwechsel, Studio-Links und offener Entwurf

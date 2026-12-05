@@ -8,6 +8,7 @@ import {drawView,viewForm,pageForm} from './detail-views.js';
 import {drawAnimation,animationForm} from './animation.js';
 import {objectivesForm,gameForm} from './progression.js';
 import {assignItemForm,ownerForm,recipeForm} from './inventory-forms.js';
+import {assignPuzzleForm} from './chapter-puzzles.js';
 import {transitionTargetForm} from './transition-target.js';
 import {hitForm} from './stage.js';
 import {chapterForm,createSceneForm,flagsForm,sceneForm,assignSceneForm,detachForm} from '../story/chapter-forms.js';
@@ -57,6 +58,7 @@ export const commands={
   prop:['objects.editProp',propForm,'objects.addProp'],item:['objects.editItem',itemForm,'objects.addItem'],
   inventory:['objects.inChapter',inventoryForm],speaker:['characters.editRole',speakerForm,'characters.createRole'],
   assignItem:['chapters.assignItem',assignItemForm],createOwner:['chapters.createOwner',ownerForm],editOwner:['chapters.editOwner',ownerForm],
+  assignPuzzle:['chapters.assignPuzzle',assignPuzzleForm],
   createRecipe:['chapters.createRecipe',recipeForm],editRecipe:['chapters.editRecipe',recipeForm],
   dialogue:['conversations.settings',dialogueForm,'conversations.create'],line:['conversations.line',lineForm],
   reply:['conversations.reply',replyForm],event:['rules.editEvent',eventForm,'rules.addEvent'],

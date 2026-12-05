@@ -92,11 +92,14 @@
 .inventory-tabs { gap: 0; margin: 0 0 20px; border-bottom: 1px solid var(--gd-border); }
 .inventory-tabs button { padding-inline: 16px; border: 0; border-bottom: 3px solid transparent; background: transparent; font-size: 1rem; font-weight: 400; }
 .inventory-tabs [aria-current=page] { font-weight: 700; border-bottom-color: var(--gd-gold); }
-.inventory-table { overflow-wrap: anywhere; }
-.inventory-table :is(td,th):last-child { text-align: start; width: auto; }
-.inventory-table td:first-child { width: 36%; }
+:is(.inventory-table,.puzzle-table) { overflow-wrap: anywhere; }
+:is(.inventory-table,.puzzle-table) :is(td,th):last-child { text-align: start; width: auto; }
+:is(.inventory-table,.puzzle-table) td:first-child { width: 36%; }
 .inventory-table small { display: block; }
-.inventory-table + p { margin-block: 12px; }
+:is(.inventory-table,.puzzle-table) + p { margin-block: 12px; }
+.puzzle-table td { vertical-align: top; }
+.puzzle-triggers { list-style: none; margin: 0; padding: 0; }
+.puzzle-triggers li + li { border-top: 1px solid var(--gd-border); }
 #chapterDetail .fold > label { margin-block: 8px; }
 @media (min-width: 50rem) {
   #chapterDetail label:has(input[lang]) { grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr); align-items: center; gap: 12px; }

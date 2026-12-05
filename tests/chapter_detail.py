@@ -125,7 +125,7 @@ def main():
                     assert doc(ref)['inventory']['slots']=={'fare':'item:ticket'} and 'items' not in doc('profile:dock')
                     ed.click('#backContext');assert text('#pageTitle')=='Inventar'
                     ed.section('puzzles');assert 'Brama' in text('#chapterDetail') and 'Zamek' not in text('#chapterDetail')
-                    ed.button('Öffnen');ed.button('Rätsel bearbeiten');assert js(cmd,"return document.querySelector('#storyFields [name=chapter]').value")==ref
+                    ed.click('tr[data-puzzle="puzzle:gate"] td:first-child .chapter-link');ed.button('Rätsel bearbeiten');assert js(cmd,"return document.querySelector('#storyFields [name=chapter]').value")==ref
                     ed.fields(**{'incomplete.pl':'Jeszcze nie'});ed.save()
                     assert doc('chapter:intro')['puzzles']==['puzzle:lock'] and doc(ref)['puzzles']==['puzzle:gate']
                     ed.click('#backContext');assert text('#pageTitle')=='Rätsel'

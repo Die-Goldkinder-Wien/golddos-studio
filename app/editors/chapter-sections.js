@@ -3,6 +3,7 @@ import {node,labelOf} from '../display.js';
 import {action} from '../story/form.js';
 import {row} from './records.js';
 import {describeCall} from './calls.js';
+import {drawChapterPuzzles} from './chapter-puzzles.js';
 
 export const sections={
   settings:'chapters.settings',scenes:'shell.scenes',profiles:'chapters.startSetups',inventory:'chapters.inventory',
@@ -19,9 +20,7 @@ export function drawChapterSection(body,book,ref,page,ctl) {
   body.replaceChildren();
   if(page==='puzzles'){
     if(!props.puzzles)return empty('editors.unsupported');
-    body.append(link('chapters.managePuzzles',{view:'interactions',kind:'puzzle',chapter:ref}));
-    if(!ch.puzzles?.length)empty('chapters.noPuzzles');
-    for(const id of ch.puzzles??[])body.append(row(book.name(id),'',[link('editors.open',{view:'interactions',ref:id,chapter:ref})]));
+    drawChapterPuzzles(body,book,ref,ctl);
   }else if(page==='goals'){
     if(!props.objectives)return empty('editors.unsupported');
     body.append(button('chapters.editGoals','goals'));

@@ -3,6 +3,7 @@ import {node} from '../display.js';
 import {action,input,select,words,optional,choices} from '../story/form.js';
 import {stepFields,conditionField,describeCall} from './calls.js';
 import {repeat,usage} from './records.js';
+import {registerPuzzle} from '../story/puzzles.js';
 
 export function eventForm(host,book,ref) {
   const event=ref&&book.get(ref);
@@ -45,7 +46,7 @@ export function puzzleForm(host,book,ref,_,context) {
     d.title=tx.text(id,'title',values,d.title);d.incomplete=tx.text(id,'incomplete',incomplete(),d.incomplete);
     d.when=condition(tx,id,'when');d.success=success(tx,id,'success');
     const list=hints(tx,id,'hints');if(list.length)d.hints=list;else delete d.hints;
-    if(chapter.value){const all=tx.update(chapter.value).puzzles??=[];if(!all.includes(id))all.push(id);}
+    if(chapter.value)registerPuzzle(tx,chapter.value,id);
     return {view:'interactions',ref:id};
   };
 }
