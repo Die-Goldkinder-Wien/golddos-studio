@@ -59,7 +59,8 @@ export function webFields(host,book,change,assetName){
   const refs=book.info.assets.filter(a=>a.type==='image'&&!book.info.registry[a.id]?.production?.optional&&
     a.variants.some(v=>v.available&&(!v.language||v.language===book.language))).map(a=>a.id);
   for(const [id,paths] of Object.entries(webSections)){
-    const section=node('section');section.append(node('h2',t(`webSettings.${id}`)),
+    const section=node('section',null,id==='share'?'section-block':null);
+    section.append(node('h2',t(`webSettings.${id}`)),
       node('p',t(`webSettings.${id}Hint`),'subtle'));host.append(section);
     for(const path of paths){
       const label=t(`webSettings.${path}`);
