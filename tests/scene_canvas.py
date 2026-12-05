@@ -33,8 +33,8 @@ def main():
         def title():return js(cmd,"return document.querySelector('#pageTitle').textContent")
         with workspace(root,tmp,logs) as url:
             cmd('/url',{'url':url});ed.idle();ed.editor('scenes');ed.scene(start)
-            ed.click('#addAppearance')
-            assert not js(cmd,"return !!document.querySelector('#storyFields [name=visit]')")
+            ed.editor('figures');ed.click('.figure-table tbody button');ed.click('[data-section=appearances]')
+            ed.button('In Szene platzieren')
             ed.fields(figure='entity:guest');ed.save()
             assert js(cmd,"return document.querySelector('#board [aria-pressed=true]').dataset.object")=='guest'
             ed.click('#allSceneObjects');ed.click('#sceneObjects [data-object=door]')

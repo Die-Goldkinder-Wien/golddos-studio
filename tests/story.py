@@ -132,7 +132,8 @@ def main():
             target=json.loads(js(cmd,"return document.querySelector('#profile').value"))
             chapter,scene=target['chapter'],target['scene']
             assert doc(scene)['location']==intro['location'] and doc(target['profile'])['chapter']==chapter
-            ed.click('#addAppearance');ed.save()
+            ed.editor('figures');ed.click('.figure-table tbody button');ed.click('[data-section=appearances]')
+            ed.button('In Szene platzieren');ed.fields(figure=ref);ed.save()
             ed.click('#appearanceAction')
             ed.fields(**{'mode':'new','line.de':'Wir treffen uns am Tor.\nBis morgen!','line.en':'Meet me at the gate.\nUntil tomorrow!',
                          'actionLabel.de':'Am Tor sprechen','actionLabel.en':'Talk at the gate'})

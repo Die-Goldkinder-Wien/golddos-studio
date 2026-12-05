@@ -79,7 +79,6 @@ export class Workbench {
       const b=tab==='media'?$('sceneMediaList'):node('button',()=>t(key),'menu-entry');b.dataset.sceneTab=tab;
       b.onclick=()=>this.navigate({...this.route(),tab});if(tab!=='media')$('sceneSections').append(b);
     }
-    $('scenePlace').onclick=()=>this.visit({view:'places',ref:this.entry?.location});
     $('mediaClips').onclick=()=>this.visit({view:'clips'});
     $('backContext').onclick=()=>{
       const last=this.trail.at(-1);
@@ -277,8 +276,6 @@ export class Workbench {
     const owners=(this.info.navigation??[]).filter(c=>c.scenes.some(s=>s.scene===this.entry?.scene));
     $('sharedScene').hidden=owners.length<2;
     $('sharedScene').textContent=owners.length>1?t('scene.shared',{chapters:owners.map(c=>c.title||pretty(c.chapter)).join(', ')}):'';
-    const place=this.entry?.location;
-    $('scenePlace').textContent=place?t('scene.openNamedPlace',{name:this.info.storyNames?.data.names[place]??pretty(place)}):'';
   }
   async selectLanguage(tag) {
     const file=this.info.candidate.manifest.locales.files[tag];

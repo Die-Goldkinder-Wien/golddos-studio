@@ -41,11 +41,11 @@ def main():
             # A different branch after Back drops the old Forward destination.
             travel('back',scenes,'Szenen');ed.click('tr[data-scene="scene:morning"] .chapter-link')
             ed.click('#board [data-object=sissi]');scene=cmd('/url')
-            ed.click('#scenePlace');place=cmd('/url')
+            ed.click('#objectArt button');media=cmd('/url')
             travel('back',scene,'Hof')
             assert js(cmd,"return document.querySelector('#sceneObjects [aria-pressed=true]').dataset.object")=='sissi'
-            travel('forward',place,'Schauplätze')
-            cmd('/refresh',{});at(place,'Schauplätze')
+            travel('forward',media,'Medien & Animationen')
+            cmd('/refresh',{});at(media,'Medien & Animationen')
             ed.click('#backContext');at(scene,'Hof')
 
             # Keep both the typed text and the Forward branch if Back is refused.

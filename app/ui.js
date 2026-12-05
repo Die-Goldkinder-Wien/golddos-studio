@@ -42,10 +42,9 @@ function render() {
   const mediaSave=bench?.view==='media'&&mediaPending&&!draft?.dirty;
   const buffer=activeDraft(),unsaved=buffer?.dirty||mediaPending;
   $('editHit').hidden=!project?.hitAreas;
-  for(const id of ['createScene','addAppearance','addProp','appearanceAction','editHit','promoteObject','promoteProp']){
-    const unavailable=['addAppearance','addProp'].includes(id)&&!project?.characterTemplates;
-    $(id).disabled=busy||!!unsaved||!!draft?.external||!project?.savedRevision||unavailable;
-    $(id).title=unsaved?t('common.saveDraftFirst'):unavailable?t('scene.noTemplates'):'';
+  for(const id of ['createScene','appearanceAction','editHit','promoteObject','promoteProp']){
+    $(id).disabled=busy||!!unsaved||!!draft?.external||!project?.savedRevision;
+    $(id).title=unsaved?t('common.saveDraftFirst'):'';
   }
   $('storyRecord').inert=$('storyList').inert=busy;
   $('state').textContent = busy?task:draft?.external?t('shell.fileChanged'):buffer?.dirty?t('shell.unsavedDraft'):mediaPending?t('shell.unsavedMedia'):project?.readOnly?t('shell.readOnly'):project?t('common.saved'):t('common.opening');
