@@ -64,9 +64,11 @@
         <div class="side-options chapter-return"><button class="menu-entry" id="toSceneOverview"></button></div>
         <div class="side-heading"><h2 id="sceneNavTitle"></h2></div>
         <div class="side-options" id="sceneSections"></div>
-        <div class="side-options chapter-tools">
-          <button class="menu-entry" type="button" id="launch" disabled aria-describedby="scenePlayHint"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-t="scene.play"></span></button>
-          <small id="scenePlayHint" hidden></small>
+        <div class="side-options chapter-tools scene-test-tools">
+          <div id="sceneTestControl" role="group" aria-labelledby="launch" aria-describedby="scenePlayHint">
+            <button class="menu-entry" type="button" id="launch" disabled aria-describedby="scenePlayHint"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-t="scene.play"></span></button>
+            <small id="scenePlayHint" role="tooltip" hidden></small>
+          </div>
         </div>
       </nav>
       <nav id="sideChapters" hidden aria-labelledby="chapterNavTitle">

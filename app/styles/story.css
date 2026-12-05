@@ -81,6 +81,15 @@
 #startChapterHint { margin-top: 8px; }
 .chapter-return { padding-bottom: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--gd-border); }
 .chapter-tools { padding-top: 12px; margin-top: 16px; border-top: 1px solid var(--gd-border); }
+.side-options.scene-test-tools { overflow: visible; }
+#sceneTestControl { position: relative; }
+#sceneTestControl:focus-visible { outline: 3px solid var(--gd-focus); }
+#sceneTestControl button { width: 100%; }
+#scenePlayHint {
+  position: absolute; z-index: 2; inset: 100% auto auto 0; width: max-content; max-width: 100%;
+  padding: 8px; background: var(--gd-surface); color: var(--gd-text); border: 1px solid var(--gd-control-border);
+}
+#sceneTestControl:not(:hover):not(:focus) #scenePlayHint { display: none; }
 #localChapterName { overflow-wrap: anywhere; }
 .profile-table { overflow-wrap: anywhere; }
 .profile-table td:first-child, .profile-table td:last-child { width: auto; }

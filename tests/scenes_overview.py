@@ -35,7 +35,17 @@ def main():
             assert [doc(c) for c in ('chapter:intro',chapter)]==chapters
             assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Hof am Morgen'
             assert js(cmd,"return document.querySelector('#launch').disabled")
-            assert js(cmd,"const hint=document.querySelector('#sideScenes #scenePlayHint');return hint.getClientRects().length && hint.innerText")=='Für diese Szene ist kein direkter Einstieg verfügbar.'
+            def tooltip():
+                return js(cmd,"const hint=document.querySelector('#scenePlayHint');return hint.getClientRects().length ? hint.innerText : ''")
+            reason='Für diese Szene ist kein direkter Einstieg verfügbar.'
+            assert not tooltip()
+            button=cmd('/element',{'using':'css selector','value':'#launch'})
+            cmd('/actions',{'actions':[{'type':'pointer','id':'mouse','actions':[{'type':'pointerMove','origin':button,'x':0,'y':0}]}]})
+            assert tooltip()==reason
+            cmd('/actions',{'actions':[{'type':'pointer','id':'mouse','actions':[{'type':'pointerMove','x':0,'y':0}]}]})
+            assert not tooltip()
+            js(cmd,"document.querySelector('#sceneTestControl').focus()")
+            assert tooltip()==reason
             ed.click('[data-scene-tab=settings]');ed.click('#editThisScene');ed.fields(**{'sceneName.de':'Hof bei Nacht'});ed.save()
             cmd('/refresh',{});ed.idle()
             assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Hof bei Nacht'
