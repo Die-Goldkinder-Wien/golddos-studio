@@ -48,7 +48,7 @@
 }
 .book-contents a:hover { border-color: var(--gd-gold-deep); background: var(--gd-selected); }
 .book-contents small, .book-turn small { display: block; line-height: 1.45; }
-.chapter-number { color: var(--gd-accent-text); }
+.chapter-number { flex: none; white-space: nowrap; color: var(--gd-accent-text); }
 .book-note { color: var(--gd-muted); max-width: 72ch; }
 
 .book-reading {
