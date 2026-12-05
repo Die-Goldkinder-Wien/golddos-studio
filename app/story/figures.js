@@ -1,0 +1,80 @@
+import {NAMES_FILE} from './names.js';
+import {positive, required, slug, unique} from './change-set.js';
+
+const visualFields = ['asset', 'width', 'height', 'anchor', 'sprite', 'model'];
+
+function makeCharacter(tx, name, template) {
+  name = required(name, 'Figurenname');
+  const ref = tx.create('entity', name, {category: 'character', template});
+  const nameKey = tx.text(ref, 'name', Object.fromEntries(tx.book.languages.map(tag => [tag, name])));
+  // A context-free default for new appearances. Story-specific actions stay local.
+  tx.capability('core:feedback');
+  template.label = nameKey;
+  template.action = {type: 'core:feedback', params: {text: nameKey}};
+  tx.alias(ref, name);
+  return ref;
+}
+
+export function saveFigure(tx, ref, {name, asset, width, height, sprite, speakerNames}) {
+  if (!tx.book.images().includes(asset)) throw Error('Wähle ein Bild für die Figur.');
+  if (!ref) ref = makeCharacter(tx, name, {});
+  const template = tx.update(ref).template;
+  Object.assign(template, {asset, width: positive(width, 'Breite'), height: positive(height, 'Höhe')});
+  if (sprite === null) delete template.sprite;
+  else if (sprite !== undefined) template.sprite = sprite;
+  if (speakerNames) {
+    const speaker = tx.book.speakerOf(ref);
+    if (speaker) tx.update(speaker).name = tx.text(speaker, 'name', speakerNames, tx.doc(speaker).name);
+  }
+  tx.alias(ref, name);
+  return {view: 'figures', ref};
+}
+
+export function promoteFigure(tx, sceneRef, objectId, name) {
+  const obj = findObject(tx, sceneRef, objectId);
+  if (obj.entity) throw Error('Dieser Auftritt verwendet bereits eine Vorlage.');
+  const template = {};
+  for (const key of visualFields) {
+    if (Object.hasOwn(obj, key)) {
+      template[key] = obj[key];
+      delete obj[key];
+    }
+  }
+  obj.entity = makeCharacter(tx, name, template);
+  // Keep the original instance ID, transform, verb set, action and conditions:
+  // existing staging/events still target precisely the same object.
+  return {scene: sceneRef, object: objectId};
+}
+
+export function placeFigure(tx, sceneRef, entity) {
+  const figure = tx.doc(entity);
+  if (figure.kind !== 'entity' || figure.category !== 'character') throw Error('Wähle eine Figurenvorlage.');
+  const scene = tx.update(sceneRef);
+  const location = tx.doc(scene.location);
+  const id = unique(slug(figure.id), k => scene.objects.some(o => o.id === k));
+  scene.objects.push({id, entity, x: Math.round(location.width / 2), y: Math.round(location.height * 0.75)});
+  return {scene: sceneRef, object: id};
+}
+
+export function findObject(tx, scene, id) {
+  const obj = tx.update(scene).objects.find(o => o.id === id);
+  if (!obj) throw Error('Der Auftritt ist nicht mehr in dieser Szene.');
+  return obj;
+}
+
+export function speakerFor(tx, obj, chosen) {
+  if (chosen) {
+    if (tx.doc(chosen).kind !== 'speaker') throw Error('Wähle eine Sprechrolle.');
+    return chosen;
+  }
+  const names = tx.read(NAMES_FILE);
+  const inherited = (obj.sprite ?? (obj.entity && tx.doc(obj.entity).template.sprite))?.speaker;
+  const mapped = obj.entity && names.speakers?.[obj.entity];
+  if (inherited) return inherited;
+  if (mapped && Object.hasOwn(tx.manifest.definitions, mapped)) return mapped;
+  const name = obj.entity ? tx.book.name(obj.entity) : obj.id;
+  const speaker = tx.create('speaker', name, {});
+  tx.update(speaker).name = tx.text(speaker, 'name', Object.fromEntries(tx.book.languages.map(tag => [tag, name])));
+  if (obj.entity) (tx.edit(NAMES_FILE).speakers ??= {})[obj.entity] = speaker;
+  return speaker;
+}

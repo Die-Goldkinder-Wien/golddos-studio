@@ -54,6 +54,16 @@ Der Status neben **Speichern** zeigt Änderungen am offenen Entwurf an. **Bearbe
 
 **Werkzeuge:** Unter **Projekt → Projektdateien** sind Rohtext, Schemafelder und Dateiaktionen erreichbar. **Projekt → Prüfbericht** zeigt Diagnosen, Produktionsfreigaben und Szenarioprüfungen; die Belege stehen in `.golddos-studio.json`. Über **Bearbeiten → Gespeicherte Änderungen** lassen sich auch externe Vorschläge vergleichen. Ordner ohne Manifest und fehlerhafte Projekte öffnen in den Werkzeugen.
 
+## Ein zweiter Besuch am selben Ort
+
+1. **Schauplätze:** Hier stehen die gemeinsamen Kulissen. Ändere bei Bedarf den Anzeigenamen, wähle das Hintergrundbild und bearbeite Abmessungen oder Bildebenen. „Verwendet in“ zeigt die Szene und das Kapitel jedes Einsatzortes.
+2. **Figuren:** Für eine vorhandene Figur wie Sissi: im Intro auf die Figur klicken → **Als Figur übernehmen**. Grundbild, Maße und Animationen werden zur wiederverwendbaren Vorlage. Die bisherige Aktion, Position und die Kennung für laufende Ereignisse bleiben beim ursprünglichen Auftritt. Neue Vorlagen gibt es unter **Figuren → Figur anlegen** (mit Engine-Schemas, die `entity` unterstützen, ab 1.5).
+3. **Kapitel & Szenen → Kapitel anlegen:** Gib Kapitel- und Szenennamen an und wähle denselben Schauplatz. Studio legt den Spieleinstieg mit an. Weitere Szenen kommen über **Szene hinzufügen** dazu. **Vorhandene Szene mitverwenden** verknüpft dagegen auch die Figuren und Ereignisse: Änderungen an der Szene wirken dann in beiden Kapiteln. **Zuordnung lösen** entfernt nur den Verweis und die zugehörigen Kapiteleinstiege. Die Engine prüft verbliebene Ausgänge.
+4. In der neuen Szene **Figur platzieren** → Sissi wählen. **Beim Anklicken … → Eigenen Dialog schreiben** erzeugt ein eigenes Gespräch für diesen Auftritt; jede Zeile ist ein Gesprächsschritt. Stattdessen kannst du einen bestehenden, auch verzweigten Dialog, ein Ereignis, einen Szenenwechsel oder die Vorlagenaktion wählen. **Szene bearbeiten** ordnet Ereignisse z. B. für Erstbesuch und Wiedersehen zu.
+5. Unter **Kapitel bearbeiten** wählst du Startszene, Einstiegskapitel des Spiels, Folgekapitel und Startwerte. **Szene spielen** probiert den gewählten Kapiteleinstieg aus. Übersetzungen lassen sich im Formular oder später unter **Texte** ergänzen. Fehlende Pflichtübersetzungen verhindern den Produktionsexport nach den Regeln des Projektschemas.
+
+Neue Laufzeitdefinitionen landen unter `story/<Art>/` im Content Project. `_studio/story-names.json` enthält ausschließlich Editor-Anzeigenamen und Sprechrollen-Zuordnungen. Jede Formularaktion wird als zusammengehörige Änderung geprüft und im Verlauf gespeichert. Wie die Module aufgebaut sind, beschreibt [Story-Autorenwerkzeuge](docs/story-authoring.md).
+
 ## Vorschläge und Rücknahme
 
 Manuelle und externe Autoren (einschließlich KI-Werkzeuge) können dasselbe Format verwenden. „Projektkontext herunterladen“ liefert aktuelle IDs, Version, Fähigkeiten, Schema-URL und Asset-Anforderungen. `GET ./api/document?path=…` (relativ zur Editor-URL, z. B. `/studio/index.php/api/document?path=…`) liefert Text und dessen Basis-Hash. Beispiel für eine neue Definition; die zum selben Vorgang gehörende Manifeständerung muss ebenfalls im Vorschlag stehen:
@@ -82,6 +92,7 @@ python3 tests/browser.py
 python3 tests/workflows.py
 python3 tests/assets.py
 python3 tests/design.py
+python3 tests/story.py  # benötigt eine Engine mit Schema 1.9
 ```
 
 Nur die optionalen Browser-/CI-Tests benötigen Python 3 (Standardbibliothek) und einen nativen WebDriver. Standard: Firefox/`geckodriver` (`GECKODRIVER`). Alternativ `STUDIO_BROWSER=chromium` mit `CHROMEDRIVER`, optional `CHROME_BINARY`, oder `STUDIO_BROWSER=webkit` mit `WEBKITDRIVER`/WebKitGTK MiniBrowser. Die Tests arbeiten mit temporären Kopien; keine Schreibvorgänge am Engine-Checkout. Browser und Driver werden nicht mit Studio gestartet.

@@ -6,6 +6,7 @@ import { api, inspect, checkDraft, liveDraft, saveDraft } from './workflow.js';
 import {reviewPanel} from './review.js';
 import {Workbench} from './workbench.js';
 import {labelOf} from './display.js';
+import {isStoryView} from './story/library.js';
 
 const $ = id => document.getElementById(id);
 let folder = '', draft = null, busy = false, bench, task='';
@@ -32,11 +33,17 @@ function render() {
   const file=!!$('importFile').files.length,mediaPending=file||production.noteDirty;
   for(const button of document.querySelectorAll('.spaces [data-view],.menus [data-view]')){
     const view=button.dataset.view;
-    button.disabled=busy||(view==='scenes'?!bench?.entry:view==='media'?!project?.inventoryRevision:!bench?.language);
+    button.disabled=busy||(isStoryView(view)?!project?.savedRevision:view==='scenes'?!bench?.entry:view==='media'?!project?.inventoryRevision:!bench?.language);
   }
   for(const id of ['sceneNav','textLanguages','sceneObjects','objectArt','assetGrid'])$(id).inert=busy;
   const mediaSave=bench?.view==='media'&&mediaPending&&!draft?.dirty;
   const unsaved=draft?.dirty||mediaPending;
+  for(const id of ['editThisScene','addAppearance','appearanceAction','promoteObject']){
+    const unavailable=id==='addAppearance'&&!project?.characterTemplates;
+    $(id).disabled=busy||!!unsaved||!!draft?.external||!project?.savedRevision||unavailable;
+    $(id).title=unsaved?'Speichere zuerst deinen Entwurf.':unavailable?'Dieses Projektschema kennt noch keine Figurenvorlagen.':'';
+  }
+  $('storyRecord').inert=$('storyList').inert=busy;
   $('state').textContent = busy?task:draft?.external?'Datei geändert':draft?.dirty?'Entwurf ungespeichert':mediaPending?'Medium ungespeichert':project?.readOnly?'Schreibgeschützt':project?'Gespeichert':'Wird geöffnet …';
   $('state').dataset.tone=draft?.external?'error':unsaved?'dirty':'saved';
   $('replaceAsset').disabled=busy||!file||!!draft?.dirty||!production.current();
@@ -208,7 +215,7 @@ $('rescan').onclick = () => run(async () => {
 $('up').onclick = () => run(() => browse(folder.split('/').slice(0, -1).join('/')));
 window.addEventListener('focus', () => { if (draft) run(check); });
 window.addEventListener('beforeunload', event => {
-  if (draft?.dirty||$('importFile').files.length||production.noteDirty) { event.preventDefault(); event.returnValue = ''; }
+  if (draft?.dirty||$('importFile').files.length||production.noteDirty||bench?.story.formDirty) { event.preventDefault(); event.returnValue = ''; }
 });
 const ctx = () => JSON.parse($('profile').value);
 async function notifySaved() {
@@ -244,7 +251,18 @@ setInterval(async () => {
   }
 }, 5000);
 window.addEventListener('pagehide', () => preview.close(), { once: true });
-bench=new Workbench({run,open:openFile,draft:()=>draft,edit:editText,production});
+bench=new Workbench({
+  run,open:openFile,draft:()=>draft,edit:editText,production,
+  clean:()=>{
+    if(draft?.dirty||draft?.external||$('importFile').files.length||production.noteDirty)
+      throw Error('Speichere oder kläre zuerst den geöffneten Entwurf.');
+    if(!authoring.info?.savedRevision||authoring.info.readOnly)throw Error('Das Projekt ist nicht bearbeitbar.');
+  },
+  storyChanged:async target=>{
+    if(draft)draft.observe(await api('document',draft.base.path));
+    clearEdits();await inspectProject();await bench.followStory(target);await notifySaved();
+  }
+});
 reviewPanel({run,refresh:async()=>{if(draft&&!draft.dirty){try{draft=new Draft(await api('document',draft.base.path));}catch{draft=null;}clearEdits();}await inspectProject();await browse(folder);await notifySaved();},project:()=>authoring.info,draft:()=>draft});
 window.addEventListener('studio-diagnostic',event=>run(async()=>{
   const {file,pointer}=event.detail;

@@ -1,0 +1,77 @@
+import {node, languageName} from '../display.js';
+
+// Small, native controls shared by the story dialogs. No persistence or domain
+// decisions here. Hidden alternatives are also disabled for form validation.
+export function action(text, onclick, style) {
+  const b = node('button', text, style);
+  b.type = 'button';
+  b.onclick = onclick;
+  return b;
+}
+
+export function input(parent, name, label, value = '', options = {}) {
+  const field = node(options.multiline ? 'textarea' : 'input');
+  if (!options.multiline) field.type = options.type ?? 'text';
+  if (field.type === 'number') field.step = 'any';
+  field.name = name;
+  field.value = value;
+  field.required = options.required ?? true;
+  const wrapper = node('label', label);
+  wrapper.append(field);
+  parent.append(wrapper);
+  return field;
+}
+
+export function select(parent, name, label, choices, value) {
+  const field = node('select');
+  field.name = name;
+  for (const [id, title] of choices) field.add(new Option(title, id));
+  if ([...field.options].some(o => o.value === value)) field.value = value;
+  const wrapper = node('label', label);
+  wrapper.append(field);
+  parent.append(wrapper);
+  return field;
+}
+
+export function optional(parent, title) {
+  const section = node('details', null, 'fold');
+  section.append(node('summary', title));
+  parent.append(section);
+  return section;
+}
+
+export function group(parent, legend) {
+  const box = node('fieldset', null, 'story-fields');
+  if (legend) box.append(node('legend', legend));
+  parent.append(box);
+  return box;
+}
+
+export function toggleGroup(box, visible) { box.hidden = box.disabled = !visible; }
+
+export function words(parent, book, name, caption, {key, initial = '', multiline = false} = {}) {
+  const inputs = new Map();
+  const tags = [book.language, ...book.languages.filter(tag => tag !== book.language)];
+  let more;
+  for (const tag of tags) {
+    const main = tag === book.language;
+    if (!main && !more) {
+      more = optional(parent, `Übersetzungen für „${caption}“`);
+      more.append(node('p', 'Fehlende Übersetzungen bleiben offen. Unter „Texte“ kannst du sie ergänzen.', 'subtle'));
+    }
+    const value = key ? book.table(tag)[key] : undefined;
+    inputs.set(tag, input(main ? parent : more, `${name}.${tag}`, main ? caption : languageName(tag),
+      typeof value === 'string' ? value : main ? initial : '', {required: main, multiline}));
+  }
+  return () => Object.fromEntries([...inputs].map(([tag, el]) => [tag, el.value.trim()]));
+}
+
+export const choices = (book, refs) => refs.map(ref => [ref, book.name(ref)]);
+export const mediaChoices = (book, refs) => refs.map(ref => [ref, ref.startsWith('asset:') ? ref.slice(6).replaceAll('-', ' ') : book.name(ref)]);
+
+export function sceneUses(parent, book, scene) {
+  const chapters = book.chaptersOf(scene);
+  if (chapters.length > 1) parent.append(node('p',
+    `Gemeinsame Szene in ${chapters.map(ref => book.name(ref)).join(', ')}. Änderungen an dieser Szene gelten für alle diese Kapitel.`,
+    'warning'));
+}

@@ -61,6 +61,7 @@ export class Authoring {
       this.schemaVersion = info.schemaSet;
     }
     if(this.schema&&this.schemaVersion===info.schemaSet)info.runtimeStatuses=this.schema.$defs.assets?.additionalProperties?.properties?.production?.properties?.status?.enum??[];
+    info.characterTemplates=!!info.savedRevision && !!this.schema?.$defs.entity;
   }
   form(draft, busy, onEdit) {
     const section = $('coordinates');

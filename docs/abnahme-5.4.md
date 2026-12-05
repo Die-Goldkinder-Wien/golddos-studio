@@ -13,6 +13,7 @@ Quelle: **GoldDOS - SDK.pdf**, Druckseiten 215–267. Engine-Vertrag: **ec55d6be
 | W | `python3 tests/workflows.py`: sichtbare Formular-/Save-Schaltflächen, Konfliktvergleich, Vorschlag/Rücknahme, Freigabesperre, verpflichtender Durchlauf bis Kapitelabschluss, CI-Erfolg/Fehler. |
 | A | `python3 tests/assets.py`: indirekte Frame-/Medienanforderungen, ungültiger Batch ohne Quelländerung, gemeinsame Datei mit unabhängigen IDs, Versionskonflikt, Platzhalter und Reparatur eines fehlenden Registry-Eintrags. |
 | UI | `python3 tests/design.py`: über die sichtbare Oberfläche ein Szenenobjekt verschieben und zurücknehmen, ein Bild ersetzen, nur die gewählte Sprachfassung ändern und die exportierte Fassung öffnen. Die Gestaltung wurde zusätzlich mit einer Kopie des WL-Intros betrachtet. |
+| Story | `python3 tests/story.py` (Engine-Schema 1.9): Kapitel mit unabhängiger Szene am gemeinsamen Ort, Figurenvorlage aus einem bestehenden Auftritt, eigener Dialog, Startszene, geteilte Szene zuweisen/lösen, Konflikt und beide Begegnungen im Produktionsexport. Auch mit Kopie des WL-Intros geprüft. |
 | CI | `tests/ci.py`: externe Automation in einem normalen Browserkontext, ohne Editoroberfläche; derselbe Validator, JSON-Bericht und Exitstatus. Nur die Tests brauchen einen nativen WebDriver. |
 
 Die drei Browserskripte B/W/A wurden unter Linux mit **Firefox, Chromium und WebKitGTK MiniBrowser** ausgeführt. Zusätzlicher Starttest: `tests/startup.py` prüft `--create`, die HTTP-URL auf dem LAN-Interface ohne Zugangskey und einen gestreamten 35-MiB-Upload. Die **89 nummerierten Unterabschnitte** wurden mit dem Inhaltsverzeichnis des SDK-PDF abgeglichen; das ist eine Vollständigkeitsprüfung der Zuordnung, kein pauschales „89 bestanden“.
@@ -36,7 +37,7 @@ Die drei Browserskripte B/W/A wurden unter Linux mit **Firefox, Chromium und Web
 | Unterabschnitt | Status | Umsetzung und Grenze |
 |---|---|---|
 | .1 AI-assisted development, .2 Schnittstellen | G | Schema-URL, vorhandene IDs, Fähigkeiten, Kontextdownload und importierbare Change-Liste. Derselbe Kandidatenpfad wie bei manuellen Änderungen; externe Generierung, kein fest verdrahtetes Modell. W. |
-| .3 Kapitelerstellung | I | `--create` erzeugt eine neutrale bearbeitbare Vorlage; Manifest, neue Definitionen und Medien können als gemeinsamer Vorschlag fortgeschrieben werden. Kein automatischer Konzept-zu-Kapitel-Assistent. |
+| .3 Kapitelerstellung | G | Kapitel, Startszene und Einstiegsprofil per Formular; vorhandene Szene zuweisen oder unabhängige Szene am gemeinsamen Schauplatz anlegen. Story prüft zwei spielbare Kapitel. |
 | .4 Spielbarkeit, .5 Platzhalter | G | Initialisierungsprofile, Transition, Abschluss und Engine-eigene Platzhalter. W/A. |
 | .6 Inkrementelle Änderung, .7 Review | G | Vorher/Nachher, editierbarer Vorschlag, explizite Annahme, atomare Einzeldateien, Journal, Umkehrvorschlag. FS/W. |
 | .8 Evaluation und Feedback | M | Engine ausführen, Tests und menschliche Revisionsnotiz erfassen. Narrative Qualität, Hinweise, Verständlichkeit und Timing müssen Menschen beurteilen. |

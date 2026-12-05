@@ -53,6 +53,7 @@ export class SceneBoard {
       return {...o,...Object.fromEntries(['x','y','width','height','scale','rotation','anchor','asset','layer','depth'].filter(k=>raw&&Object.hasOwn(raw,k)).map(k=>[k,raw[k]]))};
     }).filter(o=>!doc||doc.objects.some(v=>v.id===o.id));
     const selected=objects.find(o=>o.id===this.selection);
+    const nameOf=o=>this.info.storyNames?.data.names[o.entity]??pretty(o.id);
     board.style.aspectRatio=`${b.width} / ${b.height}`;
     $('boardSize').textContent=`${b.width} × ${b.height}`;$('objectCount').textContent=objects.length;
     const plane=(o,type)=>{
@@ -68,7 +69,7 @@ export class SceneBoard {
           Object.assign(img.style,{position:'absolute',width:`${100*img.naturalWidth/sw}%`,height:`${100*img.naturalHeight/sh}%`,left:`${-100*x/sw}%`,top:`${-100*y/sh}%`});};}
       }else el.classList.add('missing-art');
       if(obj){
-        const name=pretty(o.id);el.dataset.object=o.id;el.title=name;el.setAttribute('aria-label',`${name} auswählen`);el.setAttribute('aria-pressed',String(o.id===this.selection));
+        const name=nameOf(o);el.dataset.object=o.id;el.title=name;el.setAttribute('aria-label',`${name} auswählen`);el.setAttribute('aria-pressed',String(o.id===this.selection));
         el.onclick=()=>this.select(o.id,true);
         let drag;
         el.onpointerdown=e=>{
@@ -95,12 +96,15 @@ export class SceneBoard {
     for(const o of objects){
       const chip=node('button',null,'object-chip');chip.dataset.object=o.id;chip.setAttribute('aria-pressed',String(this.selection===o.id));
       const url=this.url(o.asset);if(url)chip.append(image(url));
-      chip.append(node('span',pretty(o.id)));chip.onclick=()=>this.select(o.id);$('sceneObjects').append(chip);
+      chip.append(node('span',nameOf(o)));chip.onclick=()=>this.select(o.id);$('sceneObjects').append(chip);
     }
     if(!objects.length)$('sceneObjects').append(node('p','Diese Szene enthält keine einzelnen Objekte.','subtle'));
-    $('selectedName').textContent=selected?pretty(selected.id):'Szenenbild';
+    $('selectedName').textContent=selected?nameOf(selected):'Szenenbild';
     $('selectedHint').textContent=selected?'Position auf der Fläche ändern oder die zugehörigen Medien öffnen.':'Klicke auf eine Figur oder einen Gegenstand. Hier findest du auch die Bilder der Kulisse.';
     $('objectPosition').hidden=!selected;
+    $('appearanceTools').hidden=!selected;
+    $('promoteObject').hidden=!selected||!!selected.entity||!this.info.characterTemplates;
+    $('editObjectFigure').hidden=!selected?.character;
     if(selected){for(const [id,k] of [['posX','x'],['posY','y']])if($(id)!==document.activeElement||Number($(id).value)!==selected[k])$(id).value=selected[k];}
     const uses=new Map(),secondary=new Map();
     const add=(id,role)=>{if(id&&!uses.has(id))uses.set(id,role);};

@@ -1,4 +1,5 @@
 // PHP stages exact bytes; the actual Engine preflights them in the author's browser.
+import {readNames} from './story/names.js';
 export async function api(route, path = '', changes) {
   const res = await fetch(`./api/${route}?${new URLSearchParams({path})}`, changes === undefined ? {} :
     {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(changes)});
@@ -30,7 +31,11 @@ async function chapterEvidence(c,chapter,language) {
   for(const profile of doc.profiles){const entry=await pkg.entry(chapter,profile);contexts.push({chapter,profile,scene:entry.profile.scene});}
   for(const scene of doc.scenes){
     const d=await pkg.definition(scene),{location,library,media}=await pkg.prepareScene(doc,scene,{preflight:true});
-    for(const obj of d.objects)if(obj.entity)entities[`${scene}/${obj.id}`]=obj.entity;
+    const characters=new Set();
+    for(const obj of d.objects)if(obj.entity){
+      entities[`${scene}/${obj.id}`]=obj.entity;
+      if((await pkg.definition(obj.entity)).category==='character')characters.add(obj.entity);
+    }
     // Keep only small, serialisable references for the editorial artboard. Gameplay stays in the Engine.
     const keys=new Set();
     function collect(value) {
@@ -40,14 +45,14 @@ async function chapterEvidence(c,chapter,language) {
     [d,location,...library.values()].forEach(collect);
     const paths=Object.fromEntries([...media].filter(([,v])=>v.path).map(([k,v])=>[k,v.path]));
     const layers=(location.layers??[]).map(l=>({...l,frame:library.get(l.animation)?.frames?.[0]}));
-    const objects=d.objects.map(({id,x,y,width,height,asset,anchor,layer,scale,rotation,depth,label,sprite})=>({
-      id,x,y,width,height,asset,anchor,layer,scale,rotation,depth,labelKey:label,states:sprite?.states
+    const objects=d.objects.map(({id,x,y,width,height,asset,anchor,layer,scale,rotation,depth,label,sprite,entity})=>({
+      id,x,y,width,height,asset,anchor,layer,scale,rotation,depth,entity,character:characters.has(entity),labelKey:label,states:sprite?.states
     }));
     scenes.push({scene,title:title(d.title),titleKey:d.title,location:d.location,entities:[...new Set(d.objects.map(o=>o.entity).filter(Boolean))],
       board:{width:location.width,height:location.height,background:location.background,layers,objects,paths},textKeys:[...keys]});
   }
   const assets=(await pkg.assetRequirements(chapter)).assets;
-  const result={chapter,title:title(doc.title),scenes,contexts,entities,assets,diagnostics:pkg.diagnostics()};
+  const result={chapter,title:title(doc.title),entryScene:doc.entryScene,scenes,contexts,entities,assets,diagnostics:pkg.diagnostics()};
   chapters.set(key,{reads,result});return result;
 }
 function blocker(report) {
@@ -184,6 +189,8 @@ export async function inspect(verified) {
     }
     const {openPackage}=await import('./web/engine/content.js');
     const pkg=await openPackage(root,{mode:'development'});
+    info.sourceTexts=await jsonAt(new URL(m.locales.files[m.locales.default],root),m.locales.files[m.locales.default]);
+    try {info.storyNames=await readNames(api);} catch (error) {info.storyNamesError=error.message;}
     const game=await pkg.definition(m.entryGame);
     if (game.hud?.stylesheet) info.related.push(game.hud.stylesheet);
     Object.assign(info,{engineApi:pkg.contracts.catalogue.engineApi,capabilities:pkg.contracts.catalogue.capabilities});
@@ -193,10 +200,10 @@ export async function inspect(verified) {
       rows.set(id,{id,type:a.category,requirement:'unreferenced',variants,uses:[],description:a.production?.description??'',
         assignmentRevision:c.assignments[id],availability:variants.some(v=>v.available)?'available':'missing'});
     }
-    info.navigation=[];
+    info.navigation=[];info.entryChapter=game.entryChapter;
     for (const chapter of game.chapters) {
       const e=await chapterEvidence(c,chapter,m.locales.default);
-      info.navigation.push({chapter,title:e.title,scenes:e.scenes});info.contexts.push(...e.contexts);
+      info.navigation.push({chapter,title:e.title||info.storyNames?.data.names[chapter],entryScene:e.entryScene,scenes:e.scenes});info.contexts.push(...e.contexts);
       for (const a of e.assets) {
         const row=rows.get(a.id);
         row.requirement=a.mandatory?'required':'optional'; row.availability=({file:'available',placeholder:'placeholder',unavailable:'missing'})[a.resolution];

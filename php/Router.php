@@ -125,7 +125,7 @@ try {
             Workspace::relative($m[1]); $f=realpath("$engine/{$m[1]}");
             demand($f && within($f,$engine),'NOT_FOUND','Engine module not installed.',404); serveFile($f,$m[1]);
         }
-        if ($route==='/' || preg_match('~^/[\w-]+\.(?:js|html|css)$~D',$route)) {
+        if ($route==='/' || preg_match('~^/(?:[\w-]+\.(?:js|html|css)|story/[\w-]+\.js)$~D',$route)) {
             $name=$route==='/'?'index.html':substr($route,1); serveFile(dirname(__DIR__)."/app/$name",$name);
         }
     }

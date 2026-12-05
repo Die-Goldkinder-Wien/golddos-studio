@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GoldDOS Studio</title><link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./studio.css"><script type="module" src="./ui.js"></script>
+  <link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./story.css"><script type="module" src="./ui.js"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -15,6 +15,8 @@
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 3h13l4 4v14H3V3zm3 0v6h9V3M7 21v-8h10v8"/></symbol>
   <symbol id="i-stack" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zm0 5 9 5 9-5m-18 5 9 5 9-5"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-place" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-figure" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2z"/></symbol>
 </svg>
 <a class="skip" href="#workspace">Zum Arbeitsbereich</a>
 <header class="topbar">
@@ -22,7 +24,7 @@
   <nav class="menus" aria-label="Hauptmenü">
     <details><summary>Projekt</summary><div class="menu"><button data-dialog="exportDialog">Spiel exportieren …</button><button id="rescan">Projekt neu einlesen</button><hr><button data-tool="filesTool">Projektdateien …</button><button data-tool="checksTool">Prüfbericht …</button></div></details>
     <details><summary>Bearbeiten</summary><div class="menu"><button id="undoEdit">Rückgängig</button><button id="redoEdit">Wiederholen</button><hr><button id="menuSave">Änderungen speichern</button><button data-tool="historyTool">Gespeicherte Änderungen …</button></div></details>
-    <details><summary>Ansicht</summary><div class="menu"><button data-view="scenes">Szenen</button><button data-view="media">Medien</button><button data-view="texts">Texte</button><hr><button id="menuInspector">Eigenschaften ein-/ausblenden</button><button data-tool="previewTool">Vorschau verwalten …</button></div></details>
+    <details><summary>Ansicht</summary><div class="menu"><button data-view="chapters">Kapitelübersicht</button><button data-view="scenes">Aktuelle Szene</button><button data-view="places">Schauplätze</button><button data-view="figures">Figuren</button><button data-view="media">Medien</button><button data-view="texts">Texte</button><hr><button id="menuInspector">Eigenschaften ein-/ausblenden</button><button data-tool="previewTool">Vorschau verwalten …</button></div></details>
     <details><summary>Hilfe</summary><div class="menu"><button data-dialog="helpDialog">So arbeitest du mit Studio</button></div></details>
   </nav>
   <div class="savegroup"><span id="state" class="save-state" role="status">Projekt wird geöffnet …</span><button id="save" class="save" disabled><svg><use href="#i-save"/></svg>Speichern</button></div>
@@ -31,28 +33,34 @@
   <aside class="sidebar" aria-label="Projektnavigation">
     <div class="project-card"><span class="project-sign" aria-hidden="true">◆</span><div><span class="eyebrow">Aktuelles Projekt</span><strong id="project">Wird geöffnet …</strong></div></div>
     <nav class="spaces" aria-label="Arbeitsbereiche">
-      <button data-view="scenes" aria-current="page"><svg><use href="#i-scenes"/></svg>Szenen</button>
+      <button data-view="chapters" aria-current="page"><svg><use href="#i-scenes"/></svg>Kapitel &amp; Szenen</button>
+      <button data-view="places"><svg><use href="#i-place"/></svg>Schauplätze</button>
+      <button data-view="figures"><svg><use href="#i-figure"/></svg>Figuren</button>
       <button data-view="media"><svg><use href="#i-media"/></svg>Medien</button>
       <button data-view="texts"><svg><use href="#i-text"/></svg>Texte</button>
     </nav>
     <section class="side-section" id="sideScenes"><div class="side-heading"><h2>Kapitel &amp; Szenen</h2><span id="sceneCount" class="count"></span></div><div id="sceneNav"></div></section>
+    <section class="side-section" id="sideStory" hidden><div class="side-heading"><h2 id="storySection">Bibliothek</h2></div><div id="storyList" class="side-options"></div></section>
     <section class="side-section" id="sideMedia" hidden><div class="side-heading"><h2>Sammlung</h2></div><div id="mediaTypes" class="side-options"></div></section>
     <section class="side-section" id="sideTexts" hidden><div class="side-heading"><h2>Sprachen</h2></div><div id="textLanguages" class="side-options"></div></section>
     <div class="side-foot"><button data-dialog="helpDialog"><span aria-hidden="true">?</span> Kurzanleitung</button></div>
   </aside>
   <main id="workspace" tabindex="-1">
     <header class="workspace-head"><div class="head-titles"><p class="crumb" id="breadcrumb">Arbeitsbereich / Szenen</p><h1 id="pageTitle">Szenen</h1></div>
-      <div class="actions"><button id="launch" class="primary" disabled><svg><use href="#i-play"/></svg>Szene spielen</button>
+      <div class="actions"><button id="newStoryItem" class="primary" hidden></button><button id="launch" class="primary" disabled><svg><use href="#i-play"/></svg>Szene spielen</button>
       <button id="toggleInspector" aria-controls="inspector" aria-expanded="true" aria-label="Eigenschaften ein- oder ausblenden" title="Eigenschaften ein- oder ausblenden"><svg><use href="#i-panel"/></svg></button></div></header>
     <p id="message" class="notice" role="status"></p>
     <div id="conflictBar" class="warning" hidden>Die geöffnete Datei wurde auch außerhalb von Studio geändert. <button data-tool="filesTool">Versionen vergleichen</button></div>
     <div id="scenePage">
+      <div class="scene-context"><button id="scenePlace" title="Diesen Schauplatz öffnen"></button><button id="editThisScene">Szene bearbeiten …</button></div>
+      <p id="sharedScene" class="warning" hidden></p>
       <section class="board-card"><header class="cardbar"><span><svg><use href="#i-grid"/></svg>Szenenfläche</span><small id="boardSize"></small></header>
         <div class="mat"><div id="board" aria-label="Szenenfläche"></div><p id="boardEmpty" class="empty">Die erste Szene wird geladen …</p></div>
         <footer class="cardbar"><small id="boardHint">Objekt im Bild auswählen, um es zu bearbeiten.</small><span class="badge">Standbild</span></footer>
       </section>
-      <section class="section-block"><div class="section-heading"><h2>Objekte in der Szene</h2><span class="count" id="objectCount"></span></div><div id="sceneObjects" class="object-list"></div></section>
+      <section class="section-block"><div class="section-heading"><h2>Figuren &amp; Objekte</h2><span class="count" id="objectCount"></span><button id="addAppearance">Figur platzieren …</button></div><div id="sceneObjects" class="object-list"></div></section>
     </div>
+    <div id="storyPage" hidden><p id="storyLead" class="lead"></p><section id="storyRecord" class="story-record"></section></div>
     <div id="mediaPage" hidden>
       <p class="lead">Wähle ein Medium aus, um es anzusehen oder zu ersetzen.</p><p id="noMedia" class="empty" hidden>Für dieses Projekt sind noch keine Medien verfügbar.</p>
       <section id="production" hidden>
@@ -106,6 +114,7 @@
   <aside id="inspector" class="inspector" aria-label="Eigenschaften"><header class="inspector-head"><svg><use href="#i-panel"/></svg><h2>Eigenschaften</h2></header>
     <section id="sceneInspector"><span class="eyebrow">Auswahl</span><h3 id="selectedName">Szene</h3><p id="selectedHint" class="subtle"></p>
       <div id="objectPosition" hidden><h4>Position</h4><div class="form-grid"><label>Horizontal (X)<input id="posX" type="number" step="any"></label><label>Vertikal (Y)<input id="posY" type="number" step="any"></label></div></div>
+      <div id="appearanceTools" hidden><h4>Dieser Auftritt</h4><button id="appearanceAction">Beim Anklicken …</button><button id="promoteObject" hidden>Als Figur übernehmen …</button><button id="editObjectFigure" hidden>Gemeinsame Vorlage öffnen</button></div>
       <h4>Verwendete Medien</h4><div id="objectArt" class="art-list"></div>
     </section>
     <section id="mediaInspector" hidden><p id="mediaPrompt" class="subtle">Wähle ein Medium aus der Sammlung.</p><fieldset id="assetDetail" hidden><legend class="sr-only">Medien-Eigenschaften</legend>
@@ -120,6 +129,15 @@
     <section id="textInspector" hidden><span class="eyebrow">Übersetzung</span><h3 id="localeName"></h3><p class="subtle">Ändere den Wortlaut direkt in der Liste. Speichere anschließend oben rechts.</p><h4>Platzhalter</h4><p class="subtle">Ausdrücke in geschweiften Klammern stehen für Werte aus dem Spiel. Lass diese beim Übersetzen erhalten.</p></section>
   </aside>
 </div>
+<dialog id="storyDialog" aria-labelledby="storyTitle">
+  <form id="storyForm">
+    <span class="eyebrow">Arbeitskopie</span>
+    <h2 id="storyTitle"></h2>
+    <div id="storyFields"></div>
+    <p id="storyError" class="warning" role="alert"></p>
+    <footer><button type="button" id="storyCancel">Abbrechen</button><button type="submit" id="storySubmit" class="primary">Speichern</button></footer>
+  </form>
+</dialog>
 <dialog id="exportDialog" aria-labelledby="exportTitle"><form method="dialog" class="dialog-close"><button aria-label="Schließen">×</button></form><span class="eyebrow">Projekt</span><h2 id="exportTitle">Spiel exportieren</h2><p>Studio prüft den gespeicherten Stand und legt eine neue spielbare Fassung an. Dein laufendes Spiel bleibt dabei unverändert.</p><label>Name des neuen Exportordners<input id="exportName" placeholder="z. B. entwurf-01" maxlength="80"></label><small>Ziel: <span id="exportParent"></span></small><p id="exportDirty" class="warning" hidden>Speichere zuerst deine Änderungen.</p><button id="exportPackage" class="primary" disabled>Prüfen und exportieren</button><p id="exportResult" role="status"></p><a id="openRelease" hidden target="_blank" rel="noopener">Exportiertes Spiel öffnen ↗</a> <button id="downloadExport" hidden>Bericht herunterladen</button></dialog>
 <dialog id="helpDialog" aria-labelledby="helpTitle"><form method="dialog" class="dialog-close"><button aria-label="Schließen">×</button></form><span class="eyebrow">Kurzanleitung</span><h2 id="helpTitle">Vom Entwurf ins Spiel</h2><dl><dt>Szenen</dt><dd>Wähle links eine Szene und klicke im Standbild auf ein Objekt. Seine Position und seine Bilder findest du unter „Eigenschaften“.</dd><dt>Medien</dt><dd>Wähle ein Bild, prüfe seine Einsatzorte und ersetze bei Bedarf die Datei.</dd><dt>Texte</dt><dd>Wähle die Sprache, suche den Text und ändere ihn direkt in der Liste.</dd><dt>Speichern und spielen</dt><dd>Speichern (⌘S oder Strg+S) schreibt deinen Entwurf in die Arbeitskopie. „Szene spielen“ startet den gespeicherten Stand im eigenen Fenster.</dd><dt>Export</dt><dd>Unter „Projekt → Spiel exportieren“ erzeugst du eine geprüfte Spielfassung.</dd></dl></dialog>
 </body></html>
