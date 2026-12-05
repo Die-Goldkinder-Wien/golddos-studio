@@ -31,9 +31,9 @@
 <header class="topbar">
   <!-- brand -->
   <nav class="menus" data-t-aria-label="shell.menu">
-    <details class="studio-menu"><summary data-t="common.project"></summary><div class="menu"><button class="menu-entry" data-dialog="exportDialog" data-t="export.menu"></button><button class="menu-entry" id="rescan" data-t="shell.rescan"></button><hr><button class="menu-entry" data-tool="filesTool" data-t="shell.filesMenu"></button><button class="menu-entry" data-tool="checksTool" data-t="shell.reportMenu"></button></div></details>
-    <details class="studio-menu"><summary data-t="shell.edit"></summary><div class="menu"><button class="menu-entry" id="undoEdit" data-t="shell.undo"></button><button class="menu-entry" id="redoEdit" data-t="shell.redo"></button><hr><button class="menu-entry" id="menuSave" data-t="shell.saveChanges"></button><button class="menu-entry" data-tool="historyTool" data-t="shell.historyMenu"></button></div></details>
-    <details class="studio-menu"><summary data-t="shell.view"></summary><div class="menu"><button class="menu-entry" id="menuInspector" disabled data-t="shell.toggleInspector"></button><button class="menu-entry" data-tool="previewTool" data-t="shell.previewMenu"></button></div></details>
+    <details class="studio-menu"><summary data-t="common.project"></summary><div class="menu"><button class="menu-entry" data-dialog="exportDialog" data-t="export.menu"></button><button class="menu-entry" id="rescan" data-t="shell.rescan"></button></div></details>
+    <details class="studio-menu"><summary data-t="shell.edit"></summary><div class="menu"><button class="menu-entry" id="undoEdit" data-t="shell.undo"></button><button class="menu-entry" id="redoEdit" data-t="shell.redo"></button><hr><button class="menu-entry" id="menuSave" data-t="shell.saveChanges"></button></div></details>
+    <details class="studio-menu"><summary data-t="shell.view"></summary><div class="menu"><button class="menu-entry" id="menuInspector" disabled data-t="shell.toggleInspector"></button></div></details>
     <details class="studio-menu"><summary data-t="shell.help"></summary><div class="menu">
       <button class="menu-entry" data-dialog="helpDialog" data-t="shell.howTo"></button>
       <a class="menu-entry" href="./handbook" target="_blank" rel="noopener" data-t-title="handbook.newTab" data-t="handbook.title"></a>
@@ -84,7 +84,10 @@
       <section id="sideStory" hidden><div class="side-heading"><h2 id="storySection" data-t="shell.library"></h2></div><div id="storyKinds" class="kind-picker"></div><div id="storyList" class="side-options"></div></section>
       <section id="sideMedia" hidden><div class="side-heading"><h2 data-t="shell.collection"></h2></div><div class="side-options" id="mediaTypes"></div><div class="side-options"><button class="menu-entry" id="mediaClips" data-t="editors.clips"></button></div></section>
       <section id="sideTexts" hidden><div class="side-heading"><h2 data-t="shell.gameLanguages"></h2></div><div id="textLanguages" class="side-options"></div></section>
-      <nav class="side-options" id="sideTools" hidden data-t-aria-label="shell.tools"><button class="menu-entry" data-tool="filesTool" data-t="files.tab"></button><button class="menu-entry" data-tool="checksTool" data-t="validation.tab"></button><button class="menu-entry" data-tool="previewTool" data-t="common.preview"></button><button class="menu-entry" data-tool="historyTool" data-t="review.changes"></button></nav>
+      <nav id="sideTools" hidden aria-labelledby="toolsNavTitle">
+        <div class="side-heading"><h2 id="toolsNavTitle" data-t="shell.tools"></h2></div>
+        <div class="side-options"><button class="menu-entry" data-tool="filesTool" data-t="files.tab"></button><button class="menu-entry" data-tool="checksTool" data-t="validation.tab"></button><button class="menu-entry" data-tool="previewTool" data-t="common.preview"></button><button class="menu-entry" data-tool="historyTool" data-t="review.changes"></button></div>
+      </nav>
     </div>
     <footer class="project-card"><span class="project-sign" aria-hidden="true">&gt;_</span><div><span class="eyebrow" data-t="common.currentProject"></span><strong id="project" data-t="common.opening"></strong></div></footer>
   </aside>

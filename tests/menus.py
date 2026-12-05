@@ -28,7 +28,7 @@ def main():
                 rule.style.borderInlineStartColor='rgb(90, 50, 180)';""")
             for theme in ('light','dark'):
                 ed.click('#uiTheme summary');ed.click(f'#uiTheme button[value="{theme}"]')
-                ed.click('.menus details:first-child summary');ed.click('.menus [data-tool=filesTool]')
+                ed.editor('tools')
                 for tool in ('checksTool','previewTool','historyTool','filesTool'):
                     ed.click(f'#sideTools [data-tool={tool}]')
                     marker('#sideTools [aria-current=true]')

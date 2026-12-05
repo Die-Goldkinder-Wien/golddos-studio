@@ -12,7 +12,7 @@ Bezug: SDK §5.4.4.1 (strukturierte Bearbeitung) und §5.4.4.2 (Kapitel-, Szenen
 | Eingabefelder und Layout eines Dialogs ändern | `form.js`, `chapter-forms.js`, `place-form.js`, `figure-forms.js` |
 | Gemeinsame Sammlungsansicht, Formularlebenszyklus und Speichern | `library-view.js`, `library.js`; Anbindung an `../workbench.js` |
 
-**Editoren:** `app/editors/navigation.js` definiert die öffentlichen Editoradressen für den Wähler und für `?workspace=…`. `catalog.js` ordnet den Sammlungen Fachmodule, Untergruppen und Formulare zu. `app/workbench.js` wechselt Arbeitsfläche, Seitenleiste und kontextbezogene Eigenschaften gemeinsam. Ein Rücksprung merkt sich je nach Ursprung Kapitel und Szene samt Auftritt, Datensatz und Unteransicht oder Medium. Animationen sind eine Unteransicht von Medien; Projektwerkzeuge sind über die Menüs erreichbar.
+**Editoren:** `app/editors/navigation.js` definiert die öffentlichen Editoradressen für den Wähler und für `?workspace=…`. `catalog.js` ordnet den Sammlungen Fachmodule, Untergruppen und Formulare zu. `app/workbench.js` wechselt Arbeitsfläche, Seitenleiste und kontextbezogene Eigenschaften gemeinsam. Ein Rücksprung merkt sich je nach Ursprung Kapitel und Szene samt Auftritt, Datensatz und Unteransicht oder Medium. Animationen sind eine Unteransicht von Medien; Projektwerkzeuge sind auch ohne gültiges Spielmanifest als Editor verfügbar.
 
 **Browserverlauf:** `app/workspace-history.js` trägt erfolgreiche Ansichtswechsel ein. Zurück, Vorwärts und Direktadressen öffnen die Ansicht über dieselbe Navigation wie der Editorwähler. Ein Eintrag beschreibt die Auswahl anhand von Projektkennungen, nicht den Inhalt eines Entwurfs. Formulare oder Speicherbefehle werden beim Zurückgehen nicht erneut ausgeführt.
 

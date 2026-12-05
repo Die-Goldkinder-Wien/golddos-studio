@@ -21,7 +21,7 @@
   "playSaved": "Gespeicherte Szene im eigenen Tab spielen.",
   "noEntry": "Für diese Szene ist kein direkter Einstieg verfügbar.",
   "saveToPlay": "Speichere deine Änderung, um sie im Spiel zu sehen.",
-  "noPreview": "Kein Standbild verfügbar. Öffne den Prüfbericht unter „Projekt“.",
+  "noPreview": "Kein Standbild verfügbar. Öffne „Projektwerkzeuge → Prüfung“.",
   "noScene": "Keine Szene",
   "selectObject": "{name} auswählen",
   "empty": "Diese Szene enthält keine einzelnen Objekte.",

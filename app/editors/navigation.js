@@ -2,13 +2,12 @@ import {t} from '../i18n.js';
 import {$, node, pretty} from '../display.js';
 import {onMenuChoice} from '../menus.js';
 
-// Public editor IDs are also used by shared handbook links. Clips belong to Media;
-// file/validation tools are reached from the project menus.
+// Public editor IDs are also used by shared handbook links. Clips belong to Media.
 export const editors = {
   'game-settings':'chapters.gameSettings',
   chapters:'story.chapters', scenes:'shell.scenes', places:'story.places',
   figures:'story.figures', objects:'editors.objects', dialogues:'editors.dialogues',
-  interactions:'editors.interactions', media:'editors.media', texts:'editors.texts'
+  interactions:'editors.interactions', media:'editors.media', texts:'editors.texts', tools:'shell.tools'
 };
 export const editorOf = view => view==='clips' ? 'media' : view;
 const editorLists=['editorChoices','homeEditors'];
@@ -35,6 +34,7 @@ export function markEditor(view) {
 
 export function available(view,info,scene,language) {
   if(!Object.hasOwn(editors,editorOf(view)))return false;
+  if(view==='tools')return !!info; // Also available for folders and projects that need repair.
   return !!(view==='scenes' ? scene : view==='texts' ? language :
     view==='media' ? info?.inventoryRevision : info?.savedRevision && !info.readOnly);
 }

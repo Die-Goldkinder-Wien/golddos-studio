@@ -82,6 +82,7 @@ Studio öffnet auf der **Startseite**. Unter **Spielinformationen** siehst du Ti
 | Medien & Animationen | Medienzuordnungen und Einsatzorte; unter **Animationen** auch Bildfolgen und deren Dauer |
 | Texte & Übersetzungen | Wortlaut je Spielsprache; von einer Zeile oder Antwort direkt zum passenden Dialog |
 | Spieleinstellungen | Titel im Hauptmenü, Anordnung der Bedienelemente, Speicherplätze und Web-Metadaten |
+| Projektwerkzeuge | Projektdateien, Prüfung, Vorschau und gespeicherte Änderungen |
 
 **Editor → Kapitel** öffnet die **Kapitelübersicht**, auch bei einem einzelnen Kapitel. Die Pfeile verschieben ein Kapitel um einen Platz. Unter **Globale Einstellungen → Startkapitel** wählst du, wo ein neues Spiel beginnt. Reihenfolge und Startkapitel lassen sich unabhängig ändern und mit **Speichern** in der Kopfzeile sichern.
 
@@ -114,12 +115,12 @@ Mit Projektschema **1.10.0** kommt **Browser & Teilen** hinzu. Tab-Titel und Vor
 1. **Szenen:** Öffne **Editor → Szenen** und wähle unter **Aktuelle Szene** den gewünschten Besuch. Wähle eine Figur im Bild oder links in der Liste. Rechts erscheinen ihre Position und ihre Medien. Ziehe die Figur im Bild oder ändere die Koordinaten. Die Szenenfläche ist ein statisches Layout mit Kulisse und Grundbildern; Bewegung, Spielregeln und Interaktionen siehst du über **Szene spielen**.
 2. **Ein Bild austauschen:** Klicke bei der Figur auf das gewünschte Bild. Studio wechselt direkt zu diesem Medium. Wähle die neue Datei, vergleiche die Vorschauen und klicke **Zuordnung speichern**. Bei gemeinsam genutzten Medien gilt die Zuordnung für alle Einsatzorte. Die Mediensammlung bietet außerdem Suche, Filter, Varianten, Freigaben und Sammelbearbeitung.
 3. **Texte:** Wähle links eine Sprache. Suche den Wortlaut oder grenze die Liste auf eine Szene ein. Bearbeite die Zeile und klicke oben **Speichern** (⌘S / Strg+S). Die anderen Sprachdateien bleiben erhalten.
-4. **Spielen:** Wähle die Szene und klicke **Szene spielen**. Die echte Engine öffnet den gespeicherten Stand in einem zweiten Tab, sofern im Projekt ein passendes Einstiegsprofil existiert. Die Verbindung findest du unter **Ansicht → Vorschau verwalten**.
+4. **Spielen:** Wähle die Szene und klicke **Szene spielen**. Die echte Engine öffnet den gespeicherten Stand in einem zweiten Tab, sofern im Projekt ein passendes Einstiegsprofil existiert. Die Verbindung findest du unter **Projektwerkzeuge → Vorschau**.
 5. **Export:** **Projekt → Spiel exportieren** prüft den gespeicherten Stand und schreibt in einen neuen Ordner. **Exportiertes Spiel öffnen** startet dieses Paket im Produktionsmodus. Hashliste und Versionsdaten sind separat als Bericht abrufbar.
 
 Der Status neben **Speichern** zeigt Änderungen am offenen Entwurf an. **Bearbeiten → Rückgängig** nimmt eine Entwurfsänderung zurück. Für bereits gespeicherte Änderungen gibt es den geprüften Umkehrvorschlag im Verlauf. Wenn jemand dieselbe Datei geändert hat, bleibt der Entwurf erhalten; **Versionen vergleichen** öffnet beide Fassungen. Die Eigenschaften lassen sich über das Symbol neben dem Arbeitsbereichstitel ein- und ausblenden.
 
-**Werkzeuge:** Unter **Projekt → Projektdateien** sind Rohtext, Schemafelder und Dateiaktionen erreichbar. **Projekt → Prüfbericht** zeigt Diagnosen, Produktionsfreigaben und Szenarioprüfungen; die Belege stehen in `.golddos-studio.json`. Über **Bearbeiten → Gespeicherte Änderungen** lassen sich auch externe Vorschläge vergleichen. Ordner ohne Manifest und fehlerhafte Projekte öffnen in den Werkzeugen.
+**Editor → Projektwerkzeuge:** Unter **Dateien** findest du Rohtext und Schemafelder. **Prüfung** zeigt Diagnosen, Produktionsfreigaben und Szenarioprüfungen; die Belege stehen in `.golddos-studio.json`. Unter **Änderungen** findest du Verlauf, Dateiaktionen und den Vergleich externer Vorschläge. Ordner ohne Manifest und fehlerhafte Projekte öffnen in den Werkzeugen.
 
 ## Ein zweiter Besuch am selben Ort
 
@@ -173,7 +174,7 @@ python3 tests/chapter_values.py    # Typisierte Anfangswerte, Geltungsbereiche, 
 python3 tests/navigation.py  # Browser-Zurück/Vorwärts, Direktadressen und Entwurfsschutz
 python3 tests/languages.py  # Studio-Sprache wechseln, Spieltext-Entwurf behalten (Schema 1.9)
 python3 tests/handbook.py   # Lesewege, Sprachwechsel, Studio-Links und offener Entwurf
-python3 tests/editors.py    # Zehn Editoren, Kontextwechsel und spielbarer Dialogzweig (Schema 1.9)
+python3 tests/editors.py    # Elf Editoren, Kontextwechsel und spielbarer Dialogzweig (Schema 1.9)
 python3 tests/game_settings.py  # Mehrsprachiger Entwurf, HUD, Speicherplätze und Browserverlauf
 python3 tests/web_settings.py   # Web-Metadaten und portabler Engine-Export (Engine 1.10, node im PATH)
 ```

@@ -21,7 +21,7 @@
   "playSaved": "Play the saved scene in a separate tab.",
   "noEntry": "This scene has no direct entry point.",
   "saveToPlay": "Save your changes to see them in the game.",
-  "noPreview": "No scene image available. Open the validation report under Project.",
+  "noPreview": "No scene image available. Open Project tools → Validation.",
   "noScene": "No scene",
   "selectObject": "Select {name}",
   "empty": "This scene has no individual objects.",

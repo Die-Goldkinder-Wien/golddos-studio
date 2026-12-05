@@ -146,7 +146,7 @@ def main():
                     # The unrelated scene editor and first listed test profile both point elsewhere.
                     ed.click('#testChapter')
                     assert ref in js(cmd,"return document.querySelector('#previewState').textContent"),text('#message')
-                    ed.click('.menus details:nth-child(3) summary');ed.click('.menus [data-tool=previewTool]')
+                    ed.editor('tools');ed.click('#sideTools [data-tool=previewTool]')
                     ed.click('#preview details summary');ed.click('#inspectPreview')
                     ctx=json.loads(text('#inspection'))['context']
                     assert (ctx['chapter'],ctx['scene'],ctx['profile'])==(ref,'scene:dock','profile:dock'),ctx

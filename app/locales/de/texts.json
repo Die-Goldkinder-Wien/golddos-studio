@@ -10,7 +10,7 @@
   "objectLabel": "Objektbeschriftung · {name}",
   "noLanguage": "Keine Sprache",
   "notOpen": "Für dieses Projekt ist keine Sprachdatei geöffnet.",
-  "unreadable": "Die Sprachdatei ist nicht lesbar. Unter „Projekt → Projektdateien“ kannst du sie prüfen.",
+  "unreadable": "Die Sprachdatei ist nicht lesbar. Unter „Projektwerkzeuge → Dateien“ kannst du sie prüfen.",
   "countOne": "{count} Text · {language}",
   "countMany": "{count} Texte · {language}",
   "page": "Seite {page} von {pages}",

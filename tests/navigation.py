@@ -50,7 +50,9 @@ def main():
 
             # Keep both the typed text and the Forward branch if Back is refused.
             ed.editor('texts');texts=cmd('/url')
-            ed.click('.menus details:first-child summary');ed.click('.menus [data-tool=checksTool]');checks=cmd('/url')
+            ed.editor('tools');files=cmd('/url')
+            ed.click('#sideTools [data-tool=checksTool]');checks=cmd('/url')
+            travel('back',files,'Projektwerkzeuge')
             travel('back',texts,'Texte & Übersetzungen')
             field='#textRows textarea[data-key="sissi.label"]'
             js(cmd,"const e=document.querySelector(arguments[0]);e.value='Noch im Entwurf';e.dispatchEvent(new Event('input'))",field)
@@ -58,7 +60,9 @@ def main():
             ed.wait("document.querySelector('#message').textContent.includes('Entwurf') && location.href==="+repr(texts))
             assert js(cmd,"return document.querySelector(arguments[0]).value",field)=='Noch im Entwurf'
             ed.click('#save')
+            travel('forward',files,'Projektwerkzeuge')
             travel('forward',checks,'Projektwerkzeuge');assert not js(cmd,"return document.querySelector('#checksTool').hidden")
+            travel('back',files,'Projektwerkzeuge')
             travel('back',texts,'Texte & Übersetzungen');travel('back',scene,'Hof')
 
             # A copied detail address works without the original tab's history state.
@@ -68,7 +72,7 @@ def main():
             travel('back',detail,'Einstellungen')
 
             # The file browser has real locations too, even within the same tool.
-            ed.click('.menus details:first-child summary');ed.click('.menus [data-tool=filesTool]')
+            ed.editor('tools')
             def open_doc(path):
                 ed.click(f'#definitions option[value="{path}"]');ed.click('#openDefinition')
                 return cmd('/url')

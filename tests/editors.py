@@ -20,7 +20,8 @@ def main():
         def current(): return js(cmd,"return document.querySelector('#editorChoices [aria-current=page]')?.dataset.editor")
         with workspace(root,tmp,logs) as url:
             cmd('/url',{'url':url}); ed.idle()
-            assert current() is None and js(cmd,"return document.querySelectorAll('#editorChoices button').length")==10
+            assert current() is None and js(cmd,"return document.querySelectorAll('#editorChoices button').length")==11
+            ed.click('#homeEditors [data-editor=tools]');assert current()=='tools'
             ed.editor('scenes')
             draft=js(cmd,"const e=document.querySelector('#editor');e.value+='\\n';e.dispatchEvent(new Event('input'));return e.value")
             ed.editor('objects')
@@ -98,7 +99,7 @@ def main():
             ed.wait("document.querySelector('[data-ui=line]')?.textContent==='Who is there?'")
             js(cmd,"[...document.querySelectorAll('dialog[open] button')].find(b=>b.textContent==='Just me.').click()")
             ed.wait("document.querySelector('[data-ui=line]')?.textContent==='Come in.'")
-            print('PASS: ten editors; character design, timed animation, inventory pickup, hit area, objectives, puzzle, detail pages, contextual return and English dialogue branch in the exported game.')
+            print('PASS: eleven editors; character design, timed animation, inventory pickup, hit area, objectives, puzzle, detail pages, contextual return and English dialogue branch in the exported game.')
 
 
 if __name__=='__main__':main()
