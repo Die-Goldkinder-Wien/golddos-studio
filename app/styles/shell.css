@@ -1,11 +1,17 @@
 /* Application frame: the scene gets the flexible column; tools flank the stage. */
+:root {
+  --shell-start: 12px; /* Project navigation */
+  --shell-end: 16px;   /* Outermost controls, with or without the inspector */
+}
 .topbar {
   --bar-height: 72px;
-  min-height: var(--bar-height); padding: 8px 20px; position: relative; z-index: 4;
+  min-height: var(--bar-height); padding-block: 8px; padding-inline: var(--shell-start) var(--shell-end); position: relative; z-index: 4;
   display: flex; align-items: center; gap: clamp(12px, 1.5vw, 24px);
   background: var(--gd-surface); border-bottom: 1px solid var(--gd-border);
 }
 .topbar .brand { grid-area: brand; flex: none; }
+/* The first painted edge in both Studio SVGs is at x=14 in a 1727-unit viewBox. */
+.topbar .brand img { transform: translateX(calc(-100% * 14 / 1727)); }
 .menus, .savegroup { display: flex; align-items: center; }
 .menus { grid-area: menus; gap: 4px; }
 .preferences { grid-area: prefs; margin-inline-start: auto; }
@@ -27,7 +33,7 @@
 .appframe.no-inspector, .appframe.tools { grid-template-columns: clamp(208px, 17vw, 272px) minmax(0, 1fr); }
 .sidebar, .inspector { min-width: 0; background: var(--gd-surface); }
 .sidebar {
-  display: flex; flex-direction: column; gap: 24px; padding: 20px 12px;
+  display: flex; flex-direction: column; gap: 24px; padding: 20px var(--shell-start);
   border-inline-end: 1px solid var(--gd-border);
 }
 .project-card { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -55,13 +61,14 @@
 .context-back { margin-bottom: 12px; color: var(--gd-accent-text); }
 
 #workspace { min-width: 0; padding: clamp(16px, 2.4vw, 40px); }
+.appframe.no-inspector #workspace { padding-inline-end: var(--shell-end); }
 .workspace-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
 .head-titles { min-width: 0; overflow-wrap: anywhere; }
 .crumb { margin-bottom: 8px; font-size: .75rem; color: var(--gd-muted); }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 #toggleInspector { width: var(--gd-control); padding: 4px; }
 #toggleInspector svg { margin: 0; }
-.inspector { border-inline-start: 1px solid var(--gd-border); padding: 24px 16px; }
+.inspector { border-inline-start: 1px solid var(--gd-border); padding: 24px var(--shell-end); }
 .inspector-head { padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--gd-border); }
 .inspector-head svg { color: var(--gd-accent-text); }
 .inspector-head h2 { font-size: 1.125rem; }
@@ -78,11 +85,13 @@
 }
 @media (max-width: 59rem) {
   .appframe, .appframe.no-inspector, .appframe.tools { grid-template-columns: 184px minmax(0, 1fr); }
+  #workspace { padding-inline-end: var(--shell-end); }
   .sidebar { grid-row: 1 / 3; }
   .inspector { grid-column: 2; border-inline-start: 0; border-top: 1px solid var(--gd-border); }
 }
 @media (max-width: 41rem) {
-  .topbar { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "brand save" "menus menus" "pick prefs"; gap: 0 4px; padding: 8px 12px; }
+  :root { --shell-start: var(--shell-end); }
+  .topbar { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "brand save" "menus menus" "pick prefs"; gap: 0 4px; }
   .editor-switch summary { display: grid; grid-template-columns: minmax(0,auto) 6px; gap: 0 4px; }
   .editor-switch summary span { grid-column: 1 / -1; }
   .topbar .brand img { width: clamp(144px, 45vw, 208px); }
@@ -92,7 +101,8 @@
   .menus summary { padding-inline: 4px; gap: 4px; }
   .menus details:nth-last-child(-n+2) .menu { inset-inline: auto 0; }
   .appframe, .appframe.no-inspector, .appframe.tools { display: block; }
-  .sidebar { padding: 12px; gap: 12px; border: 0; border-bottom: 1px solid var(--gd-border); }
+  .sidebar { padding: 12px var(--shell-start); gap: 12px; border: 0; border-bottom: 1px solid var(--gd-border); }
+  #workspace { padding-inline-start: var(--shell-start); }
   .project-card { display: none; }
   .side-options { display: flex; gap: 4px; overflow-x: auto; }
   .side-options button { flex: none; width: auto; max-width: 75vw; }
