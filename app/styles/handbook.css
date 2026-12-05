@@ -5,6 +5,7 @@
   background: var(--gd-surface); border-block-end: 1px solid var(--gd-border);
 }
 .book-bar .brand { width: 12rem; margin-inline-end: auto; }
+.book-bar .preferences { margin-inline-start: auto; }
 .book-bar nav, .book-footer { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .book-bar nav a, .book-footer a, .book-tool {
   display: inline-flex; align-items: center; min-height: var(--gd-control);

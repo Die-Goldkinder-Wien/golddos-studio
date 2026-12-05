@@ -1,6 +1,7 @@
 import {t,present,problem} from './i18n.js';
 import {$,node,pretty,languageName,labelOf} from './display.js';
 import {editors, editorOf, mountPicker, markEditor, updatePicker, sceneChoices} from './editors/navigation.js';
+import {closeMenus} from './menus.js';
 import {SceneBoard} from './scene-board.js';
 import {TextCatalog} from './text-catalog.js';
 import {StoryLibrary, isStoryView, storyTitle} from './story/library.js';
@@ -35,24 +36,6 @@ export class Workbench {
     });
     production.onPick=()=>this.reveal();
     production.onFilter=()=>this.markMediaType();
-    const menus=[...document.querySelectorAll('.topbar details')];
-    this.closeMenu=except=>menus.forEach(m=>{if(m!==except)m.open=false;});
-    for(const menu of menus)menu.addEventListener('toggle',()=>{if(menu.open)this.closeMenu(menu);});
-    document.addEventListener('click',e=>{
-      if(!e.target.closest('.topbar summary'))this.closeMenu();
-    });
-    document.addEventListener('focusin',e=>this.closeMenu(e.target.closest('.topbar details')));
-    document.addEventListener('keydown',e=>{
-      if(e.key==='Escape'){const menu=menus.find(m=>m.open);if(menu){menu.open=false;menu.querySelector('summary').focus();}}
-      const menu=e.target.closest('.topbar details');
-      if(!menu || !['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
-      const items=[...menu.querySelectorAll('.menu button:enabled, .menu a[href]')];
-      if(!items.length)return;
-      e.preventDefault();menu.open=true;
-      const i=items.indexOf(e.target),last=items.length-1;
-      const next=e.key==='Home'?0:e.key==='End'?last:e.key==='ArrowDown'?(i+1)%items.length:i<=0?last:i-1;
-      items[next].focus();
-    });
     document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>this.showTool(b.dataset.tool,true));
     document.querySelectorAll('[data-dialog]').forEach(b=>b.onclick=()=>{
       const trigger=b.closest('.menus details')?.querySelector('summary')??b,dialog=$(b.dataset.dialog);
@@ -60,7 +43,7 @@ export class Workbench {
         const timestamp=new Date().toISOString().slice(0,19).replace(/[T:]/g,'-');
         $('exportName').value=`entwurf-${timestamp}`;
       }
-      this.closeMenu();dialog.addEventListener('close',()=>trigger.focus(),{once:true});dialog.showModal();
+      closeMenus();dialog.addEventListener('close',()=>trigger.focus(),{once:true});dialog.showModal();
     });
     $('toggleInspector').onclick=$('menuInspector').onclick=()=>{this.expanded=!this.expanded;this.layout();if(this.expanded)this.scrollInspector();};
   }

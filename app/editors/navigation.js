@@ -1,5 +1,6 @@
 import {t} from '../i18n.js';
 import {$, node, pretty} from '../display.js';
+import {onMenuChoice} from '../menus.js';
 
 // Public editor IDs are also used by shared handbook links. Clips belong to Media;
 // file/validation tools are reached from the project menus, not a tenth editor.
@@ -15,13 +16,9 @@ export function mountPicker(change) {
   for (const [view,key] of Object.entries(editors)) {
     const button=node('button',()=>t(key));
     button.type='button';button.dataset.editor=view;
-    button.onclick=()=>{
-      picker.open=false;
-      picker.querySelector('summary').focus({preventScroll:true});
-      change(view);
-    };
     $('editorChoices').append(button);
   }
+  onMenuChoice(picker,button=>change(button.dataset.editor));
 }
 
 export function markEditor(view) {

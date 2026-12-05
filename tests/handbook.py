@@ -30,7 +30,7 @@ def main():
             def text(selector):
                 return js(cmd,'return document.querySelector(arguments[0]).textContent',selector)
             def language(tag):
-                click(f'#uiLanguage option[value="{tag}"]')
+                click('#uiLanguage summary'); click(f'#uiLanguage button[value="{tag}"]')
                 ed.wait(f"document.documentElement.lang==='{tag}'")
             def fits():
                 return js(cmd,'return document.documentElement.scrollWidth<=document.documentElement.clientWidth')
@@ -46,7 +46,7 @@ def main():
             cmd('/window',{'handle':next(h for h in cmd('/window/handles') if h!=editor)})
             assert cmd('/url')==book and text('h1')=='Spielbausteine'
             assert js(cmd,"return document.querySelectorAll('.book-contents a').length")==8
-            assert js(cmd,"return getComputedStyle(document.querySelector('#uiLanguage')).borderTopStyle")=='none'
+            assert js(cmd,"return getComputedStyle(document.querySelector('#uiLanguage summary')).borderTopStyle")=='none'
             click('.book-primary'); click('.book-check summary'); click('a[rel=next]')
             assert cmd('/url')==book+'?chapter=cast'
             click('a[rel=prev]'); click('.book-toc a[href="#scene"]')
@@ -71,7 +71,8 @@ def main():
 
             cmd('/window/rect',{'width':380,'height':760})
             for mode in ('light','system','dark'):
-                click(f'#uiTheme option[value="{mode}"]')
+                click('#uiTheme summary'); assert fits()
+                click(f'#uiTheme button[value="{mode}"]')
                 assert js(cmd,"return document.documentElement.dataset.theme")==mode and fits()
             click(index); assert fits()
             click('.book-bar a[href="./handbook"]'); assert fits()

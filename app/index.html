@@ -7,6 +7,7 @@
   <link rel="icon" type="image/svg+xml" media="(prefers-color-scheme: dark)" href="./brand/GoldDOS-dark.svg">
   <link rel="stylesheet" href="./styles/brand.css">
   <link rel="stylesheet" href="./styles/controls.css">
+  <link rel="stylesheet" href="./styles/menus.css">
   <link rel="stylesheet" href="./styles/shell.css">
   <link rel="stylesheet" href="./styles/workspace.css">
   <link rel="stylesheet" href="./styles/story.css">
@@ -30,15 +31,15 @@
 <header class="topbar">
   <!-- brand -->
   <nav class="menus" data-t-aria-label="shell.menu">
-    <details><summary data-t="common.project"></summary><div class="menu"><button id="gameSettings" data-t="chapters.gameSettings"></button><button data-dialog="exportDialog" data-t="export.menu"></button><button id="rescan" data-t="shell.rescan"></button><hr><button data-tool="filesTool" data-t="shell.filesMenu"></button><button data-tool="checksTool" data-t="shell.reportMenu"></button></div></details>
-    <details><summary data-t="shell.edit"></summary><div class="menu"><button id="undoEdit" data-t="shell.undo"></button><button id="redoEdit" data-t="shell.redo"></button><hr><button id="menuSave" data-t="shell.saveChanges"></button><button data-tool="historyTool" data-t="shell.historyMenu"></button></div></details>
-    <details><summary data-t="shell.view"></summary><div class="menu"><button id="menuInspector" data-t="shell.toggleInspector"></button><button data-tool="previewTool" data-t="shell.previewMenu"></button></div></details>
-    <details><summary data-t="shell.help"></summary><div class="menu">
+    <details class="studio-menu"><summary data-t="common.project"></summary><div class="menu"><button id="gameSettings" data-t="chapters.gameSettings"></button><button data-dialog="exportDialog" data-t="export.menu"></button><button id="rescan" data-t="shell.rescan"></button><hr><button data-tool="filesTool" data-t="shell.filesMenu"></button><button data-tool="checksTool" data-t="shell.reportMenu"></button></div></details>
+    <details class="studio-menu"><summary data-t="shell.edit"></summary><div class="menu"><button id="undoEdit" data-t="shell.undo"></button><button id="redoEdit" data-t="shell.redo"></button><hr><button id="menuSave" data-t="shell.saveChanges"></button><button data-tool="historyTool" data-t="shell.historyMenu"></button></div></details>
+    <details class="studio-menu"><summary data-t="shell.view"></summary><div class="menu"><button id="menuInspector" data-t="shell.toggleInspector"></button><button data-tool="previewTool" data-t="shell.previewMenu"></button></div></details>
+    <details class="studio-menu"><summary data-t="shell.help"></summary><div class="menu">
       <button data-dialog="helpDialog" data-t="shell.howTo"></button>
       <a href="./handbook" target="_blank" rel="noopener" data-t-title="handbook.newTab" data-t="handbook.title"></a>
     </div></details>
   </nav>
-  <details class="editor-switch" id="editorPicker" inert>
+  <details class="studio-menu editor-switch" id="editorPicker" inert>
     <summary><span data-t="editors.editor"></span> <strong id="currentEditor" data-t="editors.choose"></strong></summary>
     <div class="menu" id="editorChoices"></div>
   </details>

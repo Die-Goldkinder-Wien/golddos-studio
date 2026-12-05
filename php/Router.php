@@ -72,7 +72,7 @@ try {
         respond(uiBundle($match[1]));
     }
     // Installation assets, also available on the setup screen before a project is configured.
-    if ($method==='GET' && preg_match('~^/(?:styles/[\w-]+\.css|brand/GoldDOS(?:-Studio)?-(?:dark|light)\.svg|fonts/liberation/[\w-]+(?:\.[\w-]+)?\.(?:woff2|css)|preferences\.js)$~D',$route)) {
+    if ($method==='GET' && preg_match('~^/(?:styles/[\w-]+\.css|brand/GoldDOS(?:-Studio)?-(?:dark|light)\.svg|fonts/liberation/[\w-]+(?:\.[\w-]+)?\.(?:woff2|css)|(?:preferences|menus)\.js)$~D',$route)) {
         serveFile(dirname(__DIR__).'/app'.$route,basename($route));
     }
     $config=settings(isset($studioRoute));

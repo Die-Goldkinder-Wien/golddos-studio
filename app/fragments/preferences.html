@@ -1,12 +1,18 @@
-<span class="menu-select">
-  <select id="uiLanguage" name="ui" data-t-aria-label="common.enterLanguage">
-    <!-- language-options -->
-  </select>
-</span>
-<span class="menu-select">
-  <select id="uiTheme" data-t-aria-label="shell.theme">
-    <option value="dark" data-t="shell.themeDark"></option>
-    <option value="light" data-t="shell.themeLight"></option>
-    <option value="system" data-t="shell.themeSystem"></option>
-  </select>
-</span>
+<details class="studio-menu" id="uiLanguage">
+  <summary aria-labelledby="languageLabel languageValue">
+    <span id="languageLabel" hidden data-t="common.enterLanguage"></span>
+    <span id="languageValue" class="preference-value" lang="{ui}"><!-- language-name --></span>
+  </summary>
+  <div class="menu"><!-- language-buttons --></div>
+</details>
+<details class="studio-menu" id="uiTheme">
+  <summary aria-labelledby="themeLabel themeValue">
+    <span id="themeLabel" hidden data-t="shell.theme"></span>
+    <span id="themeValue" class="preference-value"><!-- theme-name --></span>
+  </summary>
+  <div class="menu">
+    <button type="button" value="dark" data-t="shell.themeDark"></button>
+    <button type="button" value="light" data-t="shell.themeLight"></button>
+    <button type="button" value="system" data-t="shell.themeSystem"></button>
+  </div>
+</details>

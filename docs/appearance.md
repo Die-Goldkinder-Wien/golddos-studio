@@ -7,6 +7,7 @@ Grundlage ist der **GoldDOS Visual Style Guide** (Modern Objectivity). Die Oberf
 | Farben, Kontrast, Typografie, Wortmarke | `app/styles/brand.css` |
 | Buttons, Eingaben, Fokus, Dialoge | `app/styles/controls.css` |
 | Kopfzeile, Navigation, Inspektor, responsive Aufteilung | `app/styles/shell.css` |
+| Klappmenüs für Befehle, Editoren, Sprache und Farbschema | `app/styles/menus.css`, `app/menus.js` |
 | Szenenfläche, Medien, Texte, Dateiansicht | `app/styles/workspace.css` |
 | Story-Bibliothek und Formulare | `app/styles/story.css` |
 | Handbuch: Lesespalte, Beispiele, Inhaltsverzeichnisse und Suche | `app/styles/handbook.css` |

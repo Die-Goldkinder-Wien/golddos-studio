@@ -23,19 +23,22 @@ def main():
             cmd('/url', {'url':url})
             ed = Editor(cmd)
             ed.wait("!document.querySelector('#launch').disabled")
-            def switch(lang): ed.click(f'#uiLanguage option[value="{lang}"]')
+            def choose(menu,value):
+                ed.click(f'#{menu} summary'); ed.click(f'#{menu} button[value="{value}"]')
+            def switch(lang): choose('uiLanguage',lang)
             def text(sel): return js(cmd,'return document.querySelector(arguments[0]).textContent',sel)
             def appearance(mode=None):
+                if mode: choose('uiTheme',mode)
                 return js(cmd,"""
-                    const select=document.querySelector('#uiTheme');
-                    if(arguments[0]){ select.value=arguments[0]; select.dispatchEvent(new Event('change')); }
+                    const selected=document.querySelector('#uiTheme [aria-current=true]');
                     const visible=[...document.querySelectorAll('.brand img')].filter(el=>el.getClientRects().length);
-                    return {choice:select.value, logos:visible.map(el=>el.src.split('/').pop()),
+                    return {choice:selected.value, logos:visible.map(el=>el.src.split('/').pop()),
                         canvas:getComputedStyle(document.documentElement).backgroundColor};
-                """,mode)
+                """)
             dark=appearance()
             assert dark['choice']=='dark' and dark['logos']==['GoldDOS-Studio-dark.svg'],dark
             switch('en')
+            assert text('#languageValue')=='English' and text('#themeValue')=='Dark'
             assert text('#save')=='Save' and text('#pageTitle')=='Speichern'
             assert js(cmd,"return document.documentElement.lang==='en' && document.querySelector('#toggleInspector').getAttribute('aria-label')==='Show or hide properties'")
             ed.click('#board [data-object=sissi]'); ed.click('#appearanceAction')
@@ -67,6 +70,7 @@ def main():
             appearance('light')
             switch('en')
             assert text('#state')=='Unsaved draft' and text('#localeName')=='English'
+            assert text('#themeValue')=='Light'
             assert js(cmd,"return document.querySelector(arguments[0]).value",field)=='A different visit'
             assert js(cmd,"return document.querySelector('#textLanguages [aria-current=true]').dataset.lang")== 'en'
             assert (de.read_bytes(), en.read_bytes())==before

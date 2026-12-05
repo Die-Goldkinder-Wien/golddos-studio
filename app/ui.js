@@ -9,6 +9,8 @@ import {reviewPanel} from './review.js';
 import {Workbench} from './workbench.js';
 import {labelOf} from './display.js';
 import {editors} from './editors/navigation.js';
+import {onMenuChoice} from './menus.js';
+import {syncPreferences} from './preferences.js';
 
 const $ = id => document.getElementById(id);
 let folder = '', draft = null, busy = false, bench, task='';
@@ -30,8 +32,7 @@ async function updateProject(info) {
 
 function render() {
   $('appframe').setAttribute('aria-busy',String(busy));
-  $('uiLanguage').disabled=busy;
-  if (!busy) $('uiLanguage').value=uiLanguage;
+  for(const button of $('uiLanguage').querySelectorAll('button'))button.disabled=busy;
   $('path').textContent = draft?.base.path ?? t('common.noFile');
   const project = authoring.info;
   $('gameSettings').disabled=busy||!project?.savedRevision||project.readOnly;
@@ -270,15 +271,15 @@ bench=new Workbench({
     clearEdits();await inspectProject();await bench.followStory(target);await notifySaved();
   }
 });
-$('uiLanguage').onchange = event => {
-  const language=event.target.value;
+onMenuChoice($('uiLanguage'),button=>{
+  const language=button.value;
   if (!language || language===uiLanguage) return;
   run(async () => {
     try { await setUiLanguage(language); }
     catch { throw problem('common.languageError'); }
-    bench.relabel();
+    syncPreferences();bench.relabel();
   },t('shell.wait'),{keepNotice:true});
-};
+});
 reviewPanel({run,refresh:async()=>{if(draft&&!draft.dirty){try{draft=new Draft(await api('document',draft.base.path));}catch{draft=null;}clearEdits();}await inspectProject();await browse(folder);await notifySaved();},project:()=>authoring.info,draft:()=>draft});
 window.addEventListener('studio-diagnostic',event=>run(async()=>{
   const {file,pointer}=event.detail;

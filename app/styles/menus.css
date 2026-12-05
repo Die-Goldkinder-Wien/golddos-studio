@@ -1,0 +1,43 @@
+/* One disclosure and popup for commands, editor choice and personal preferences. */
+.studio-menu { position: relative; }
+.studio-menu > summary {
+  box-sizing: border-box; display: flex; align-items: center; gap: 8px; list-style: none;
+  min-height: var(--gd-control); padding: 4px 8px; border: 0; border-radius: 0;
+  background: transparent; color: inherit; font: .875rem/1.6 var(--gd-font); cursor: pointer;
+}
+.studio-menu > summary::-webkit-details-marker { display: none; }
+.studio-menu > summary::after {
+  content: ""; flex: none; box-sizing: border-box; width: 6px; height: 6px;
+  border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(45deg);
+}
+.studio-menu > summary:hover, .studio-menu[open] > summary {
+  background: var(--gd-raised); color: var(--gd-accent-text);
+}
+.menu {
+  box-sizing: border-box; position: absolute; top: 100%; inset-inline-start: 0; z-index: 5; min-width: 15rem;
+  padding: 4px; border: 1px solid var(--gd-control-border); border-top: 2px solid var(--gd-gold);
+  box-shadow: 4px 4px 0 var(--gd-shadow); background: var(--gd-surface);
+}
+.menu button, .menu a {
+  box-sizing: border-box; width: 100%; min-height: var(--gd-control); padding: 8px 12px;
+  border: 1px solid transparent; border-radius: 0; background: transparent; color: var(--gd-text);
+  text-align: start; font: inherit; line-height: 1.35;
+}
+.menu button { display: block; cursor: pointer; }
+.menu button:disabled { color: var(--gd-muted); cursor: not-allowed; }
+.menu a { display: flex; align-items: center; text-decoration: none; }
+.menu a[target="_blank"]::after { content: "↗"; margin-inline-start: auto; color: var(--gd-muted); }
+.menu button:enabled:hover, .menu a:hover { background: var(--gd-raised); border-color: var(--gd-gold-deep); }
+.menu button[aria-current] { font-weight: 700; background: var(--gd-selected); border-inline-start-color: var(--gd-gold); }
+.menu hr { border: 0; border-top: 1px solid var(--gd-border); margin: 4px; }
+
+.preferences { display: flex; align-items: center; gap: 4px; max-width: 100%; }
+.preferences .studio-menu { min-width: 0; }
+.preference-value { max-width: 14rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preferences .menu { min-width: 9rem; width: max-content; max-width: min(15rem, 90vw); max-height: 60dvh; overflow-y: auto; }
+.topbar .preferences .menu, .book-bar .preferences .menu { inset-inline: auto 0; }
+@media (max-width: 41rem) {
+  /* The two neighbouring triggers share an edge on a narrow screen. */
+  .preferences { position: relative; }
+  .preferences .studio-menu { position: static; }
+}
