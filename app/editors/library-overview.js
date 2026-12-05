@@ -2,12 +2,17 @@ import {t,uiLanguage} from '../i18n.js';
 import {node} from '../display.js';
 import {table,renderRows} from '../data-table.js';
 import {action} from '../story/form.js';
+import {inventoryEntries} from '../story/inventory.js';
 
 export const overviews={
   places:{title:'story.placeOverview',back:'story.toPlaceOverview',search:'story.searchPlaces',empty:'story.noPlaces',
     style:'place-table',inScene:s=>[s.location]},
   figures:{title:'story.figureOverview',back:'story.toFigureOverview',search:'story.searchFigures',empty:'story.noFigures',
-    style:'figure-table',inScene:s=>s.objects.map(o=>o.entity)}
+    style:'figure-table',inScene:s=>s.objects.map(o=>o.entity)},
+  objects:{title:'objects.overview',back:'objects.toOverview',search:'objects.search',empty:'objects.noMatches',
+    style:'object-table',inScene:s=>s.objects.map(o=>o.entity),
+    inChapter:(book,ch)=>inventoryEntries(book,ch).map(entry=>entry.item),
+    kind:ref=>ref.startsWith('item:')?'objects.items':'objects.props'}
 };
 
 export function drawLibraryOverview(host,book,refs,config,state,open,changed){
@@ -19,8 +24,10 @@ export function drawLibraryOverview(host,book,refs,config,state,open,changed){
     byScene.set(scene,used);
   }
   const chapters=book.refs('chapter');
-  for(const ch of chapters)for(const scene of book.get(ch).scenes)
-    for(const record of byScene.get(scene)??[])record.chapters.add(ch);
+  for(const ch of chapters){
+    for(const scene of book.get(ch).scenes)for(const record of byScene.get(scene)??[])record.chapters.add(ch);
+    for(const ref of config.inChapter?.(book,ch)??[])byRef.get(ref)?.chapters.add(ch);
+  }
   const filters=node('div',null,'filterbar'),search=node('input'),filter=node('select');
   search.type='search';search.value=state.query??'';
   filter.append(new Option(t('common.all'),''),new Option(t('scene.withoutChapter'),'-'),
@@ -29,9 +36,10 @@ export function drawLibraryOverview(host,book,refs,config,state,open,changed){
   for(const [key,control] of [[config.search,search],['story.chapter',filter]]){
     const label=node('label',t(key));label.append(control);filters.append(label);
   }
-  const order=/^[+-][012]$/.test(state.sort)?state.sort:'+0';
+  const columns=['common.name',...(config.kind?['chapters.kind']:[]),'shell.scenes','story.chapters'];
+  const order=/^[+-]\d$/.test(state.sort)&&Number(state.sort[1])<columns.length?state.sort:'+0';
   const sort={column:Number(order[1]),descending:order[0]==='-'};
-  const list=table(t(config.title),['common.name','shell.scenes','story.chapters'],config.style,sort,()=>{
+  const list=table(t(config.title),columns,config.style,sort,()=>{
     state.sort=`${sort.descending?'-':'+'}${sort.column}`;changed();
   });
   const empty=node('p',t(config.empty),'subtle');
@@ -41,6 +49,7 @@ export function drawLibraryOverview(host,book,refs,config,state,open,changed){
       (!ch||(ch==='-'?!p.chapters.size:p.chapters.has(ch))));
     renderRows(list,rows,(tr,p)=>{
       tr.insertCell().append(action(p.name,()=>open(p.ref),'chapter-link'));
+      if(config.kind)tr.insertCell().textContent=t(config.kind(p.ref));
       tr.insertCell().textContent=p.scenes.join(', ')||'—';
       tr.insertCell().textContent=[...p.chapters].map(ch=>book.name(ch)).join(', ')||'—';
     });

@@ -14,7 +14,8 @@ function placeRecord(body,book,ref,ctl){
 
 export function drawLibrary(book,view,wanted,ctl) {
   const section=sections[view],sets=section.groups.map(group=>({...group,refs:group.refs(book)}));
-  const group=sets.find(g=>g.refs.includes(wanted))??sets.find(g=>g.kind===ctl.kinds[view])??sets[0];
+  const selectedKind=view==='objects'&&!wanted?ctl.listState.objects.kind:ctl.kinds[view];
+  const group=sets.find(g=>g.refs.includes(wanted))??sets.find(g=>g.kind===selectedKind)??sets[0];
   ctl.kinds[view]=group.kind;ctl.createCommand=group.command;
   const overview=overviews[view];
   const ref=group.refs.includes(wanted)?wanted:overview?null:group.refs[0];
@@ -22,13 +23,17 @@ export function drawLibrary(book,view,wanted,ctl) {
   kinds.replaceChildren();list.replaceChildren();body.replaceChildren();
   $('storySection').textContent=t(section.title);$('storyLead').textContent=t(section.lead);
   $('newStoryItem').textContent=t(group.add);$('newStoryItem').disabled=!book.supports(group.kind);
-  if(overview&&!ref){
-    drawLibraryOverview(body,book,group.refs,overview,ctl.listState[view],id=>ctl.visit({view,ref:id}),()=>ctl.navigated(false));
-    return null;
+  if(sets.length>1)for(const g of (overview?[{title:'common.all',kind:undefined},...sets]:sets)){
+    const b=action(t(g.title),()=>{
+      if(overview){ctl.openOverview(view,g.kind);return;}
+      ctl.kinds[view]=g.kind;ctl.select(view,null);
+    },'menu-entry');
+    b.dataset.kind=g.kind??'';b.setAttribute('aria-pressed',String(g.kind===(overview&&!ref?selectedKind:group.kind)));kinds.append(b);
   }
-  if(sets.length>1)for(const g of sets){
-    const b=action(t(g.title),()=>{ctl.kinds[view]=g.kind;ctl.select(view,null);},'menu-entry');
-    b.dataset.kind=g.kind;b.setAttribute('aria-pressed',String(g.kind===group.kind));kinds.append(b);
+  if(overview&&!ref){
+    const refs=sets.length>1&&!selectedKind?sets.flatMap(g=>g.refs):group.refs;
+    drawLibraryOverview(body,book,refs,overview,ctl.listState[view],id=>ctl.visit({view,ref:id}),()=>ctl.navigated(false));
+    return null;
   }
   if(view==='clips')kinds.append(action(t('editors.allAssets'),()=>ctl.visit({view:'media'}),'menu-entry'));
   if(!overview)for(const id of group.refs){

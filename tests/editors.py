@@ -91,6 +91,17 @@ def main():
             ed.editor('texts')
             ed.click('.text-row .text-origin');assert current()=='dialogues'
             ed.click('#backContext');assert current()=='texts'
+            ed.editor('objects')
+            def object_rows():
+                return js(cmd,"return [...document.querySelectorAll('.object-table tbody tr')].map(tr=>[...tr.cells].map(td=>td.textContent))")
+            rows={r[0]:r[1:] for r in object_rows()}
+            assert rows['Schlüssel'][0]=='Im Inventar' and rows['Fundschlüssel'][0]=='In der Szene'
+            assert rows['Fundschlüssel'][1]!='—' and rows['Schlüssel'][2]==rows['Fundschlüssel'][2]!='—'
+            kind('item')
+            js(cmd,"const q=document.querySelector('#storyRecord input[type=search]');q.value='SCHLÜSSEL';q.dispatchEvent(new Event('input'))")
+            ed.click('.object-table th:last-child button');overview=cmd('/url')
+            ed.click('.object-table tbody button');cmd('/refresh',{});ed.idle();ed.click('#toLibraryOverview')
+            assert cmd('/url')==overview and [r[0] for r in object_rows()]==['Schlüssel']
             ed.editor('game-settings')
             assert current()=='game-settings'
             report=js(cmd,"const w=await import('./workflow.js');return await w.exportSaved(await w.inspect(),'editors');")

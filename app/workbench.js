@@ -52,6 +52,7 @@ export class Workbench {
           entity:placed?.entity, character:placed?.character, encounter:placed?.encounter};
       }
     });
+    this.story.openOverview=(view,kind)=>this.navigate({view,...this.story.listState[view],kind},'menu');
     this.chapters=new ChapterBrowser({story:this.story,draft,edit,open,closeFile:files.close,
       navigate:target=>this.navigate({view:'chapters',...target}),test:testProfile});
     this.settings=new GameSettings({story:this.story,edit,assetName:id=>production.metadata?.data[id]?.name,
@@ -240,6 +241,7 @@ export class Workbench {
     }else if(isStoryView(view)){
       if(overviews[view]&&!ref){
         this.story.listState[view]={query:target.query,filter:target.filter,sort:target.sort};
+        if(view==='objects'&&['entity','item'].includes(kind))this.story.listState[view].kind=kind;
         await this.story.ready();this.story.draw(view,null);
       }else await this.story.enter(view,ref,detail,kind);
       this.scopeChapter=this.story.book.game.chapters.includes(chapter)?chapter:undefined;
