@@ -32,10 +32,10 @@ def main():
         def start(): return js(cmd,"return document.querySelector('#startChapter').value")
         def move(ref,step): ed.click(f'#chapterRows [data-ref="{ref}"] [data-step="{step}"]')
         def reload():
-            cmd('/refresh',{});ed.wait("!document.querySelector('#launch').disabled");ed.editor('chapters')
+            cmd('/refresh',{});ed.idle();ed.editor('chapters')
 
         with workspace(root,tmp,logs) as url:
-            cmd('/url',{'url':url});ed.wait("!document.querySelector('#launch').disabled")
+            cmd('/url',{'url':url});ed.idle()
             ed.editor('chapters')
             assert active()=='overview' and text('#pageTitle')=='Kapitelübersicht'
             assert js(cmd,"return [...document.querySelectorAll('#sideChapters button')].map(b=>b.textContent)")==['Übersicht','Globale Einstellungen']

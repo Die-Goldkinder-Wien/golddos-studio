@@ -19,8 +19,9 @@ def main():
         def kind(name): ed.click(f'#storyKinds [data-kind="{name}"]')
         def current(): return js(cmd,"return document.querySelector('#editorChoices [aria-current=page]')?.dataset.editor")
         with workspace(root,tmp,logs) as url:
-            cmd('/url',{'url':url}); ed.wait("!document.querySelector('#launch').disabled")
-            assert js(cmd,"return document.querySelectorAll('#editorChoices button').length")==9
+            cmd('/url',{'url':url}); ed.idle()
+            assert current() is None and js(cmd,"return document.querySelectorAll('#editorChoices button').length")==9
+            ed.editor('scenes')
             draft=js(cmd,"const e=document.querySelector('#editor');e.value+='\\n';e.dispatchEvent(new Event('input'));return e.value")
             ed.editor('objects')
             assert current()=='scenes' and js(cmd,"return document.querySelector('#editor').value")==draft

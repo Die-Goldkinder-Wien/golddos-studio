@@ -19,9 +19,9 @@ def main():
                 assert page.status==200 and b'<article id="puzzle"' in page.read()
             assert not list(root.iterdir())
             sample(root,use_external=False)
-            cmd('/url',{'url':base})
+            cmd('/url',{'url':base+'?workspace=scenes'})
             ed = Editor(cmd)
-            ed.wait("!document.querySelector('#launch').disabled")
+            ed.idle()
             def click(selector):
                 elem = cmd('/element',{'using':'css selector','value':selector})['element-6066-11e4-a52e-4f735466cecf']
                 cmd('/element/'+elem+'/click',{})

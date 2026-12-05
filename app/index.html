@@ -33,7 +33,7 @@
   <nav class="menus" data-t-aria-label="shell.menu">
     <details class="studio-menu"><summary data-t="common.project"></summary><div class="menu"><button id="gameSettings" data-t="chapters.gameSettings"></button><button data-dialog="exportDialog" data-t="export.menu"></button><button id="rescan" data-t="shell.rescan"></button><hr><button data-tool="filesTool" data-t="shell.filesMenu"></button><button data-tool="checksTool" data-t="shell.reportMenu"></button></div></details>
     <details class="studio-menu"><summary data-t="shell.edit"></summary><div class="menu"><button id="undoEdit" data-t="shell.undo"></button><button id="redoEdit" data-t="shell.redo"></button><hr><button id="menuSave" data-t="shell.saveChanges"></button><button data-tool="historyTool" data-t="shell.historyMenu"></button></div></details>
-    <details class="studio-menu"><summary data-t="shell.view"></summary><div class="menu"><button id="menuInspector" data-t="shell.toggleInspector"></button><button data-tool="previewTool" data-t="shell.previewMenu"></button></div></details>
+    <details class="studio-menu"><summary data-t="shell.view"></summary><div class="menu"><button id="menuInspector" disabled data-t="shell.toggleInspector"></button><button data-tool="previewTool" data-t="shell.previewMenu"></button></div></details>
     <details class="studio-menu"><summary data-t="shell.help"></summary><div class="menu">
       <button data-dialog="helpDialog" data-t="shell.howTo"></button>
       <a href="./handbook" target="_blank" rel="noopener" data-t-title="handbook.newTab" data-t="handbook.title"></a>
@@ -48,10 +48,10 @@
   </div>
   <div class="savegroup"><span id="state" class="save-state" role="status" data-t="shell.projectOpening"></span><button id="save" class="save" disabled><svg><use href="#i-save"/></svg><span data-t="common.save"></span></button></div>
 </header>
-<div class="appframe" id="appframe">
+<div class="appframe no-inspector" id="appframe">
   <aside class="sidebar" data-t-aria-label="shell.navigation">
     <div class="sidebar-scroll">
-      <section id="sideScenes"><div class="side-heading"><h2 data-t="scene.objects"></h2><span id="objectCount" class="count"></span></div><div id="sceneObjects" class="side-options"></div><details class="fold"><summary data-t="editors.placeAppearance"></summary><div class="side-options"><button id="addAppearance" data-t="scene.placeFigure"></button><button id="addProp" data-t="objects.place"></button></div></details></section>
+      <section id="sideScenes" hidden><div class="side-heading"><h2 data-t="scene.objects"></h2><span id="objectCount" class="count"></span></div><div id="sceneObjects" class="side-options"></div><details class="fold"><summary data-t="editors.placeAppearance"></summary><div class="side-options"><button id="addAppearance" data-t="scene.placeFigure"></button><button id="addProp" data-t="objects.place"></button></div></details></section>
       <nav id="sideChapters" hidden aria-labelledby="chapterNavTitle">
         <div class="side-heading"><h2 id="chapterNavTitle" data-t="story.chapters"></h2></div>
         <div class="side-options">
@@ -68,12 +68,13 @@
   </aside>
   <main id="workspace" tabindex="-1">
     <button id="backContext" class="context-back" hidden></button>
-    <header class="workspace-head"><div class="head-titles"><p class="crumb" id="breadcrumb" data-t="shell.initialCrumb"></p><h1 id="pageTitle" data-t="shell.scenes"></h1></div>
-      <div class="actions"><button id="newStoryItem" class="primary" hidden></button><button id="launch" class="primary" disabled><svg><use href="#i-play"/></svg><span data-t="scene.play"></span></button>
-      <button id="toggleInspector" aria-controls="inspector" aria-expanded="true" data-t-aria-label="shell.inspectorHint" data-t-title="shell.inspectorHint"><svg><use href="#i-panel"/></svg></button></div></header>
+    <header class="workspace-head"><div class="head-titles"><p class="crumb" id="breadcrumb" hidden></p><h1 id="pageTitle" data-t="shell.startPage"></h1></div>
+      <div class="actions"><button id="newStoryItem" class="primary" hidden></button><button id="launch" class="primary" hidden disabled><svg><use href="#i-play"/></svg><span data-t="scene.play"></span></button>
+      <button id="toggleInspector" hidden aria-controls="inspector" aria-expanded="false" data-t-aria-label="shell.inspectorHint" data-t-title="shell.inspectorHint"><svg><use href="#i-panel"/></svg></button></div></header>
     <p id="message" class="notice" role="status"></p>
     <div id="conflictBar" class="warning" hidden><span data-t="shell.externalChange"></span> <button data-tool="filesTool" data-t="shell.compare"></button></div>
-    <div id="scenePage">
+    <div id="homePage"></div>
+    <div id="scenePage" hidden>
       <div class="scene-context"><label><span data-t="shell.currentScene"></span><select id="scenePicker"></select></label><div class="story-buttons"><button id="scenePlace" data-t-title="scene.openPlace"></button><button id="editThisScene" data-t="scene.edit"></button></div></div>
       <p id="sharedScene" class="warning" hidden></p>
       <section class="board-card"><header class="cardbar"><span><svg><use href="#i-grid"/></svg><span data-t="scene.canvas"></span></span><small id="boardSize"></small></header>
@@ -148,8 +149,8 @@
       </section>
     </div>
   </main>
-  <aside id="inspector" class="inspector" data-t-aria-label="common.properties"><header class="inspector-head"><svg><use href="#i-panel"/></svg><h2 data-t="common.properties"></h2></header>
-    <section id="sceneInspector"><span class="eyebrow" data-t="scene.selection"></span><h3 id="selectedName" data-t="common.scene"></h3><p id="selectedHint" class="subtle"></p>
+  <aside id="inspector" class="inspector" hidden data-t-aria-label="common.properties"><header class="inspector-head"><svg><use href="#i-panel"/></svg><h2 data-t="common.properties"></h2></header>
+    <section id="sceneInspector" hidden><span class="eyebrow" data-t="scene.selection"></span><h3 id="selectedName" data-t="common.scene"></h3><p id="selectedHint" class="subtle"></p>
       <div id="objectPosition" hidden><h4 data-t="scene.position"></h4><div class="form-grid"><label data-t="scene.horizontal"><input id="posX" type="number" step="any"></label><label data-t="scene.vertical"><input id="posY" type="number" step="any"></label></div></div>
       <div id="appearanceTools" hidden><h4 data-t="scene.appearance"></h4><button id="appearanceAction" data-t="scene.onClick"></button><button id="editHit" data-t="stage.shape"></button><button id="openEncounter" hidden></button><button id="promoteObject" hidden data-t="scene.promote"></button><button id="promoteProp" hidden data-t="objects.promote"></button><button id="editObjectFigure" hidden data-t="scene.openTemplate"></button></div>
       <h4 data-t="scene.mediaUsed"></h4><div id="objectArt" class="art-list"></div>

@@ -68,7 +68,7 @@ Die Farb- und Schriftregeln stehen in [`app/styles/brand.css`](app/styles/brand.
 
 ## Die ersten fünf Minuten
 
-Oben unter **Editor** wählst du deinen Arbeitsbereich. Links steht die Navigation des aktuellen Editors. Ein Verweis wie **Dialog öffnen** springt direkt zum Gespräch; mit **← Zurück zu …** kommst du zum ausgewählten Auftritt zurück.
+Studio öffnet auf der **Startseite**. Oben unter **Editor** wählst du deinen Arbeitsbereich. Über das Studio-Logo kommst du zurück zur Startseite. Ein Verweis wie **Dialog öffnen** springt direkt zum Gespräch; mit **← Zurück zu …** kommst du zum ausgewählten Auftritt zurück.
 
 | Editor | Was du hier gestaltest |
 |---|---|
@@ -86,7 +86,7 @@ Oben unter **Editor** wählst du deinen Arbeitsbereich. Links steht die Navigati
 
 Spieltitel, Anzeige und Speicherplätze liegen unter **Projekt → Spieleinstellungen**. Welche Bausteine angelegt werden können, richtet sich nach der gewählten GoldDOS-Version.
 
-1. **Szenen:** Ein gültiges Spiel öffnet mit seiner ersten Szene. Wähle eine Figur im Bild oder links in der Liste. Rechts erscheinen ihre Position und ihre Medien. Ziehe die Figur im Bild oder ändere die Koordinaten. Die Szenenfläche ist ein statisches Layout mit Kulisse und Grundbildern; Bewegung, Spielregeln und Interaktionen siehst du über **Szene spielen**.
+1. **Szenen:** Öffne **Editor → Szenen** und wähle unter **Aktuelle Szene** den gewünschten Besuch. Wähle eine Figur im Bild oder links in der Liste. Rechts erscheinen ihre Position und ihre Medien. Ziehe die Figur im Bild oder ändere die Koordinaten. Die Szenenfläche ist ein statisches Layout mit Kulisse und Grundbildern; Bewegung, Spielregeln und Interaktionen siehst du über **Szene spielen**.
 2. **Ein Bild austauschen:** Klicke bei der Figur auf das gewünschte Bild. Studio wechselt direkt zu diesem Medium. Wähle die neue Datei, vergleiche die Vorschauen und klicke **Zuordnung speichern**. Bei gemeinsam genutzten Medien gilt die Zuordnung für alle Einsatzorte. Die Mediensammlung bietet außerdem Suche, Filter, Varianten, Freigaben und Sammelbearbeitung.
 3. **Texte:** Wähle links eine Sprache. Suche den Wortlaut oder grenze die Liste auf eine Szene ein. Bearbeite die Zeile und klicke oben **Speichern** (⌘S / Strg+S). Die anderen Sprachdateien bleiben erhalten.
 4. **Spielen:** Wähle die Szene und klicke **Szene spielen**. Die echte Engine öffnet den gespeicherten Stand in einem zweiten Tab, sofern im Projekt ein passendes Einstiegsprofil existiert. Die Verbindung findest du unter **Ansicht → Vorschau verwalten**.

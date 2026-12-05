@@ -103,7 +103,7 @@ def main():
         ed=Editor(cmd)
         with workspace(root,tmp,logs) as url:
             cmd('/url',{'url':url})
-            ed.wait("!document.querySelector('#launch').disabled")
+            ed.idle();ed.editor('scenes')
             ed.click('#board [data-object=sissi]');ed.click('#promoteObject');ed.save()
             stored=next(o for o in doc('scene:morning')['objects'] if o['id']=='sissi')
             ref=stored['entity']
@@ -169,7 +169,7 @@ def main():
             print('PASS: shared place usage, scene assignment/removal and stale multi-file form without partial writes.')
 
             cmd('/url',{'url':url})
-            ed.wait("!document.querySelector('#launch').disabled")
+            ed.idle()
             exported=js(cmd,"const w=await import('./workflow.js');return await w.exportSaved(await w.inspect(),'story-check');")
             assert set(exported['verifiedLanguages'])=={'de','en'} and not (Path(exported['destination'])/'_studio').exists()
             release=urljoin(cmd('/url'),exported['preview'])

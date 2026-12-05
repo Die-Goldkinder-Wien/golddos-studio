@@ -7,10 +7,10 @@ import {TextCatalog} from './text-catalog.js';
 import {StoryLibrary, isStoryView, storyTitle} from './story/library.js';
 import {ChapterBrowser} from './editors/chapter-browser.js';
 
-const panes={chapters:['chapterPage','sideChapters'],scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPage','sideMedia','mediaInspector'],texts:['textPage','sideTexts'],tools:['toolsPage','sideTools']};
+const panes={home:['homePage'],chapters:['chapterPage','sideChapters'],scenes:['scenePage','sideScenes','sceneInspector'],media:['mediaPage','sideMedia','mediaInspector'],texts:['textPage','sideTexts'],tools:['toolsPage','sideTools']};
 export class Workbench {
   constructor({run,open,draft,edit,production,storyChanged,clean}) {
-    Object.assign(this,{run,open,draft,production,view:'scenes',tool:'filesTool'});
+    Object.assign(this,{run,open,draft,production,view:'home',tool:'filesTool'});
     // Reserve the toolbar's actual height, including its second row on tablets.
     new ResizeObserver(([entry])=>{
       document.documentElement.style.setProperty('--shell-header-height',`${entry.borderBoxSize[0].blockSize}px`);
@@ -71,7 +71,8 @@ export class Workbench {
   }
   layout() {
     for(const [view,ids] of Object.entries(panes))for(const id of ids)$(id).hidden=view!==this.view;
-    const library=isStoryView(this.view),tools=this.view==='tools',hasInspector=['media','scenes'].includes(this.view),expanded=this.expanded&&hasInspector;
+    const home=this.view==='home',library=isStoryView(this.view),tools=this.view==='tools';
+    const hasInspector=['media','scenes'].includes(this.view),expanded=this.expanded&&hasInspector;
     $('sideStory').hidden=$('storyPage').hidden=$('newStoryItem').hidden=!library;
     $('appframe').classList.toggle('no-inspector',!expanded);$('appframe').classList.toggle('tools',tools);
     $('inspector').hidden=!expanded;$('toggleInspector').hidden=!hasInspector;$('toggleInspector').setAttribute('aria-expanded',String(expanded));
@@ -81,7 +82,8 @@ export class Workbench {
     $('backContext').hidden=!this.trail.length;
     if(this.trail.length)$('backContext').textContent=t('editors.back',{name:this.trail.at(-1).name});
     for(const b of document.querySelectorAll('.toolnav button')){const on=tools&&b.dataset.tool===this.tool;$(b.dataset.tool).hidden=!on;b.setAttribute('aria-current',String(on));}
-    const title=library?storyTitle(this.view):t(editors[this.view]??'shell.tools');
+    const title=home?t('shell.startPage'):library?storyTitle(this.view):t(editors[this.view]??'shell.tools');
+    $('breadcrumb').hidden=home;
     $('breadcrumb').textContent=this.view==='scenes'&&this.chapter
       ? t('shell.chapterCrumb',{name:this.chapter.title||pretty(this.chapter.chapter)})
       : t('shell.workspaceCrumb',{name:title});

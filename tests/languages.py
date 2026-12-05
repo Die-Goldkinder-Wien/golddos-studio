@@ -22,7 +22,7 @@ def main():
         with workspace(root,tmp,logs) as url:
             cmd('/url', {'url':url})
             ed = Editor(cmd)
-            ed.wait("!document.querySelector('#launch').disabled")
+            ed.idle()
             def choose(menu,value):
                 ed.click(f'#{menu} summary'); ed.click(f'#{menu} button[value="{value}"]')
             def switch(lang): choose('uiLanguage',lang)
@@ -37,6 +37,8 @@ def main():
                 """)
             dark=appearance()
             assert dark['choice']=='dark' and dark['logos']==['GoldDOS-Studio-dark.svg'],dark
+            assert text('#pageTitle')=='Startseite' and js(cmd,"return document.querySelector('#scenePage').hidden && !document.querySelector('#editor').value")
+            ed.editor('scenes')
             switch('en')
             assert text('#languageValue')=='English' and text('#themeValue')=='Dark'
             assert text('#save')=='Save' and text('#pageTitle')=='Speichern'
@@ -84,9 +86,9 @@ def main():
             ed.click('#exportDialog .dialog-close button'); switch('de')
             assert 'Ordnernamen' in text('#message')
             switch('en')
-            cmd('/url',{'url':url})
-            ed.wait("!document.querySelector('#launch').disabled")
-            assert text('#save')=='Save' and text('#pageTitle')=='Speichern'
+            ed.click('.topbar .brand')
+            assert text('#save')=='Save' and text('#pageTitle')=='Home'
+            ed.editor('scenes'); assert text('#pageTitle')=='Speichern'
             assert appearance()==light
             with urlopen(url) as fresh: assert fresh.headers['Content-Language']=='de'
             print('PASS: both Studio logos and local fonts load; Dark / Light / System and DE / EN preserve the draft; preferences survive reload.')

@@ -47,7 +47,7 @@ def main():
         tmp=Path(td); root=tmp/'source'
         shutil.copytree(ENGINE/'web/content-test',root,ignore=shutil.ignore_patterns('adventure','workshop','sternwarte','probeauftrag'))
         with workspace(root,tmp,log) as url:
-            cmd('/url',{'url':url})
+            cmd('/url',{'url':url+'?workspace=scenes'})
             js(cmd,"await new Promise((ok,no)=>{const ready=()=>document.querySelector('#savedRevision')?.textContent.length===64;if(ready())return ok();const ob=new MutationObserver(()=>{if(ready()){ob.disconnect();ok()}});ob.observe(document.body,{subtree:true,childList:true,attributes:true});setTimeout(()=>{ob.disconnect();no(Error(document.body.innerText))},12000)});return true;")
             proof=js(cmd,"""
               const {api,inspect,checkDraft,saveDraft}=await import('./workflow.js'),{Draft}=await import('./draft.js'),p=await inspect();
