@@ -1,6 +1,8 @@
 import {t} from './i18n.js';
 import {$,node,pretty,labelOf} from './display.js';
 import {publishedRoot} from './workflow.js';
+import {assetURL} from './editors/records.js';
+import {paintOrder} from './editors/scene-scenery.js';
 
 const image=(url,cls)=>{
   const img=node('img',null,cls);img.src=url;img.alt='';img.draggable=false;return img;
@@ -8,9 +10,11 @@ const image=(url,cls)=>{
 const geometry={posX:'x',posY:'y',objectWidth:'width',objectHeight:'height',objectLayer:'layer'};
 // A design surface in reference-art units, independent of the runtime's camera and playback.
 export class SceneBoard {
-  constructor({draft,edit,selectMedia,reveal}) {
-    Object.assign(this,{draft,edit,selectMedia,reveal});
-    $('board').addEventListener('click',e=>{if(!e.target.closest('button')&&this.selection)this.select(null);});
+  constructor({draft,edit,selectMedia,reveal,scenery}) {
+    Object.assign(this,{draft,edit,selectMedia,reveal,scenery});
+    $('board').addEventListener('click',e=>{
+      if(this.mode==='objects'&&!e.target.closest('button')&&this.selection)this.select(null);
+    });
     $('allSceneObjects').onclick=()=>{const id=this.selection;this.select(null);[...$('sceneObjects').children].find(b=>b.dataset.object===id)?.focus();};
     for(const [id,key] of Object.entries(geometry)) $(id).oninput=()=>{
       const input=$(id);
@@ -18,13 +22,13 @@ export class SceneBoard {
         (!['width','height'].includes(key)||input.valueAsNumber>0))this.move({[key]:input.valueAsNumber});
     };
   }
-  show(info,entry,file,selected=this.file===file?this.selection:null) {
+  show(info,entry,file,mode,selected=this.file===file?this.selection:null) {
     this.selection=entry.board.objects.some(o=>o.id===selected)?selected:null;
-    this.info=info;this.entry=entry;this.file=file;this.drawn=null;this.draw();
+    Object.assign(this,{info,entry,file,mode,drawn:null});this.draw();
   }
   url(asset) {
     const path=this.entry?.board.paths[asset];
-    return path?new URL(path,publishedRoot(this.info.savedRevision)).href:null;
+    return path?new URL(path,publishedRoot(this.info.savedRevision)).href:asset?assetURL(this.scenery.book,asset):null;
   }
   sceneDoc(){
     const d=this.draft();
@@ -33,7 +37,7 @@ export class SceneBoard {
   }
   move(coords) {
     const d=this.draft(),doc=this.sceneDoc(),o=doc?.objects.find(v=>v.id===this.selection);
-    if(!o || this.info.readOnly || d.external || $('appframe').getAttribute('aria-busy')==='true')return;
+    if(!o||this.locked)return;
     Object.assign(o,coords);this.edit(JSON.stringify(doc,null,2)+(d.text.endsWith('\n')?'\n':''));
   }
   select(id,focus=false) {
@@ -42,43 +46,47 @@ export class SceneBoard {
   }
   draw() {
     const d=this.draft(),text=d?.base.path===this.file?d.text:'';
-    const locked=!d || this.info?.readOnly || !!d.external || $('appframe').getAttribute('aria-busy')==='true';
-    for(const id of Object.keys(geometry))$(id).disabled=!!locked;
-    if(this.drawn===text)return;
-    this.drawn=text;
-    const board=$('board'),b=this.entry?.board,doc=this.sceneDoc();
-    board.replaceChildren();$('sceneObjects').replaceChildren();$('objectArt').replaceChildren();
-    $('boardEmpty').hidden=!!b;$('objectPosition').hidden=true;
-    if(!b){$('boardEmpty').textContent=t('scene.noPreview');
-      $('selectedName').hidden=false;$('selectedName').textContent=t('scene.noScene');$('objectCount').textContent='0';$('selectedHint').hidden=true;$('boardSize').textContent='';return;}
-    const objects=b.objects.map(o=>{
+    this.locked=this.mode!=='objects'||!d||this.info?.readOnly||!!d.external||this.scenery.draft.dirty||
+      $('appframe').getAttribute('aria-busy')==='true';
+    for(const id of Object.keys(geometry))$(id).disabled=!!this.locked;
+    const sceneryText=this.scenery.draft.text;
+    if(this.drawn===text&&this.drawnScenery===sceneryText)return;
+    this.drawn=text;this.drawnScenery=sceneryText;
+    const board=$('board'),b=this.scenery.stage,doc=this.sceneDoc(),mode=this.mode;
+    board.replaceChildren();
+    $('boardEmpty').hidden=true;
+    const objects=this.entry.board.objects.map(o=>{
       const raw=doc?.objects.find(v=>v.id===o.id);
       // Geometry only; labels and reusable entity defaults come from the Engine.
       return {...o,...Object.fromEntries(['x','y','width','height','scale','rotation','anchor','asset','layer','depth'].filter(k=>raw&&Object.hasOwn(raw,k)).map(k=>[k,raw[k]]))};
     }).filter(o=>!doc||doc.objects.some(v=>v.id===o.id));
-    const selected=objects.find(o=>o.id===this.selection);
-    $('sceneObjectList').hidden=!!selected;$('allSceneObjects').hidden=!selected;
     const nameOf=o=>this.info.storyNames?.data.names[o.entity]??pretty(o.id);
     board.style.aspectRatio=`${b.width} / ${b.height}`;
-    $('boardSize').textContent=`${b.width} × ${b.height}`;$('objectCount').textContent=objects.length;
+    $('boardSize').textContent=`${b.width} × ${b.height}`;
     const plane=(o,type)=>{
-      const obj=type==='object',el=node(obj?'button':'div',null,'plane'+(obj?' sprite':''));
-      const [u,v]=obj?(o.anchor??[.5,1]):[0,0],w=o.width,h=o.height;
+      const obj=type==='object'&&mode==='objects',art=mode==='canvas'&&(type==='background'||type==='layer');
+      const el=node(obj||art?'button':'div',null,`plane${obj?' sprite':art?' scenery-plane':''}`);
+      const [u,v]=type==='object'?(o.anchor??[.5,1]):[0,0],w=o.width,h=o.height;
       const pos=(x,y)=>{el.style.left=`${100*(x-u*w)/b.width}%`;el.style.top=`${100*(y-v*h)/b.height}%`;};
       pos(o.x,o.y);el.style.width=`${100*w/b.width}%`;el.style.height=`${100*h/b.height}%`;
       el.style.transformOrigin=`${100*u}% ${100*v}%`;el.style.transform=`rotate(${o.rotation??0}deg) scale(${o.scale??1})`;
-      const url=this.url(o.frame?.asset??o.asset);
-      if(url){
+      const url=type==='highlight'?null:this.url(o.frame?.asset??o.asset);
+      if(type==='highlight'){el.classList.add('scenery-highlight');el.setAttribute('aria-hidden','true');}
+      else if(url){
         const img=image(url);el.append(img);
         if(o.frame?.rect){const [x,y,sw,sh]=o.frame.rect;el.style.overflow='hidden';img.onload=()=>{
           Object.assign(img.style,{position:'absolute',width:`${100*img.naturalWidth/sw}%`,height:`${100*img.naturalHeight/sh}%`,left:`${-100*x/sw}%`,top:`${-100*y/sh}%`});};}
       }else el.classList.add('missing-art');
-      if(obj){
+      if(art){
+        const id=this.scenery.layerId(o);
+        el.type='button';el.dataset.sceneryLayer=id;el.setAttribute('aria-label',this.scenery.layerName(id));
+        el.setAttribute('aria-pressed',String(id===this.scenery.selection));el.onclick=()=>this.scenery.choose(id);
+      }else if(obj){
         const name=nameOf(o);el.dataset.object=o.id;el.title=name;el.setAttribute('aria-label',t('scene.selectObject',{name}));el.setAttribute('aria-pressed',String(o.id===this.selection));
         el.onclick=()=>this.select(o.id,true);
         let drag;
         el.onpointerdown=e=>{
-          if(!e.isPrimary||e.button!==0||!doc||this.info.readOnly||this.draft()?.external||$('appframe').getAttribute('aria-busy')==='true')return;
+          if(!e.isPrimary||e.button!==0||!doc||this.locked)return;
           const r=board.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,r};el.setPointerCapture(e.pointerId);
         };
         const delta=e=>({x:Math.round((e.clientX-drag.x)*b.width/drag.r.width),y:Math.round((e.clientY-drag.y)*b.height/drag.r.height)});
@@ -94,10 +102,39 @@ export class SceneBoard {
       }
       board.append(el);
     };
-    plane({x:0,y:0,width:b.width,height:b.height,asset:b.background},'background');
-    const stack=[...b.layers.map(o=>({o,type:'layer'})),...objects.map(o=>({o,type:'object'}))];
-    stack.sort((a,c)=>(a.o.layer??0)-(c.o.layer??0)||(a.type==='object')-(c.type==='object')||(a.o.depth??a.o.y)-(c.o.depth??c.o.y));
+    const background={x:0,y:0,width:b.width,height:b.height,asset:b.background};
+    plane(background,'background');
+    const stack=b.layers.map(o=>({o,type:'layer'}));
+    if(mode==='objects'||mode==='actions')stack.push(...objects.map(o=>({o,type:'object'})));
+    stack.sort((a,c)=>(a.o.layer??0)-(c.o.layer??0)||(a.type==='object')-(c.type==='object')||paintOrder(a.o,c.o));
     for(const {o,type} of stack)plane(o,type);
+    if(mode==='canvas'&&this.scenery.selection){
+      const selected=b.layers.find(o=>o.id===this.scenery.selection)??background;
+      plane(selected,'highlight');
+    }
+    if(mode==='paths')this.drawPaths(board,b,this.scenery.book.get(this.entry.scene));
+    if(mode==='objects')this.drawObjects(objects,nameOf);
+  }
+  drawPaths(board,{width,height},{walker,entries}){
+    const marker=(x,y,kind)=>{
+      const el=node('div',null,`path-marker ${kind}`);el.setAttribute('aria-hidden','true');
+      el.style.left=`${100*x/width}%`;el.style.top=`${100*y/height}%`;board.append(el);return el;
+    };
+    if(walker){
+      const [x,y,w,h]=walker.bounds,area=marker(x,y,'walk-bounds');
+      area.style.width=`${100*w/width}%`;area.style.height=`${100*h/height}%`;
+      marker(...walker.start,'walker-start');
+    }
+    for(const entry of Object.values(entries??{})){
+      if(entry.cameraLeft!=null)marker(entry.cameraLeft,0,'entry-camera');
+      for(const [x,y] of Object.values(entry.positions??{}))marker(x,y,'entry-position');
+    }
+  }
+  drawObjects(objects,nameOf){
+    const selected=objects.find(o=>o.id===this.selection);
+    $('sceneObjects').replaceChildren();$('objectArt').replaceChildren();
+    $('sceneObjectList').hidden=!!selected;$('allSceneObjects').hidden=!selected;
+    $('objectCount').textContent=objects.length;
     for(const o of objects){
       const chip=node('button',null,'menu-entry');chip.dataset.object=o.id;chip.setAttribute('aria-pressed',String(this.selection===o.id));
       const url=this.url(o.asset);if(url){const img=image(url);img.className='art-thumb';chip.append(img);}
@@ -118,6 +155,7 @@ export class SceneBoard {
     }}
     const uses=new Map(),secondary=new Map();
     const add=(id,role)=>{if(id&&!uses.has(id))uses.set(id,role);};
+    $('objectMedia').hidden=!selected;
     if(selected){
       const source=`${this.entry.scene}/${selected.id}`;
       const scoped=this.info.assets.map(row=>({id:row.id,uses:row.uses.filter(u=>u.source===source)})).filter(a=>a.uses.length);
@@ -128,8 +166,6 @@ export class SceneBoard {
       }
       add(selected.asset,t('scene.baseImage'));
       for(const a of scoped)if(!uses.has(a.id))secondary.set(a.id,labelOf(a.uses[0].role));
-    }else{
-      add(b.background,t('labels.background'));for(const l of b.layers)add(l.asset,t('labels.layer'));
     }
     const artLink=(id,role)=>{
       const btn=node('button',null,'art-link'),row=this.info.assets.find(a=>a.id===id),url=row?.type==='image'?this.url(id):null,txt=node('span',pretty(id)),caption=node('small',role);

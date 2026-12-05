@@ -17,7 +17,14 @@ let folder = '', draft = null, busy = false, bench, routes, task='';
 const undo=[],redo=[];
 let lastInput=null,lastTime=0,editOwner=null;
 const clearEdits=()=>{undo.length=redo.length=0;lastInput=editOwner=null;};
-const localDraft=()=>bench?.view==='chapters'?bench.chapters.localDraft:bench?.view==='game-settings'?bench.settings.draft:null;
+const localDraft=()=>{
+  if(bench?.view==='chapters')return bench.chapters.localDraft;
+  if(bench?.view==='game-settings')return bench.settings.draft;
+  // Keep the scenery draft across section changes. As for scene instances,
+  // resolve pending edits to one document before editing a different one.
+  const scenery=bench?.sceneryDraft;
+  return scenery&&(scenery.dirty||(bench.sceneTab==='canvas'&&!draft?.dirty&&!draft?.external))?scenery:null;
+};
 const activeDraft=()=>localDraft()??draft;
 const authoring = new Authoring();
 const preview = new Preview(() => render());
@@ -334,6 +341,7 @@ onMenuChoice($('uiLanguage'),button=>{
 reviewPanel({run,refresh:async()=>{if(draft&&!draft.dirty){try{draft=new Draft(await api('document',draft.base.path));}catch{draft=null;}clearEdits();}await inspectProject();await browse(folder);await notifySaved();},project:()=>authoring.info,draft:()=>draft});
 window.addEventListener('studio-diagnostic',event=>run(async()=>{
   const {file,pointer}=event.detail;
+  bench.checkSceneryDraft('tools');
   if(bench.view==='chapters'&&!bench.chapters.canLeave({view:'tools'}))return;
   if(bench.view==='game-settings'&&!bench.settings.canLeave('tools'))return;
   if(bench.view==='media'&&!production.leaveFile())return;

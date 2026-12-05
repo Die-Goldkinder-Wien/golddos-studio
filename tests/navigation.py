@@ -40,6 +40,7 @@ def main():
 
             # A different branch after Back drops the old Forward destination.
             travel('back',scenes,'Szenen');ed.click('tr[data-scene="scene:morning"] .chapter-link')
+            ed.click('#sideScenes [data-scene-tab=objects]')
             ed.click('#board [data-object=sissi]');scene=cmd('/url')
             ed.click('#objectArt button');media=cmd('/url')
             travel('back',scene,'Hof')

@@ -121,6 +121,7 @@ def main():
         with workspace(root,tmp,logs) as url:
             cmd('/url',{'url':url})
             ed.idle();ed.editor('scenes');ed.scene('scene:morning')
+            ed.click('#sideScenes [data-scene-tab=objects]')
             ed.click('#board [data-object=sissi]');ed.click('#promoteObject');ed.save()
             stored=next(o for o in doc('scene:morning')['objects'] if o['id']=='sissi')
             ref=stored['entity']

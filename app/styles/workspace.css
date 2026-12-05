@@ -22,7 +22,21 @@
 #board .sprite:focus-visible, #board .sprite:hover, #board .sprite[aria-pressed="true"] {
   outline: 2px solid var(--gd-gold-light); outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--gd-stage);
 }
+#board .scenery-plane { cursor: pointer; }
+#board .scenery-highlight { pointer-events: none; }
+#board .scenery-plane:focus-visible, #board .scenery-highlight {
+  outline: 2px solid var(--gd-gold-light); outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--gd-stage);
+}
+#board .path-marker { position: absolute; pointer-events: none; border: 2px solid var(--gd-gold-light); }
+#board .walk-bounds { border-style: dashed; }
+#board .entry-camera { height: 100%; border-width: 0 0 0 2px; }
+#board :is(.walker-start,.entry-position) { width: 10px; height: 10px; transform: translate(-50%, -50%); background: var(--gd-stage); }
 #board .missing-art { background: var(--gd-panel); border: 1px dashed var(--gd-warning); }
+#sceneryInspector, #sceneSectionPage { overflow-wrap: anywhere; }
+#sceneryInspector .layer-size { display: block; color: var(--gd-muted); }
+#sceneryInspector .story-buttons button { min-width: var(--gd-control); padding-inline: 4px; }
+#sceneSectionPage .filterbar { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+#sceneSectionPage .filterbar label { margin: 0; }
 .section-block { margin-top: 32px; }
 .section-heading { margin-bottom: 12px; flex-wrap: wrap; }
 .object-list, .art-list { display: flex; flex-wrap: wrap; gap: 8px; }

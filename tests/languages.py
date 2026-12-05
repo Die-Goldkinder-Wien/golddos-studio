@@ -43,6 +43,7 @@ def main():
             assert text('#languageValue')=='English' and text('#themeValue')=='Dark'
             assert text('#save')=='Save' and text('#pageTitle')=='Speichern'
             assert js(cmd,"return document.documentElement.lang==='en' && document.querySelector('#menuInspector').textContent==='Show or hide properties'")
+            ed.click('#sideScenes [data-scene-tab=objects]')
             ed.click('#board [data-object=sissi]'); ed.click('#appearanceAction')
             assert text('#storyTitle')=='Action for this appearance'
             assert text('[name=mode] option[value=new]')=='Write a new dialogue'

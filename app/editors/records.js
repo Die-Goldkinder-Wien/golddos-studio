@@ -39,7 +39,7 @@ export function rowDisclosures(onExpand) {
 
 export function row(title, detail, actions=[]) {
   const el=node('div',null,'story-row'), copy=node('div'), buttons=node('div',null,'story-buttons');
-  copy.append(node('strong',title));
+  copy.append(title instanceof Node?title:node('strong',title));
   if(detail)copy.append(node('small',detail));
   buttons.append(...actions); el.append(copy,buttons); return el;
 }

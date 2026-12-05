@@ -6,7 +6,7 @@ import {sceneCallRoots} from '../story/action-sources.js';
 import {describeCall} from './calls.js';
 import {mediaRows} from './records.js';
 
-export const sceneTabs={canvas:'scene.artwork',paths:'scene.paths',actions:'scene.actions',settings:'chapters.settings',media:'chapters.mediaList'};
+export const sceneTabs={canvas:'scene.artwork',objects:'scene.objects',paths:'scene.paths',actions:'scene.actions',settings:'chapters.settings',media:'chapters.mediaList'};
 
 function sceneMedia(book,scene){
   if(book.chaptersOf(scene).length)return book.info.assets.filter(a=>a.uses.some(u=>u.scenes.includes(scene)));
