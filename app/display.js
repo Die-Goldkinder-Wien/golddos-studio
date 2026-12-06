@@ -8,6 +8,11 @@ export function node(tag,text,className) {
   if(className)el.className=className;
   return el;
 }
+export function inspectorHeading(title) {
+  const heading=$('inspectorHeading').content.firstElementChild.cloneNode(true);
+  heading.append(node('h2',title));
+  return heading;
+}
 export function pretty(value) {
   const words=String(value??'').replace(/^\w+:/,'').replace(/[-_.]+/g,' ').trim();
   return words.replace(/(^|\s)\p{L}/gu,letter=>letter.toUpperCase());

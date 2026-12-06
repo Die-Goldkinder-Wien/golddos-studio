@@ -1,5 +1,5 @@
 import {t} from '../i18n.js';
-import {node} from '../display.js';
+import {inspectorHeading} from '../display.js';
 import {Draft} from '../draft.js';
 import {ChangeSet} from '../story/change-set.js';
 import {editScene} from '../story/chapters.js';
@@ -43,7 +43,7 @@ export class SceneSettings {
     const {host,draft:{book},namePanel,locationPanel,translations}=this;
     const wasOpen=panel=>!!(keepOpen&&panel?.open);
     const label=t('chapters.sceneName');
-    host.replaceChildren(node('h2',t('chapters.settings')));
+    host.replaceChildren(inspectorHeading(t('chapters.settings')));
     const name=this.namePanel=optional(host,label);
     name.id='sceneNameSettings';name.open=wasOpen(namePanel);
     this.fields=wordFields(name,book,'sceneName',label,{values:this.values.titles,separateCaption:true});

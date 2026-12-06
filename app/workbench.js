@@ -1,5 +1,5 @@
 import {t,present,problem} from './i18n.js';
-import {$,node,pretty,languageName,labelOf} from './display.js';
+import {$,node,pretty,languageName,labelOf,inspectorHeading} from './display.js';
 import {editors, available, mountPicker, markEditor, updatePicker} from './editors/navigation.js';
 import {SceneOverview} from './editors/scene-overview.js';
 import {overviews} from './editors/library-overview.js';
@@ -39,6 +39,8 @@ export class Workbench {
     }).observe(document.querySelector('.topbar'),{box:'border-box'});
     this.expanded=!matchMedia('(max-width:65rem)').matches;
     this.trail=[];
+    this.inspectorHead=inspectorHeading(()=>t('common.properties'));
+    $('inspector').prepend(this.inspectorHead);
     this.scenery=new LocationScenery($('sceneryInspector'),{edit,changed:()=>{
       if(!this.expanded)this.reveal();
       this.board.drawn=null;this.board.draw();
@@ -189,7 +191,7 @@ export class Workbench {
     $('sceneFlagsPage').hidden=!flags;
     $('sceneInspector').hidden=$('boardHint').hidden=!objects;
     $('sceneSectionPage').hidden=!detail||settings||objects||flags;
-    $('inspectorHead').hidden=stage&&!objects;
+    this.inspectorHead.hidden=stage&&!objects;
     if(detail){
       $('sceneNavTitle').textContent=this.entry.title||pretty(this.entry.scene);
       $('toSceneOverview').textContent=fromChapterScenes?t('scene.toChapterScenes',{name:from.name}):

@@ -64,6 +64,10 @@ def main():
         def close_layer():ed.click(f'{panel} .chapter-return button')
         def size():ed.click(f'{panel} [data-section=size] summary')
         def visible(selector):return js(cmd,"return !!document.querySelector(arguments[0])?.checkVisibility()",selector)
+        def heading(title):
+            assert js(cmd,"""return [...document.querySelectorAll('#inspector .inspector-head')].filter(e=>e.checkVisibility()).map(e=>[
+              e.querySelector('h2').textContent,e.querySelector('svg use')?.getAttribute('href'),getComputedStyle(e).borderBottomStyle
+            ])""")==[[title,'#i-panel','solid']]
         def place_choice():return js(cmd,"return document.querySelector('#sceneLocation').value")
         def canvas_size():return js(cmd,"return document.querySelector('#board').style.aspectRatio")
         def background():return js(cmd,"return document.querySelector('#board [data-scenery-layer=\"@background\"] img').src.split('/').pop()")
@@ -71,6 +75,7 @@ def main():
         with workspace(root,tmp,logs) as url:
             cmd('/window/rect',{'width':1440,'height':900})
             cmd('/url',{'url':url});ed.idle();ed.editor('scenes');ed.scene(scene)
+            heading('Einstellungen')
             assert js(cmd,"""const left=document.querySelector('.sidebar').getBoundingClientRect();
               const right=document.querySelector('#inspector').getBoundingClientRect();
               return Math.abs(left.top-right.top)<1 && Math.abs(left.bottom-right.bottom)<1;"""),'Inspector must fill its column even with a short layer list'
@@ -85,6 +90,9 @@ def main():
             tab('paths')
             assert framing()==frame and visible('#board .walker-start') and visible('#board .entry-position')
             assert visible('#inspector #sceneSectionPage')
+            heading('Wege & Eingänge')
+            tab('actions');heading('Aktionen & Übergänge')
+            tab('media');heading('Medienliste')
             tab('settings');assert framing()==frame and not visible('#board .path-marker')
             ed.click('#sceneLocationSettings > summary')
             ed.click(f'#sceneLocation option[value="{terrace}"]')
@@ -94,7 +102,7 @@ def main():
             assert place_choice()==place and background()=='room.svg'
             js(cmd,"document.querySelector('#redoEdit').click()")
             assert place_choice()==terrace and background()=='terrace.svg'
-            tab('objects')
+            tab('objects');heading('Eigenschaften')
             ed.click('#sceneObjects [data-object=sissi]')
             assert js(cmd,"return ['posX','posY'].map(id=>document.getElementById(id).valueAsNumber)")==[500,380]
             assert canvas_size()=='1240 / 520'
@@ -106,10 +114,11 @@ def main():
             assert place_choice()==terrace and background()=='terrace.svg'
 
             ed.editor('places');ed.click('.place-table tbody tr:first-child .chapter-link')
-            assert js(cmd,"return document.querySelector('#sceneryInspector h2').textContent")=='Bildebenen'
+            heading('Bildebenen')
             assert not visible('#sceneLocation') and canvas_size()=='1100 / 480'
             assert stack()==['front','rear','@background']
             layer('front')
+            heading('Front')
             assert visible('#board .scenery-highlight') and not stack()
             assert js(cmd,"return [...document.querySelectorAll('#sceneryInspector details')].map(e=>[e.dataset.section,e.open])")==[
                 ['image',False],['size',False],['movement',False]]

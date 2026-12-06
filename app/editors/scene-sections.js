@@ -1,5 +1,5 @@
 import {t} from '../i18n.js';
-import {node} from '../display.js';
+import {node,inspectorHeading} from '../display.js';
 import {action} from '../story/form.js';
 import {table,renderRows} from '../data-table.js';
 import {sceneCallRoots} from '../story/action-sources.js';
@@ -49,7 +49,7 @@ function actions(host,book,ctl,scene,chapter){
 
 export function drawSceneSection(host,book,ctl,scene,chapter,tab){
   const d=book.get(scene),props=book.schema.$defs.scene.properties;
-  host.replaceChildren(node('h2',t(sceneTabs[tab])));
+  host.replaceChildren(inspectorHeading(t(sceneTabs[tab])));
   if(tab==='media')mediaRows(host,sceneMedia(book,scene),target=>ctl.visit(target),'scene.noMedia');
   if(tab==='actions')actions(host,book,ctl,scene,chapter);
   if(tab==='paths'){

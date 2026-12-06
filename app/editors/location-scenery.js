@@ -1,5 +1,5 @@
 import {t} from '../i18n.js';
-import {node,pretty} from '../display.js';
+import {node,pretty,inspectorHeading} from '../display.js';
 import {Draft} from '../draft.js';
 import {ChangeSet,positive,unique} from '../story/change-set.js';
 import {action,input,select,optional,mediaChoices,choices} from '../story/form.js';
@@ -113,7 +113,7 @@ export class LocationScenery {
     this.host.replaceChildren();
     this.last=null;
     if(!this.selection){
-      this.host.append(node('h2',t('scene.sceneryLayers')));
+      this.host.append(inspectorHeading(t('scene.sceneryLayers')));
       this.list=node('div');this.host.append(this.list);
       if(this.book.schema.$defs.location.properties.layers){
         const add=action(t('places.addLayer'),()=>this.add());
@@ -123,7 +123,7 @@ export class LocationScenery {
       this.list=null;
       const back=node('div',null,'side-options chapter-return');
       back.append(action(t('scene.toSceneryLayers'),()=>this.choose(null),'menu-entry'));
-      this.host.append(back,node('h2',name(this.selection)));
+      this.host.append(back,inspectorHeading(name(this.selection)));
       const fold=(id,label)=>{
         const section=optional(this.host,t(label));
         section.dataset.section=id;section.open=expanded.has(id);
