@@ -24,9 +24,9 @@ export const sections={
     collection('location','story.places','story.addPlace','place')]},
   figures:{title:'story.figures',lead:'characters.lead',draw:drawCharacter,groups:[
     collection('entity','story.figures','story.addFigure','figure',b=>b.characters())]},
-  objects:{title:'editors.objects',lead:'objects.lead',draw:drawObject,groups:[
-    collection('entity','objects.props','objects.addProp','prop',b=>b.objects()),
-    collection('item','objects.items','objects.addItem','item')]},
+  objects:{title:'editors.objects',draw:drawObject,groups:[
+    collection('item','objects.inventoryItems','objects.addItem','item'),
+    collection('entity','objects.sceneObjects','objects.addProp','prop',b=>b.objects())]},
   dialogues:{title:'editors.dialogues',lead:'conversations.lead',draw:drawDialogue,groups:[
     collection('dialogue','editors.dialogues','conversations.create','dialogue'),
     collection('speaker','characters.roles','characters.createRole','speaker')]},

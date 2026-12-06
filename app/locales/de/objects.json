@@ -1,10 +1,8 @@
 {
-  "overview": "Gegenstandsübersicht",
-  "toOverview": "← Zur Gegenstandsübersicht",
   "search": "Gegenstand suchen",
   "noMatches": "Keine Gegenstände gefunden.",
-  "lead": "Ein Ding kann in der Szene stehen oder jemandem gehören. Wähle die Vorlage draußen in der Spielwelt oder das Stück im Inventar.",
-  "props": "In der Szene",
+  "inventoryItems": "Inventargegenstände",
+  "sceneObjects": "Szenengegenstände",
   "items": "Im Inventar",
   "role": "Rolle in der Szene",
   "object": "Bedienbarer Gegenstand",

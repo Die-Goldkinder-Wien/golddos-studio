@@ -63,7 +63,13 @@ export class Workbench {
           entity:placed?.entity, character:placed?.character, encounter:placed?.encounter};
       }
     });
-    this.story.openOverview=(view,kind)=>this.navigate({view,...this.story.listState[view],kind},'menu');
+    this.story.openOverview=(view,kind)=>{
+      const from=this.trail.at(-1)?.target;
+      if(overviews[view].lists&&this.story.selected[view]&&from?.view===view&&!from.ref&&from.kind===kind){
+        this.navigate(from,'return');return;
+      }
+      this.navigate({view,...this.story.overviewState(view,kind),kind},'menu');
+    };
     this.chapters=new ChapterBrowser({story:this.story,draft,edit,open,closeFile:files.close,
       navigate:target=>this.navigate({view:'chapters',...target}),test:testProfile});
     this.settings=new GameSettings({story:this.story,edit,assetName:id=>production.metadata?.data[id]?.name,
@@ -123,7 +129,7 @@ export class Workbench {
     if(view==='tools')return {view,tool:this.tool,...(this.tool==='filesTool'?this.files.location():{})};
     if(isStoryView(view)){
       const ref=this.story.selected[view];
-      if(overviews[view]&&!ref)return {view,...this.story.listState[view]};
+      if(overviews[view]&&!ref)return {view,...this.story.overviewState(view)};
       return {view,ref:ref||undefined,kind:ref?undefined:this.story.kinds[view],detail:this.story.detail||undefined,chapter:this.scopeChapter};
     }
     return {view};
@@ -170,12 +176,12 @@ export class Workbench {
     const home=this.view==='home',library=isStoryView(this.view),tools=this.view==='tools';
     const overview=this.view==='scenes'&&this.overview,detail=this.view==='scenes'&&!overview;
     const from=this.trail.at(-1);
-    const overviewConfig=overviews[this.view],recordDetail=overviewConfig&&!!this.story.selected[this.view];
+    const overviewConfig=overviews[this.view],lists=overviewConfig?.lists,recordDetail=overviewConfig&&!!this.story.selected[this.view];
     const flags=detail&&this.sceneTab==='flags';
     const place=this.view==='places'&&recordDetail,stage=(detail&&!flags)||place;
-    $('libraryReturn').hidden=!recordDetail;
-    $('libraryOverviewNav').hidden=!overviewConfig||recordDetail;
-    if(recordDetail)$('toLibraryOverview').textContent=t(overviewConfig.back);
+    $('libraryReturn').hidden=!recordDetail||!!lists;
+    $('libraryOverviewNav').hidden=!overviewConfig||recordDetail||!!lists;
+    if(recordDetail&&!lists)$('toLibraryOverview').textContent=t(overviewConfig.back);
     const fromChapterScenes=detail&&from?.target.view==='chapters'&&from.target.detail==='scenes';
     $('sceneOverview').hidden=$('sideSceneOverview').hidden=!overview;
     const settings=detail&&this.sceneTab==='settings';
@@ -219,7 +225,7 @@ export class Workbench {
       : t('shell.workspaceCrumb',{name:title});
     $('pageTitle').textContent=this.view==='chapters'?this.chapters.heading:
       this.view==='game-settings'?this.settings.heading:
-      overviewConfig&&!recordDetail?t(overviewConfig.title):
+      overviewConfig&&!recordDetail?t((lists?.[this.story.kinds[this.view]]??overviewConfig).title):
       overview?t('scene.overview'):detail&&this.entry?this.entry.title||pretty(this.entry.scene):title;
     $('noMedia').hidden=!!this.info?.inventoryRevision;
   }

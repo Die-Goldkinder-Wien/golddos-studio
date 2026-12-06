@@ -44,6 +44,8 @@ def main():
         def active(key):ed.wait(f"document.querySelector('.inventory-tabs [aria-current=page]')?.dataset.inventoryTab==='{key}' && document.querySelector('#appframe').getAttribute('aria-busy')==='false'")
         def text(selector):return js(cmd,'return document.querySelector(arguments[0]).innerText',selector)
         def set_value(selector,value):js(cmd,"const e=document.querySelector(arguments[0]);e.value=arguments[1];e.dispatchEvent(new Event('change',{bubbles:true}))",selector,value)
+        def inventory_chapters():
+            return js(cmd,"return Object.fromEntries([...document.querySelectorAll('.object-table tbody tr')].map(tr=>[tr.cells[0].textContent,tr.cells[1].textContent]))")
         def inspection():
             js(cmd,"document.querySelector('#inspectPreview').click()");ed.idle()
             return json.loads(js(cmd,"return document.querySelector('#inspection').textContent"))
@@ -66,7 +68,14 @@ def main():
             cmd('/window',{'handle':engine});cmd('/window',None,'DELETE');cmd('/window',{'handle':editor})
 
         with workspace(root,tmp,logs) as url:
-            cmd('/url',{'url':url});ed.idle();ed.editor('chapters');ed.chapter(chapter);ed.section('inventory');active('items')
+            cmd('/url',{'url':url});ed.idle();ed.editor('objects')
+            rows=inventory_chapters()
+            assert rows['Arbeitslampe']=='Werft' and rows['Akkuzelle']=='—' and set(rows['Reisezelle'].split(', '))=={'Hof','Werft'}
+            set_value('#storyRecord select','chapter:intro')
+            assert list(inventory_chapters())==['Reisezelle']
+            set_value('#storyRecord select','-')
+            assert list(inventory_chapters())==['Akkuzelle']
+            ed.editor('chapters');ed.chapter(chapter);ed.section('inventory');active('items')
             items_url=cmd('/url');before=doc(chapter);profiles=[doc(regular),doc(trial)];first=doc('chapter:intro')
             assert js(cmd,"return document.querySelector('#chapterSections [aria-current=true]').dataset.section")=='inventory'
             assert js(cmd,"return [...document.querySelectorAll('.inventory-tabs button')].map(b=>b.textContent)")==['Gegenstände','Besitzer','Kombinationen']
@@ -77,7 +86,9 @@ def main():
             ed.save();active('items')
             assert doc(chapter)=={**before,'inventory':{**before['inventory'],'slots':{**before['inventory']['slots'],'cell-2':'item:cell'}}}
             assert profiles==[doc(regular),doc(trial)]
-            ed.click('tr[data-slot="cell-2"] .chapter-link');ed.button('Inventargegenstand bearbeiten')
+            ed.click('tr[data-slot="cell-2"] .chapter-link')
+            assert text('#storyKinds [aria-current=page]')=='Inventargegenstände'
+            ed.button('Inventargegenstand bearbeiten')
             ed.fields(**{'description.de':'Eine volle Akkuzelle.'});ed.save()
             ed.click('#backContext');active('items');assert cmd('/url')==items_url and 'Eine volle Akkuzelle.' in text('tr[data-slot="cell-2"]')
 

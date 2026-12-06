@@ -5,6 +5,7 @@ import {StoryBook} from './book.js';
 import {ChangeSet} from './change-set.js';
 import {drawLibrary} from './library-view.js';
 import {sections,commands} from '../editors/catalog.js';
+import {overviews} from '../editors/library-overview.js';
 
 // Controller for record authoring. Registered commands build a ChangeSet in
 // memory; this is the only submit handler allowed to commit one.
@@ -57,10 +58,18 @@ export class StoryLibrary {
     if(kind)this.kinds[view]=kind;
     this.draw(view, ref ?? (kind?null:this.selected[view]),detail??(!kind&&!ref?this.details[view]:null));
   }
+  overviewState(view,kind=this.kinds[view]){
+    const state=this.listState[view];
+    // Each dedicated list keeps its own search, chapter filter and sort order.
+    return overviews[view].lists?(state[kind]??={kind}):state;
+  }
   async enterOverview(view,{query,filter,sort,kind}){
-    this.listState[view]={query,filter,sort};
     const groups=sections[view].groups;
-    if(groups.length>1&&groups.some(g=>g.kind===kind))this.listState[view].kind=kind;
+    const selected=groups.length>1&&groups.some(g=>g.kind===kind)?kind:undefined;
+    if(overviews[view].lists){
+      this.kinds[view]=selected??groups[0].kind;
+      Object.assign(this.overviewState(view),{query,filter,sort});
+    }else this.listState[view]={query,filter,sort,kind:selected};
     await this.ready();this.draw(view,null);
   }
   select(view, ref, detail) {

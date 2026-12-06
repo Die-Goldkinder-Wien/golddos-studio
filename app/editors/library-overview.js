@@ -18,15 +18,17 @@ function conversationRefs(book,roots){
   return refs;
 }
 
+const placedEntities=scene=>scene.objects.map(o=>o.entity);
+
 export const overviews={
   places:{title:'story.placeOverview',back:'story.toPlaceOverview',search:'story.searchPlaces',empty:'story.noPlaces',
     style:'place-table',inScene:s=>[s.location]},
   figures:{title:'story.figureOverview',back:'story.toFigureOverview',search:'story.searchFigures',empty:'story.noFigures',
-    style:'figure-table',inScene:s=>s.objects.map(o=>o.entity)},
-  objects:{title:'objects.overview',back:'objects.toOverview',search:'objects.search',empty:'objects.noMatches',
-    style:'object-table',inScene:s=>s.objects.map(o=>o.entity),
-    inChapter:(book,ch)=>inventoryEntries(book,ch).map(entry=>entry.item),
-    kind:ref=>ref.startsWith('item:')?'objects.items':'objects.props'},
+    style:'figure-table',inScene:placedEntities},
+  objects:{search:'objects.search',empty:'objects.noMatches',style:'object-table',lists:{
+    item:{title:'objects.inventoryItems',inChapter:(book,ch)=>inventoryEntries(book,ch).map(entry=>entry.item)},
+    entity:{title:'objects.sceneObjects',inScene:placedEntities}
+  }},
   dialogues:{title:'conversations.overview',back:'conversations.toOverview',search:'conversations.search',empty:'conversations.noMatches',
     style:'dialogue-table',inScene:(_,book,scene)=>conversationRefs(book,sceneCallRoots(book,null,scene)),
     inChapter:(book,ch)=>conversationRefs(book,chapterOnlyRoots(book,ch,true)),
@@ -36,7 +38,7 @@ export const overviews={
 export function drawLibraryOverview(host,book,refs,config,state,open,changed){
   const records=refs.map(ref=>({ref,name:book.name(ref),scenes:[],chapters:new Set()}));
   const byRef=new Map(records.map(r=>[r.ref,r])),byScene=new Map();
-  for(const scene of book.refs('scene')){
+  if(config.inScene)for(const scene of book.refs('scene')){
     const used=[...new Set(config.inScene(book.get(scene),book,scene))].map(ref=>byRef.get(ref)).filter(Boolean);
     for(const record of used)record.scenes.push(book.name(scene));
     byScene.set(scene,used);
@@ -54,7 +56,7 @@ export function drawLibraryOverview(host,book,refs,config,state,open,changed){
   for(const [key,control] of [[config.search,search],['story.chapter',filter]]){
     const label=node('label',t(key));label.append(control);filters.append(label);
   }
-  const columns=['common.name',...(config.kind?['chapters.kind']:[]),'shell.scenes','story.chapters'];
+  const columns=['common.name',...(config.kind?['chapters.kind']:[]),...(config.inScene?['shell.scenes']:[]),'story.chapters'];
   const order=/^[+-]\d$/.test(state.sort)&&Number(state.sort[1])<columns.length?state.sort:'+0';
   const sort={column:Number(order[1]),descending:order[0]==='-'};
   const list=table(t(config.title),columns,config.style,sort,()=>{
@@ -68,7 +70,7 @@ export function drawLibraryOverview(host,book,refs,config,state,open,changed){
     renderRows(list,rows,(tr,p)=>{
       tr.insertCell().append(action(p.name,()=>open(p.ref),'chapter-link'));
       if(config.kind)tr.insertCell().textContent=t(config.kind(p.ref));
-      tr.insertCell().textContent=p.scenes.join(', ')||'—';
+      if(config.inScene)tr.insertCell().textContent=p.scenes.join(', ')||'—';
       tr.insertCell().textContent=[...p.chapters].map(ch=>book.name(ch)).join(', ')||'—';
     });
     empty.hidden=!!rows.length;

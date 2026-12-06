@@ -2,7 +2,7 @@
 import json
 import tempfile
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import parse_qs, urljoin, urlsplit
 from browser import workspace
 from driver import browser, js
 from story import Editor, sample
@@ -18,6 +18,26 @@ def main():
         def fields(**values): ed.fields(**values)
         def kind(name): ed.click(f'#storyKinds [data-kind="{name}"]')
         def current(): return js(cmd,"return document.querySelector('#editorChoices [aria-current=page]')?.dataset.editor")
+        def object_nav(active):
+            assert js(cmd,"""return [...document.querySelectorAll('#sideStory button')].filter(b=>b.checkVisibility()).map(b=>[
+              b.dataset.kind,b.textContent,b.getAttribute('aria-current')
+            ])""")==[
+                ['item','Inventargegenstände','page' if active=='item' else 'false'],
+                ['entity','Szenengegenstände','page' if active=='entity' else 'false']]
+        def object_list(active):
+            object_nav(active)
+            title,add,columns=('Inventargegenstände','Inventargegenstand anlegen',['Name','Kapitel']) if active=='item' else (
+                'Szenengegenstände','Szenengegenstand anlegen',['Name','Szenen','Kapitel'])
+            assert js(cmd,"""return [document.querySelector('#pageTitle').textContent,document.querySelector('#newStoryItem').textContent,
+              [...document.querySelectorAll('.object-table th')].map(th=>th.textContent),document.querySelector('#storyLead').hidden]
+            """)==[title,add,columns,True]
+            assert parse_qs(urlsplit(cmd('/url')).query)['kind']==[active]
+        def object_rows():
+            return {r[0]:r[1:] for r in js(cmd,"return [...document.querySelectorAll('.object-table tbody tr')].map(tr=>[...tr.cells].map(td=>td.textContent))")}
+        def filter_objects(query,chapter):
+            js(cmd,"""const q=document.querySelector('#storyRecord input[type=search]'),ch=document.querySelector('#storyRecord select');
+              q.value=arguments[0];ch.value=arguments[1];q.dispatchEvent(new Event('input'))
+            """,query,chapter)
         with workspace(root,tmp,logs) as url:
             cmd('/url',{'url':url}); ed.idle()
             assert current() is None and js(cmd,"return document.querySelectorAll('#editorChoices button').length")==11
@@ -55,10 +75,17 @@ def main():
             assert current()=='dialogues' and js(cmd,"return document.querySelector('[name=currentLine]').value")==d['entry']
             ed.click('#backContext');assert current()=='figures'
 
-            ed.editor('objects');kind('item');ed.click('#newStoryItem')
+            ed.editor('objects');object_list('item')
+            rect=cmd('/window/rect');cmd('/window/rect',{'width':600,'height':rect['height']})
+            assert js(cmd,"""const [item,scene]=[...document.querySelectorAll('#storyKinds button')].map(b=>b.getBoundingClientRect());
+              return matchMedia('(max-width:41rem)').matches && item.x===scene.x && item.width===scene.width && scene.top>=item.bottom
+            """)
+            cmd('/window/rect',{'width':rect['width'],'height':rect['height']})
+            ed.click('#newStoryItem')
             fields(**{'name.de':'Schlüssel','name.en':'Key','description.de':'Aus Messing','description.en':'Made of brass','states':'alt\npoliert'})
             ed.save();item='item:schlussel';assert doc(item)['states']==['alt','poliert']
-            kind('entity');ed.click('#newStoryItem')
+            kind('entity');object_list('entity');assert 'Schlüssel' not in object_rows()
+            ed.click('#newStoryItem')
             fields(**{'name':'Fundschlüssel','category':'collectible','label.de':'Aufheben','label.en':'Pick up',
                       'message.de':'Ein Schlüssel.','message.en':'A key.'});ed.save()
             ed.button('In Szene platzieren');ed.save();assert current()=='scenes'
@@ -103,17 +130,26 @@ def main():
             ed.click('.dialogue-table th:first-child button');overview=cmd('/url')
             ed.click('.dialogue-table tbody button');cmd('/refresh',{});ed.idle();ed.click('#toLibraryOverview')
             assert cmd('/url')==overview and [r[0] for r in dialogue_rows()]==['Mira']
-            ed.editor('objects')
-            def object_rows():
-                return js(cmd,"return [...document.querySelectorAll('.object-table tbody tr')].map(tr=>[...tr.cells].map(td=>td.textContent))")
-            rows={r[0]:r[1:] for r in object_rows()}
-            assert rows['Schlüssel'][0]=='Im Inventar' and rows['Fundschlüssel'][0]=='In der Szene'
-            assert rows['Fundschlüssel'][1]!='—' and rows['Schlüssel'][2]==rows['Fundschlüssel'][2]!='—'
+            ed.editor('objects');object_list('item')
+            rows=object_rows();assigned=rows['Schlüssel']
+            assert assigned!=['—'] and 'Fundschlüssel' not in rows
+            filter_objects('SCHLÜSSEL','chapter:intro')
+            ed.click('.object-table th:last-child button');inventory_url=cmd('/url')
+            params=parse_qs(urlsplit(inventory_url).query)
+            assert [params[k][0] for k in ('query','filter','sort')]==['SCHLÜSSEL','chapter:intro','+1']
+            ed.click('.object-table tbody button');cmd('/refresh',{});ed.idle();object_nav('item')
             kind('item')
-            js(cmd,"const q=document.querySelector('#storyRecord input[type=search]');q.value='SCHLÜSSEL';q.dispatchEvent(new Event('input'))")
-            ed.click('.object-table th:last-child button');overview=cmd('/url')
-            ed.click('.object-table tbody button');cmd('/refresh',{});ed.idle();ed.click('#toLibraryOverview')
-            assert cmd('/url')==overview and [r[0] for r in object_rows()]==['Schlüssel']
+            assert cmd('/url')==inventory_url and list(object_rows())==['Schlüssel']
+            kind('entity');object_list('entity')
+            rows=object_rows()
+            assert rows['Fundschlüssel'][0]!='—' and rows['Fundschlüssel'][1:]==assigned
+            assert 'Schlüssel' not in rows and 'Mira' not in rows
+            filter_objects('FUND','chapter:intro')
+            ed.click('.object-table th:nth-child(2) button');scene_objects_url=cmd('/url')
+            ed.click('.object-table tbody button');object_nav('entity');kind('entity')
+            assert cmd('/url')==scene_objects_url and list(object_rows())==['Fundschlüssel']
+            kind('item')
+            assert cmd('/url')==inventory_url and list(object_rows())==['Schlüssel']
             ed.editor('game-settings')
             assert current()=='game-settings'
             report=js(cmd,"const w=await import('./workflow.js');return await w.exportSaved(await w.inspect(),'editors');")

@@ -1,10 +1,8 @@
 {
-  "overview": "Objects overview",
-  "toOverview": "← Back to objects overview",
   "search": "Search objects",
   "noMatches": "No objects found.",
-  "lead": "An object can be present in a scene or belong to someone. Choose its template in the world or the item in the inventory.",
-  "props": "In the scene",
+  "inventoryItems": "Inventory items",
+  "sceneObjects": "Scene objects",
   "items": "In the inventory",
   "role": "Role in the scene",
   "object": "Usable object",
