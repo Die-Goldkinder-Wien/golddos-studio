@@ -154,6 +154,7 @@ def main():
             assert doc('location:depot')['width']==800
             ed.editor('places')
             assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Schauplatzübersicht'
+            assert js(cmd,"const lead=document.querySelector('#storyLead');return lead.hidden && !lead.textContent")
             js(cmd,"const q=document.querySelector('#storyRecord input[type=search]');q.value='DEP';q.dispatchEvent(new Event('input'))")
             ed.click('.place-table th:first-child button')
             overview=cmd('/url')

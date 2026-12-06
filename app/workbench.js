@@ -204,7 +204,6 @@ export class Workbench {
     $('sideChapter').hidden=!local||!!profile;$('sideChapters').hidden=this.view!=='chapters'||local;
     const hasInspector=this.view==='media'||stage,expanded=this.expanded&&hasInspector;
     $('sideStory').hidden=$('storyPage').hidden=!library;
-    $('storyLead').hidden=!!place;
     $('appframe').classList.toggle('no-inspector',!expanded);$('appframe').classList.toggle('tools',tools);
     $('appframe').classList.toggle('stage-workspace',stage);
     $('inspector').hidden=!expanded;$('menuInspector').setAttribute('aria-expanded',String(expanded));

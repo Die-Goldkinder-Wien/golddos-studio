@@ -14,7 +14,6 @@
   "addPlace": "Create location",
   "addFigure": "Create character",
   "chaptersIntro": "Each chapter has a starting scene. Create more scenes or share existing ones with other chapters.",
-  "placesIntro": "A location provides the setting. Each scene determines what happens there.",
   "figuresIntro": "A template defines a character’s appearance. Set its position and actions separately for each scene.",
   "noChapter": "Not yet assigned to a chapter",
   "openScene": "Open scene",

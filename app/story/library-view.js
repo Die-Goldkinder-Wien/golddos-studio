@@ -19,7 +19,8 @@ export function drawLibrary(book,view,wanted,ctl) {
   const ref=group.refs.includes(wanted)?wanted:overview?null:group.refs[0];
   const kinds=$('storyKinds'),list=$('storyList'),body=$('storyRecord');
   kinds.replaceChildren();list.replaceChildren();body.replaceChildren();
-  $('storySection').textContent=t(section.title);$('storyLead').textContent=t(section.lead);
+  $('storySection').textContent=t(section.title);
+  const lead=$('storyLead');lead.hidden=!section.lead;lead.textContent=section.lead?t(section.lead):'';
   $('newStoryItem').textContent=t(group.add);$('newStoryItem').disabled=!book.supports(group.kind);
   if(sets.length>1)for(const g of (overview?[{title:'common.all',kind:undefined},...sets]:sets)){
     const b=action(t(g.title),()=>{

@@ -20,7 +20,7 @@ function collection(kind,title,add,command,refs=book=>book.refs(kind)){
   return {kind,title,add,command,refs};
 }
 export const sections={
-  places:{title:'story.places',lead:'story.placesIntro',groups:[
+  places:{title:'story.places',groups:[
     collection('location','story.places','story.addPlace','place')]},
   figures:{title:'story.figures',lead:'characters.lead',draw:drawCharacter,groups:[
     collection('entity','story.figures','story.addFigure','figure',b=>b.characters())]},
