@@ -29,10 +29,10 @@ function* chapterRecordRoots(book,chapter) {
 
 // Only buttons placed in the in-game menu or shortcuts can initiate an
 // action. A submenu opener can itself be restricted to a chapter or scene.
-function* hudRoots(book,chapter) {
+function* hudRoots(book,chapter,scenes=book.get(chapter).scenes) {
   const hud=book.game.hud;
   if(!hud)return;
-  const pages=hud.menu?.pages??{},scenes=book.get(chapter).scenes,locations=new Map();
+  const pages=hud.menu?.pages??{},locations=new Map();
   const shortcuts=hud.components?.shortcuts?.visible===false?[]:hud.shortcuts??[];
   for(const scene of scenes){
     const ids=new Set([...shortcuts,...(pages.pause?.buttons??[])]);
@@ -58,9 +58,9 @@ function* hudRoots(book,chapter) {
   }
 }
 
-export function* chapterOnlyRoots(book,chapter,assignedPuzzles) {
+export function* chapterOnlyRoots(book,chapter,assignedPuzzles,scene) {
   yield* chapterRecordRoots(book,chapter);
-  yield* hudRoots(book,chapter);
+  yield* hudRoots(book,chapter,scene?[scene]:undefined);
   // Registered puzzle definitions (including on-demand hints) belong to this
   // chapter even before an author places a solve action. Membership is not a trigger.
   if(assignedPuzzles)for(const target of book.get(chapter).puzzles??[])yield {target,labels:[]};
@@ -73,17 +73,28 @@ function* chapterRoots(book,chapter,assignedPuzzles) {
 
 // One read-only projection of the saved revision. Keep both the playable
 // path and the exact call in its owning (possibly shared) raw definition.
-export function* chapterCalls(book,chapter,match,{once=false,assignedPuzzles=false}={}) {
-  const roots=chapterRoots(book,chapter,assignedPuzzles);
+function* callSources(book,chapter,roots,match,{once,scene}) {
   for(const {root,site,via} of matchingCalls(book,chapter,roots,match,{once})){
     const labels=root.click?[t('chapters.clickObject',{name:root.labels[0]})]:[...root.labels];
     if(root.scene)labels.unshift(book.name(root.scene));
     labels.push(...via);
     if(site.role==='condition')for(const part of site.path.matchAll(/\/params\/condition(?:s\/(\d+))?(?=\/|$)/g))
       labels.push(part[1]===undefined?t('rules.not'):t('chapters.conditionPart',{number:Number(part[1])+1}));
-    yield {labels,chapter,scene:root.scene,call:site.call,revision:book.info.savedRevision,
+    yield {labels,chapter,scene:root.scene??scene,call:site.call,revision:book.info.savedRevision,
       role:site.role,route:site.route,owner:site.owner,path:site.path};
   }
+}
+
+export function chapterCalls(book,chapter,match,{once=false,assignedPuzzles=false}={}) {
+  return callSources(book,chapter,chapterRoots(book,chapter,assignedPuzzles),match,{once});
+}
+
+export function sceneCalls(book,chapter,scene,match,{once=false}={}) {
+  function* roots(){
+    yield* sceneCallRoots(book,chapter,scene);
+    if(chapter)yield* chapterOnlyRoots(book,chapter,true,scene);
+  }
+  return callSources(book,chapter,roots(),match,{once,scene});
 }
 
 export const chapterActions=(book,chapter,...types)=>

@@ -21,7 +21,7 @@ def main():
             ed.click('#sceneMediaList')
             return js(cmd,"return [...document.querySelectorAll('#sceneSectionPage .media-table tbody button')].map(e=>e.textContent)")
         def check_return(label,crumb):
-            for tab in ('canvas','paths','actions','settings'):
+            for tab in ('settings','paths','actions','flags'):
                 ed.click(f'#sceneSections [data-scene-tab={tab}]')
                 assert js(cmd,"return [...document.querySelectorAll('#backContext,#sideScenes .chapter-return button')].filter(b=>b.getClientRects().length).map(b=>[b.id,b.textContent])")==[['toSceneOverview',label]]
                 assert js(cmd,"return document.querySelector('#breadcrumb').textContent")==crumb
@@ -50,7 +50,10 @@ def main():
             js(cmd,"document.querySelector('#sceneTestControl').focus()")
             assert tooltip()==reason
             assert media()==['asset:room']
-            ed.click('[data-scene-tab=settings]');ed.click('#editThisScene');ed.fields(**{'sceneName.de':'Hof bei Nacht'});ed.save()
+            ed.click('[data-scene-tab=settings]')
+            js(cmd,"const f=document.querySelector('#sceneSettingsInspector [lang=de]');f.value='Hof bei Nacht';f.dispatchEvent(new Event('input'))")
+            ed.click('#save')
+            assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Hof bei Nacht',js(cmd,"return document.querySelector('#message').textContent")
             cmd('/refresh',{});ed.idle()
             assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Hof bei Nacht'
             ed.click('#toSceneOverview');sort(3)
@@ -87,7 +90,7 @@ def main():
             assert media()==['asset:room']
             ed.click('#sceneSectionPage .media-table tbody button');ed.click('#backContext')
             assert js(cmd,"return document.querySelector('#sceneMediaList').getAttribute('aria-current')")=='true'
-            for tab in ('canvas','paths','actions','settings'):
+            for tab in ('settings','paths','actions','flags'):
                 ed.click(f'#sceneSections [data-scene-tab={tab}]')
                 assert js(cmd,"return [...document.querySelectorAll('button')].filter(b=>b.innerText==='Szene testen' && b.getClientRects().length).map(b=>b.closest('nav')?.id)")==['sideScenes']
             ed.click('#launch')

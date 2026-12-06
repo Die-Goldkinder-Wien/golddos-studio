@@ -85,7 +85,7 @@ def main():
             tab('paths')
             assert framing()==frame and visible('#board .walker-start') and visible('#board .entry-position')
             assert visible('#inspector #sceneSectionPage')
-            tab('canvas');assert framing()==frame and not visible('#board .path-marker')
+            tab('settings');assert framing()==frame and not visible('#board .path-marker')
             ed.click(f'#sceneLocation option[value="{terrace}"]')
             assert place_choice()==terrace and canvas_size()=='1240 / 520' and background()=='terrace.svg'
             assert doc(scene)==original_scene
@@ -97,7 +97,7 @@ def main():
             ed.click('#sceneObjects [data-object=sissi]')
             assert js(cmd,"return ['posX','posY'].map(id=>document.getElementById(id).valueAsNumber)")==[500,380]
             assert canvas_size()=='1240 / 520'
-            tab('canvas');ed.click('#save')
+            tab('settings');ed.click('#save')
             switched={**original_scene,'location':terrace}
             assert doc(scene)==switched and doc('scene:evening')==other
             assert doc(place)==original and doc(terrace)==original_terrace

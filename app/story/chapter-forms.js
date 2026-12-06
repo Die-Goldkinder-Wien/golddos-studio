@@ -1,9 +1,8 @@
 import {t, problem} from '../i18n.js';
 import {node} from '../display.js';
-import {createChapter,createScene,editScene,assignScene,detachScene} from './chapters.js';
-import {select, input, group, words, choices, toggleGroup, sceneUses, optional, locationSelect} from './form.js';
+import {createChapter,createScene,assignScene,detachScene} from './chapters.js';
+import {select, input, group, words, choices, toggleGroup, optional, locationSelect} from './form.js';
 import {sceneSpace} from '../editors/stage.js';
-import {repeat} from '../editors/records.js';
 
 function freshScene(parent,book,preferredPlace){
   const titles=words(parent,book,'sceneName',t('chapters.newName'));
@@ -54,27 +53,6 @@ export function assignSceneForm(parent,book,ref) {
   parent.append(node('p', t('chapters.forChapter',{name:book.name(ref)}), 'subtle'));
   const pick=select(parent,'existing',t('chapters.existingScene'),choices(book,scenes));
   return tx=>assignScene(tx,ref,pick.value);
-}
-
-export function sceneForm(parent, book, ref) {
-  sceneUses(parent, book, ref);
-  const scene = book.get(ref);
-  const titles = words(parent, book, 'sceneName', t('chapters.sceneName'), {key: scene.title});
-  const locals=book.schema.$defs.scene.properties.locals&&repeat(optional(parent,t('scene.locals')),Object.entries(scene.locals??{}),(el,row)=>{
-    const [key,v]=row??[],id=input(el,'localKey',t('chapters.identifier'),key);id.readOnly=!!key;
-    const initial=select(el,'localInitial',t('chapters.initial'),[['false',t('chapters.off')],['true',t('chapters.on')]],String(v?.initial??false));
-    const restore=select(el,'localRestore',t('scene.onReturn'),[['retain',t('scene.retain')],['reset',t('scene.reset')]],v?.restore);
-    return ()=>[id.value,{initial:initial.value==='true',restore:restore.value}];
-  },t('chapters.createFlag'));
-  return tx=>{
-    editScene(tx,ref,{titles:titles(),location:scene.location});
-    if(locals){
-      const rows=locals(),values=Object.fromEntries(rows);
-      if(Object.keys(values).length!==rows.length)throw problem('chapters.duplicateFlag');
-      if(rows.length)tx.update(ref).locals=values;else delete tx.update(ref).locals;
-    }
-    return {scene:ref,tab:'settings'};
-  };
 }
 
 export function scenePathsForm(host,book,ref){

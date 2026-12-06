@@ -88,7 +88,8 @@ def main():
             found=js(cmd,"const a=[...document.querySelectorAll('.value-uses button')].filter(e=>e.textContent.includes(arguments[0]));if(a.length===1)a[0].click();return a.length",fragment)
             assert found==1,(fragment,text('#chapterDetail'));ed.idle()
         def check_return(url):
-            ed.click('#backContext');assert cmd('/url')==url and js(cmd,"return !!document.querySelector('.value-uses')")
+            ed.click('#toSceneOverview' if query().get('workspace')=='scenes' else '#backContext')
+            assert cmd('/url')==url and js(cmd,"return !!document.querySelector('.value-uses')")
         def fail(expected):
             ed.click('#storySubmit')
             assert expected in text('#storyError'),text('#storyError')

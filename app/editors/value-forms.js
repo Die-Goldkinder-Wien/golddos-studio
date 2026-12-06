@@ -2,6 +2,7 @@ import {t,problem} from '../i18n.js';
 import {node} from '../display.js';
 import {input,select,group} from '../story/form.js';
 import {repeat} from './records.js';
+import {sceneFlagUses} from '../story/value-uses.js';
 
 const route=(ref,kind,value)=>({view:'chapters',ref,detail:'values',kind,value});
 const resolve=(book,s)=>s?.$ref?book.schema.$defs[s.$ref.split('/').pop()]:s;
@@ -20,18 +21,33 @@ function identifier(host,book,ref,kind,id){
     if(existing)return id;
     const key=field.value;
     if(!new RegExp(book.schema.$defs.slug.pattern).test(key))throw problem('chapters.ownerIdHint');
-    if(Object.hasOwn(defs,key))throw problem(kind==='flags'?'chapters.duplicateFlag':'chapters.duplicateVariable');
+    if(Object.hasOwn(defs,key))throw problem(kind==='locals'?'scene.duplicateFlag':kind==='flags'?'chapters.duplicateFlag':'chapters.duplicateVariable');
     return key;
   };
 }
 
-export function flagsForm(host,book,ref,id) {
-  const key=identifier(host,book,ref,'flags',id),on=id!==undefined&&book.get(ref).flags[id];
+export function flagsForm(host,book,ref,id,context) {
+  const scene=ref.startsWith('scene:'),kind=scene?'locals':'flags';
+  if(scene&&!book.schema.$defs.scene.properties.locals)throw problem('editors.unsupported');
+  const key=identifier(host,book,ref,kind,id),old=book.get(ref)[kind]?.[id],on=scene?old?.initial??false:!!old;
   const initial=select(host,'initial',t('chapters.initial'),[['false',flagName(false)],['true',flagName(true)]],String(on));
-  host.append(node('p',t('chapters.flagsHint'),'subtle'));
+  const restore=scene&&select(host,'restore',t('scene.onReturn'),['retain','reset'].map(value=>[value,t(`scene.${value}`)]),old?.restore);
+  if(!scene)host.append(node('p',t('chapters.flagsHint'),'subtle'));
+  let remove;
+  if(scene&&id!==undefined){
+    const label=node('label',null,'check');remove=node('input');remove.type='checkbox';remove.name='remove';
+    label.append(remove,node('span',t('scene.removeFlag')));host.append(label);
+  }
   return tx=>{
-    const k=key();tx.update(ref).flags[k]=initial.value==='true';
-    return route(ref,'flags',k);
+    const k=key(),definition=tx.update(ref);
+    if(!scene){definition.flags[k]=initial.value==='true';return route(ref,kind,k);}
+    if(remove?.checked){
+      const uses=sceneFlagUses(book,ref,context.chapter).get(k);
+      if(uses.reads.length||uses.writes.length)throw problem('scene.flagInUse',{name:k});
+      delete definition.locals[k];
+      if(!Object.keys(definition.locals).length)delete definition.locals;
+    }else (definition.locals??={})[k]={initial:initial.value==='true',restore:restore.value};
+    return {scene:ref,tab:'flags',value:context.sceneFlag};
   };
 }
 

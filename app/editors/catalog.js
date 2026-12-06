@@ -11,7 +11,7 @@ import {assignItemForm,ownerForm,recipeForm} from './inventory-forms.js';
 import {assignPuzzleForm} from './chapter-puzzles.js';
 import {transitionTargetForm} from './transition-target.js';
 import {hitForm} from './stage.js';
-import {chapterForm,createSceneForm,sceneForm,sceneHooksForm,scenePathsForm,assignSceneForm,detachForm} from '../story/chapter-forms.js';
+import {chapterForm,createSceneForm,sceneHooksForm,scenePathsForm,assignSceneForm,detachForm} from '../story/chapter-forms.js';
 import {flagsForm,variableForm} from './value-forms.js';
 import {placeForm} from '../story/place-form.js';
 import {figureForm,placementForm,promotionForm,interactionForm} from '../story/figure-forms.js';
@@ -44,7 +44,6 @@ export const commands={
   chapter:['story.addChapter',(h,b,ref,_,c)=>chapterForm(h,b,c.location)],
   flags:['chapters.editFlag',flagsForm],createFlag:['chapters.createFlag',flagsForm],
   variable:['chapters.editVariable',variableForm],createVariable:['chapters.createVariable',variableForm],
-  scene:['story.editScene',sceneForm],
   sceneHooks:['scene.events',sceneHooksForm],scenePaths:['scene.paths',scenePathsForm],
   assignScene:['chapters.assignScene',assignSceneForm],createScene:['chapters.createScene',createSceneForm],
   transitionTarget:['chapters.editTransition',transitionTargetForm],

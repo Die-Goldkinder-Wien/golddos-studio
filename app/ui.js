@@ -20,6 +20,8 @@ const clearEdits=()=>{undo.length=redo.length=0;lastInput=editOwner=null;};
 const localDraft=()=>{
   if(bench?.view==='chapters')return bench.chapters.localDraft;
   if(bench?.view==='game-settings')return bench.settings.draft;
+  const settings=bench?.sceneSettingsDraft;
+  if(settings&&(settings.dirty||(bench.sceneTab==='settings'&&!draft?.dirty&&!draft?.external)))return settings;
   return bench?.sceneryDraft;
 };
 const activeDraft=()=>localDraft()??draft;
@@ -339,6 +341,7 @@ reviewPanel({run,refresh:async()=>{if(draft&&!draft.dirty){try{draft=new Draft(a
 window.addEventListener('studio-diagnostic',event=>run(async()=>{
   const {file,pointer}=event.detail;
   bench.checkSceneryDraft('tools');
+  if(!bench.canLeaveScene({view:'tools'}))return;
   if(bench.view==='chapters'&&!bench.chapters.canLeave({view:'tools'}))return;
   if(bench.view==='game-settings'&&!bench.settings.canLeave('tools'))return;
   if(bench.view==='media'&&!production.leaveFile())return;

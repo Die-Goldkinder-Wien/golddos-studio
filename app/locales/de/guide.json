@@ -1,7 +1,7 @@
 {
   "heading": "Vom Entwurf ins Spiel",
   "gameSettings": "Unter „Editor → Spieleinstellungen“ bearbeitest du den Titel im Hauptmenü, die Spielanzeige und die Speicherplätze. Ab Schema 1.10.0 findest du dort auch „Browser & Teilen“ für Tab-Titel, Icons und Linkvorschau. Speichere die Änderungen gemeinsam in der Kopfzeile.",
-  "scenes": "Unter „Szenenbild“ wählst du den Schauplatz für diese Szene. Das Grundbild und die Bildebenen bearbeitest du unter „Schauplätze“. Unter „Figuren & Objekte“ änderst du die Auftritte in der Szene.",
+  "scenes": "Unter „Einstellungen“ bearbeitest du den Szenennamen und wählst den Schauplatz. Das Grundbild und die Bildebenen bearbeitest du unter „Schauplätze“. Die lokalen Schalter findest du im Szenenabschnitt „Schalter“.",
   "media": "Wähle ein Bild, prüfe seine Einsatzorte und ersetze bei Bedarf die Datei.",
   "texts": "Wähle die Sprache, suche den Text und ändere ihn direkt in der Liste.",
   "savePlay": "Speichern und spielen",

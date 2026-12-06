@@ -19,13 +19,13 @@ export function progressionActionForm(host,book,owner,source) {
       if(role===source.role&&path===source.path&&call.type===source.call.type)return call;
     throw problem('story.rescan');
   };
-  const original=locate(book.get(owner)),chapter=book.get(source.chapter);
+  const original=locate(book.get(owner)),chapter=source.chapter&&book.get(source.chapter),scene=source.scene&&book.get(source.scene);
   const condition=source.role==='condition';
   host.append(node('p',source.labels.join(' → ')),node('p',t(condition?'chapters.conditionOwner':'chapters.actionOwner',{name:book.name(owner)}),'subtle'));
   const step=!condition&&/\/(?:steps|success|onComplete|before|after)\/\d+$/.test(source.path);
-  const read=condition?conditionField(host,book,original,false,chapter):
-    callField(host,book,original,{kinds:step?['action','effect']:[source.role],chapter});
-  const when=step&&conditionField(optional(host,t('rules.onlyWhen')),book,original.when,true,chapter);
+  const read=condition?conditionField(host,book,original,false,chapter,scene):
+    callField(host,book,original,{kinds:step?['action','effect']:[source.role],chapter,scene});
+  const when=step&&conditionField(optional(host,t('rules.onlyWhen')),book,original.when,true,chapter,scene);
   return tx=>{
     const call=locate(tx.update(owner)),key='action'+source.path.replaceAll('/','.');
     Object.assign(call,read(tx,owner,key));

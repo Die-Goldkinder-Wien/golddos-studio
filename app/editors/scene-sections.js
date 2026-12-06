@@ -6,7 +6,7 @@ import {sceneCallRoots} from '../story/action-sources.js';
 import {describeCall} from './calls.js';
 import {mediaRows} from './records.js';
 
-export const sceneTabs={canvas:'scene.artwork',objects:'scene.objects',paths:'scene.paths',actions:'scene.actions',settings:'chapters.settings',media:'chapters.mediaList'};
+export const sceneTabs={settings:'chapters.settings',objects:'scene.objects',paths:'scene.paths',actions:'scene.actions',flags:'chapters.flags',media:'chapters.mediaList'};
 
 function sceneMedia(book,scene){
   if(book.chaptersOf(scene).length)return book.info.assets.filter(a=>a.uses.some(u=>u.scenes.includes(scene)));
@@ -58,10 +58,5 @@ export function drawSceneSection(host,book,ctl,scene,chapter,tab){
       host.append(node('p',t('scene.entrySummary',{entries:Object.keys(d.entries??{}).join(', ')||t('common.none')})),
         action(t('scene.editPaths'),()=>ctl.command('scenePaths',scene)));
     }else host.append(node('p',t('editors.unsupported')));
-  }
-  if(tab==='settings'){
-    const owners=book.chaptersOf(scene).map(ch=>book.name(ch));
-    host.append(node('p',owners.length?t('chapters.usedBy',{chapters:owners.join(', ')}):t('scene.unassigned')));
-    const edit=action(t('scene.edit'),()=>ctl.command('scene',scene));edit.id='editThisScene';host.append(edit);
   }
 }

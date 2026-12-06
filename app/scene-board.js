@@ -10,8 +10,8 @@ const image=(url,cls)=>{
 const geometry={posX:'x',posY:'y',objectWidth:'width',objectHeight:'height',objectLayer:'layer'};
 // A design surface in reference-art units, independent of the runtime's camera and playback.
 export class SceneBoard {
-  constructor({draft,edit,selectMedia,reveal,scenery}) {
-    Object.assign(this,{draft,edit,selectMedia,reveal,scenery});
+  constructor({draft,edit,selectMedia,reveal,scenery,settings}) {
+    Object.assign(this,{draft,edit,selectMedia,reveal,scenery,settings});
     $('board').addEventListener('click',e=>{
       if(this.mode==='objects'&&!e.target.closest('button')&&this.selection)this.select(null);
     });
@@ -44,26 +44,24 @@ export class SceneBoard {
     if(!o||this.locked||this.mode!=='objects')return;
     Object.assign(o,coords);this.edit(JSON.stringify(doc,null,2)+(d.text.endsWith('\n')?'\n':''));
   }
-  changeLocation(ref){
-    const d=this.draft(),doc=this.sceneDoc();
-    if(this.mode!=='canvas'||this.locked||!doc||!this.locations.has(ref)||doc.location===ref)return;
-    doc.location=ref;this.edit(JSON.stringify(doc,null,2)+(d.text.endsWith('\n')?'\n':''));
-  }
   select(id,focus=false) {
     this.selection=id;this.drawn=null;this.draw();this.reveal();
     if(focus)[...$('board').querySelectorAll('button')].find(b=>b.dataset.object===id)?.focus({preventScroll:true});
   }
   draw() {
     const mode=this.mode,locationEditor=mode==='location',d=this.draft();
+    if(mode==='flags')return;
     const text=locationEditor?this.scenery.draft.text:d?.base.path===this.file?d.text:'';
-    this.locked=d?.base.path!==this.file||this.info.readOnly||!!d?.external||
+    const pendingSettings=!locationEditor&&this.settings.draft?.ref===this.entry.scene&&this.settings.draft.dirty;
+    this.locked=d?.base.path!==this.file||this.info.readOnly||!!d?.external||pendingSettings||
       $('appframe').getAttribute('aria-busy')==='true';
     for(const id of Object.keys(geometry))$(id).disabled=this.locked||mode!=='objects';
-    if(this.drawn===text)return;
-    this.drawn=text;
     const board=$('board'),doc=locationEditor?null:this.sceneDoc();
-    if(!locationEditor)this.locationRef=this.locations.has(doc?.location)?doc.location:this.entry.location;
-    const b=locationEditor?this.scenery.stage:sceneryStage(this.book,this.book.get(this.locationRef));
+    const place=pendingSettings?this.settings.values.location:doc?.location;
+    const location=this.locations?.has(place)?place:this.entry?.location;
+    if(this.drawn===text&&this.drawnLocation===location)return;
+    this.drawn=text;this.drawnLocation=location;
+    const b=locationEditor?this.scenery.stage:sceneryStage(this.book,this.book.get(location));
     board.replaceChildren();
     $('boardEmpty').hidden=true;
     const objects=(mode==='objects'||mode==='actions'?this.entry.board.objects:[]).map(o=>{

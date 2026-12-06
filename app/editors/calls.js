@@ -11,13 +11,13 @@ const props=(book,s)=>s?.$ref?book.schema.$defs[s.$ref.split('/').pop()]:s;
 const kinds=['dialogue','scene','event','puzzle','view'];
 let listId=0;
 
-function suggestions(book,key,chapter,type){
+function suggestions(book,key,chapter,type,scene){
   const chapters=chapter?[chapter]:book.game.chapters.map(r=>book.get(r)),scenes=(chapter?.scenes??book.refs('scene')).map(r=>book.get(r));
   const keys=(docs,get)=>docs.flatMap(d=>Object.keys(get(d)??{}));
   switch(key){
     case 'key':
       if(['core:flag','core:set-flag'].includes(type))return keys(chapters,c=>c.flags);
-      if(['core:local','core:set-local'].includes(type))return keys(scenes,s=>s.locals);
+      if(['core:local','core:set-local'].includes(type))return keys(scene?[scene]:scenes,s=>s.locals);
       if(['core:value','core:write','core:add','core:reset-value'].includes(type))return keys([book.game,...chapters],d=>d.variables);
       return [...keys(chapters,c=>c.flags),...keys(scenes,s=>s.locals),...keys([book.game,...chapters],d=>d.variables)];
     case 'slot':return [...keys(chapters,c=>c.inventory?.slots),...Object.keys(book.game.sharedItems??{})];
@@ -30,7 +30,7 @@ function suggestions(book,key,chapter,type){
   }
 }
 
-function paramField(host,book,k,s,required,value,chapter,callType) {
+function paramField(host,book,k,s,required,value,chapter,callType,scene) {
   const caption=t(`rules.param-${k}`,{},k), empty=required?[]:[['',t('common.none')]];
   if(k==='text'){
     // A formatted/plural message remains a reference to its full translation.
@@ -53,10 +53,10 @@ function paramField(host,book,k,s,required,value,chapter,callType) {
   }
   if(k==='conditions'||k==='actions'){
     const options=k==='conditions'?{kinds:['condition'],initial:'core:flag'}:{types:['core:focus','core:animate','core:effect','core:sound']};
-    const read=repeat(host,value??[null,null],(box,call)=>callField(box,book,call,{...options,chapter}),t('rules.addStep'),{ordered:true});
+    const read=repeat(host,value??[null,null],(box,call)=>callField(box,book,call,{...options,chapter,scene}),t('rules.addStep'),{ordered:true});
     return (tx,ref,path)=>read(tx,ref,path);
   }
-  if(k==='condition')return callField(host,book,value,{kinds:['condition'],initial:'core:flag',chapter});
+  if(k==='condition')return callField(host,book,value,{kinds:['condition'],initial:'core:flag',chapter,scene});
   const schema=props(book,s);
   const refs=k=>chapter&&k==='scene'?chapter.scenes:chapter&&k==='puzzle'?chapter.puzzles??[]:book.refs(k);
   let opts=kinds.includes(k)?choices(book,refs(k)):k==='asset'?book.info.assets.filter(a=>a.type==='audio').map(a=>[a.id,a.id.slice(6)]):null;
@@ -75,7 +75,7 @@ function paramField(host,book,k,s,required,value,chapter,callType) {
     if(schema.minimum!=null)f.min=schema.minimum;if(schema.maximum!=null)f.max=schema.maximum;
     if(schema.type==='integer')f.step=1;
   }else if(!typed){
-    const options=[...new Set(suggestions(book,k,chapter,callType))];
+    const options=[...new Set(suggestions(book,k,chapter,callType,scene))];
     if(options.length){
       const list=node('datalist');list.id=`call-options-${++listId}`;
       options.forEach(s=>list.append(new Option(s,s)));host.append(list);f.setAttribute('list',list.id);
@@ -90,7 +90,7 @@ function paramField(host,book,k,s,required,value,chapter,callType) {
   return ()=>f.value===''?undefined:numeric?f.valueAsNumber:f.value.trim();
 }
 
-export function callField(host,book,original,{kinds:allowed=['effect','action'],types,initial='core:feedback',nullable=false,chapter}={}) {
+export function callField(host,book,original,{kinds:allowed=['effect','action'],types,initial='core:feedback',nullable=false,chapter,scene}={}) {
   const caps=book.info.capabilities.filter(c=>types?types.includes(c.id):allowed.includes(c.kind));
   const entries=caps.map(c=>[c.id,captions(c.id)]);
   if(original&&!caps.some(c=>c.id===original.type))entries.push([original.type,captions(original.type)]);
@@ -106,7 +106,7 @@ export function callField(host,book,original,{kinds:allowed=['effect','action'],
     const params=original?.type===cap.id?original.params:{};
     const schema=book.schema.$defs[cap.parameters.$ref.split('/').pop()];
     for(const [k,s] of Object.entries(schema.properties??{})){
-      readers.push([k,paramField(fields,book,k,s,!!schema.required?.includes(k),params[k],chapter,cap.id)]);
+      readers.push([k,paramField(fields,book,k,s,!!schema.required?.includes(k),params[k],chapter,cap.id,scene)]);
     }
   }
   selectType.onchange=show;show();
@@ -125,7 +125,7 @@ export function callField(host,book,original,{kinds:allowed=['effect','action'],
   };
 }
 
-export const conditionField=(host,book,original,nullable=false,chapter)=>callField(host,book,original,{kinds:['condition'],initial:'core:flag',nullable,chapter});
+export const conditionField=(host,book,original,nullable=false,chapter,scene)=>callField(host,book,original,{kinds:['condition'],initial:'core:flag',nullable,chapter,scene});
 
 export function stepFields(host,book,steps,{effects=false}={}) {
   return repeat(host,steps??[null],(el,step)=>{

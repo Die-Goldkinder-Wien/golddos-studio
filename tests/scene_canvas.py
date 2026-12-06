@@ -71,9 +71,8 @@ def main():
             section('paths');ed.click('#sceneSectionPage button')
             ed.fields(camera=0,entryx=270);ed.save()
             assert doc('scene:hall')['entries']['west']=={'cameraLeft':0,'positions':{'guest':[270,380]}}
-            section('settings');ed.click('#editThisScene')
-            js(cmd,"[...document.querySelectorAll('#storyFields button')].find(b=>b.textContent==='Schalter anlegen').click()")
-            ed.fields(localKey='arrived',localInitial='true',localRestore='retain');ed.save()
+            section('flags');ed.click('#sceneFlagsPage .value-heading button')
+            ed.fields(key='arrived',initial='true',restore='retain');ed.save()
             assert doc('scene:hall')['locals']=={'arrived':{'initial':True,'restore':'retain'}}
             ed.click('#toSceneOverview')
             assert title()=='Szenen' and js(cmd,"return document.querySelector('#chapterDetail').dataset.section")=='scenes'

@@ -39,7 +39,7 @@ export function setChapterName(tx, ref, titles) {
 export function editScene(tx, ref, {titles, location, onEnter}) {
   if (tx.doc(location).kind !== 'location') throw problem('chapters.choosePlace');
   const scene = tx.update(ref);
-  scene.title = tx.text(ref, 'title', titles, scene.title);
+  if(titles)scene.title = tx.text(ref, 'title', titles, scene.title);
   scene.location = location;
   if (onEnter !== undefined) {
     if (Object.keys(onEnter).length) scene.onEnter = onEnter;

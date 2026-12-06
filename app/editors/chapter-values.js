@@ -1,7 +1,7 @@
 import {t} from '../i18n.js';
 import {node} from '../display.js';
 import {action} from '../story/form.js';
-import {chapterValueUses} from '../story/value-uses.js';
+import {chapterValueUses,sceneFlagUses} from '../story/value-uses.js';
 import {describeCall} from './calls.js';
 import {sourceLink} from './progression-action.js';
 import {rowDisclosures} from './records.js';
@@ -14,7 +14,7 @@ function usageLabel({call,labels,placeholders}) {
   const p=call.params;
   let detail='';
   switch(call.type){
-    case 'core:flag':case 'core:set-flag':detail=flagName(p.value);break;
+    case 'core:flag':case 'core:set-flag':case 'core:local':case 'core:set-local':detail=flagName(p.value);break;
     case 'core:value':detail=`${t(`rules.option-${p.op??'eq'}`)} ${display(p.value)}`;break;
     case 'core:write':detail=display(p.value);break;
     case 'core:add':detail=p.amount>0?`+${p.amount}`:String(p.amount);break;
@@ -45,31 +45,40 @@ function usePanel(book,ref,ctl,uses) {
   return panel;
 }
 
-export function drawChapterValues(host,book,ref,ctl,expanded,onExpand) {
-  const ch=book.get(ref),uses=chapterValueUses(book,ref),disclosure=rowDisclosures(onExpand);
-  host.replaceChildren(node('p',t('chapters.initialHint'),'subtle'));
-  for(const kind of ['flags','variables']){
-    const flag=kind==='flags',section=node('section'),title=t('chapters.'+kind),bar=node('div',null,'value-heading');
-    host.append(section);section.append(bar);bar.append(node('h2',title));
-    if(!book.schema.$defs.chapter.properties[kind]){
-      section.append(node('p',t('editors.unsupported'),'subtle'));continue;
-    }
-    const add=flag?'createFlag':'createVariable';
-    bar.append(action(t('chapters.'+add),()=>ctl.command(add,ref),'primary'));
-    const columns=['chapters.identifier',...(flag?[]:['chapters.valueType']),'chapters.initial','chapters.usage'];
-    const list=table(title,columns,'chapter-table value-table');list.dataset.values=kind;section.append(list);
-    renderRows(list,Object.entries(ch[kind]??{}),(tr,[key,def])=>{
-      const found=uses[kind].get(key),count=found.writes.length+found.reads.length+found.profiles.length;
-      tr.dataset.value=key;
-      tr.insertCell().append(action(key,()=>ctl.command(flag?'flags':'variable',ref,key),'chapter-link'));
-      if(!flag)tr.insertCell().textContent=typeName(valueType(def.initial));
-      tr.insertCell().textContent=flag?flagName(def):display(def.initial);
-      const cell=tr.insertCell(),summary=node('div',null,'value-summary');
-      const toggle=disclosure(tr,{id:`uses-${kind}-${key}`,label:t('chapters.toggleUses',{name:key}),value:{kind,value:key},
-        expanded:expanded?.kind===kind&&expanded.value===key,content:()=>usePanel(book,ref,ctl,found)});
-      summary.append(toggle,node('span',t('chapters.'+(count===0?'unused':count===1?'oneUse':'useCount'),{count})));
-      cell.append(summary);
-    });
-    if(!uses[kind].size)section.append(node('p',t(flag?'chapters.noFlags':'chapters.noVariables'),'subtle'));
+function drawValues(host,book,ref,ctl,kind,uses,expanded,disclosure) {
+  const locals=kind==='locals',flag=kind!=='variables',title=t(locals?'chapters.flags':`chapters.${kind}`);
+  const section=node('section'),bar=node('div',null,'value-heading');
+  host.append(section);section.append(bar);bar.append(node('h2',title));
+  if(!book.schema.$defs[locals?'scene':'chapter'].properties[kind]){
+    section.append(node('p',t('editors.unsupported'),'subtle'));return;
   }
+  const add=flag?'createFlag':'createVariable';
+  bar.append(action(t('chapters.'+add),()=>ctl.command(add,ref),'primary'));
+  const columns=['chapters.identifier',...(flag?[]:['chapters.valueType']),'chapters.initial',...(locals?['scene.onReturn']:[]),'chapters.usage'];
+  const list=table(title,columns,'chapter-table value-table');list.dataset.values=kind;section.append(list);
+  renderRows(list,Object.entries(book.get(ref)[kind]??{}),(tr,[key,def])=>{
+    const found=uses.get(key),count=found.writes.length+found.reads.length+found.profiles.length;
+    tr.dataset.value=key;
+    tr.insertCell().append(action(key,()=>ctl.command(flag?'flags':'variable',ref,key),'chapter-link'));
+    if(!flag)tr.insertCell().textContent=typeName(valueType(def.initial));
+    tr.insertCell().textContent=flag?flagName(locals?def.initial:def):display(def.initial);
+    if(locals)tr.insertCell().textContent=t(`scene.${def.restore}`);
+    const cell=tr.insertCell(),summary=node('div',null,'value-summary');
+    const toggle=disclosure(tr,{id:`uses-${kind}-${key}`,label:t('chapters.toggleUses',{name:key}),value:{kind,value:key},
+      expanded:expanded?.kind===kind&&expanded.value===key,content:()=>usePanel(book,ref,ctl,found)});
+    summary.append(toggle,node('span',t('chapters.'+(count===0?'unused':count===1?'oneUse':'useCount'),{count})));
+    cell.append(summary);
+  });
+  if(!uses.size)section.append(node('p',t(locals?'scene.noFlags':flag?'chapters.noFlags':'chapters.noVariables'),'subtle'));
+}
+
+export function drawChapterValues(host,book,ref,ctl,expanded,onExpand) {
+  const uses=chapterValueUses(book,ref),disclosure=rowDisclosures(onExpand);
+  host.replaceChildren(node('p',t('chapters.initialHint'),'subtle'));
+  for(const kind of ['flags','variables'])drawValues(host,book,ref,ctl,kind,uses[kind],expanded,disclosure);
+}
+
+export function drawSceneFlags(host,book,ref,chapter,ctl,expanded,onExpand) {
+  host.replaceChildren();
+  drawValues(host,book,ref,ctl,'locals',sceneFlagUses(book,ref,chapter),{kind:'locals',value:expanded},rowDisclosures(onExpand));
 }
