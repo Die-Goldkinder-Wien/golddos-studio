@@ -1,9 +1,8 @@
 {
-  "overview": "Dialogübersicht",
-  "toOverview": "← Zur Dialogübersicht",
-  "search": "Dialog oder Sprechrolle suchen",
-  "noMatches": "Keine Dialoge oder Sprechrollen gefunden.",
-  "lead": "Wähle ein Gespräch und folge seinen Zeilen und Antworten. Eine Sprechrolle kann auch zu einer Stimme außerhalb der Szene gehören.",
+  "searchDialogues": "Dialog suchen",
+  "noDialogues": "Keine Dialoge gefunden.",
+  "searchRoles": "Sprechrolle suchen",
+  "noRoles": "Keine Sprechrollen gefunden.",
   "create": "Dialog anlegen",
   "settings": "Gesprächseinstieg und Name",
   "start": "Erste Zeile",

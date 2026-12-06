@@ -1,9 +1,8 @@
 {
-  "overview": "Dialogue overview",
-  "toOverview": "← Back to dialogue overview",
-  "search": "Search dialogues or speaking roles",
-  "noMatches": "No dialogues or speaking roles found.",
-  "lead": "Choose a conversation and follow its lines and replies. A speaker can also be a voice from outside the scene.",
+  "searchDialogues": "Search dialogues",
+  "noDialogues": "No dialogues found.",
+  "searchRoles": "Search speakers",
+  "noRoles": "No speakers found.",
   "create": "Create dialogue",
   "settings": "Conversation opening and name",
   "start": "Opening line",

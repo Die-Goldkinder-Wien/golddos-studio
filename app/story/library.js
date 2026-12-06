@@ -64,12 +64,11 @@ export class StoryLibrary {
     return overviews[view].lists?(state[kind]??={kind}):state;
   }
   async enterOverview(view,{query,filter,sort,kind}){
-    const groups=sections[view].groups;
-    const selected=groups.length>1&&groups.some(g=>g.kind===kind)?kind:undefined;
     if(overviews[view].lists){
-      this.kinds[view]=selected??groups[0].kind;
+      const groups=sections[view].groups;
+      this.kinds[view]=groups.some(g=>g.kind===kind)?kind:groups[0].kind;
       Object.assign(this.overviewState(view),{query,filter,sort});
-    }else this.listState[view]={query,filter,sort,kind:selected};
+    }else this.listState[view]={query,filter,sort};
     await this.ready();this.draw(view,null);
   }
   select(view, ref, detail) {

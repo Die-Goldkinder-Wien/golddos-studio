@@ -29,10 +29,12 @@ export const overviews={
     item:{title:'objects.inventoryItems',inChapter:(book,ch)=>inventoryEntries(book,ch).map(entry=>entry.item)},
     entity:{title:'objects.sceneObjects',inScene:placedEntities}
   }},
-  dialogues:{title:'conversations.overview',back:'conversations.toOverview',search:'conversations.search',empty:'conversations.noMatches',
-    style:'dialogue-table',inScene:(_,book,scene)=>conversationRefs(book,sceneCallRoots(book,null,scene)),
+  dialogues:{style:'dialogue-table',inScene:(_,book,scene)=>conversationRefs(book,sceneCallRoots(book,null,scene)),
     inChapter:(book,ch)=>conversationRefs(book,chapterOnlyRoots(book,ch,true)),
-    kind:ref=>ref.startsWith('speaker:')?'characters.roles':'editors.dialogues'}
+    lists:{
+      dialogue:{title:'editors.dialogues',search:'conversations.searchDialogues',empty:'conversations.noDialogues'},
+      speaker:{title:'characters.roles',search:'conversations.searchRoles',empty:'conversations.noRoles'}
+    }}
 };
 
 export function drawLibraryOverview(host,book,refs,config,state,open,changed){
@@ -56,7 +58,7 @@ export function drawLibraryOverview(host,book,refs,config,state,open,changed){
   for(const [key,control] of [[config.search,search],['story.chapter',filter]]){
     const label=node('label',t(key));label.append(control);filters.append(label);
   }
-  const columns=['common.name',...(config.kind?['chapters.kind']:[]),...(config.inScene?['shell.scenes']:[]),'story.chapters'];
+  const columns=['common.name',...(config.inScene?['shell.scenes']:[]),'story.chapters'];
   const order=/^[+-]\d$/.test(state.sort)&&Number(state.sort[1])<columns.length?state.sort:'+0';
   const sort={column:Number(order[1]),descending:order[0]==='-'};
   const list=table(t(config.title),columns,config.style,sort,()=>{
@@ -69,7 +71,6 @@ export function drawLibraryOverview(host,book,refs,config,state,open,changed){
       (!ch||(ch==='-'?!p.chapters.size:p.chapters.has(ch))));
     renderRows(list,rows,(tr,p)=>{
       tr.insertCell().append(action(p.name,()=>open(p.ref),'chapter-link'));
-      if(config.kind)tr.insertCell().textContent=t(config.kind(p.ref));
       if(config.inScene)tr.insertCell().textContent=p.scenes.join(', ')||'—';
       tr.insertCell().textContent=[...p.chapters].map(ch=>book.name(ch)).join(', ')||'—';
     });

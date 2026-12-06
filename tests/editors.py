@@ -18,23 +18,30 @@ def main():
         def fields(**values): ed.fields(**values)
         def kind(name): ed.click(f'#storyKinds [data-kind="{name}"]')
         def current(): return js(cmd,"return document.querySelector('#editorChoices [aria-current=page]')?.dataset.editor")
-        def object_nav(active):
+        object_lists={
+            'item':('Inventargegenstände','Inventargegenstand anlegen'),
+            'entity':('Szenengegenstände','Szenengegenstand anlegen')}
+        dialogue_lists={
+            'dialogue':('Dialoge','Dialog anlegen'),
+            'speaker':('Sprechrollen','Neue Sprechrolle anlegen')}
+        def list_nav(lists,active):
             assert js(cmd,"""return [...document.querySelectorAll('#sideStory button')].filter(b=>b.checkVisibility()).map(b=>[
               b.dataset.kind,b.textContent,b.getAttribute('aria-current')
-            ])""")==[
-                ['item','Inventargegenstände','page' if active=='item' else 'false'],
-                ['entity','Szenengegenstände','page' if active=='entity' else 'false']]
-        def object_list(active):
-            object_nav(active)
-            title,add,columns=('Inventargegenstände','Inventargegenstand anlegen',['Name','Kapitel']) if active=='item' else (
-                'Szenengegenstände','Szenengegenstand anlegen',['Name','Szenen','Kapitel'])
+            ])""")==[[kind,title,'page' if active==kind else 'false'] for kind,(title,_) in lists.items()]
+            assert js(cmd,"""const [first,second]=[...document.querySelectorAll('#storyKinds button')].map(b=>b.getBoundingClientRect());
+              return first.x===second.x && first.width===second.width && second.top>=first.bottom
+            """)
+        def check_list(lists,active):
+            list_nav(lists,active)
+            title,add=lists[active]
+            columns=['Name','Kapitel'] if active=='item' else ['Name','Szenen','Kapitel']
             assert js(cmd,"""return [document.querySelector('#pageTitle').textContent,document.querySelector('#newStoryItem').textContent,
-              [...document.querySelectorAll('.object-table th')].map(th=>th.textContent),document.querySelector('#storyLead').hidden]
+              [...document.querySelectorAll('#storyRecord th')].map(th=>th.textContent),document.querySelector('#storyLead').hidden]
             """)==[title,add,columns,True]
             assert parse_qs(urlsplit(cmd('/url')).query)['kind']==[active]
-        def object_rows():
-            return {r[0]:r[1:] for r in js(cmd,"return [...document.querySelectorAll('.object-table tbody tr')].map(tr=>[...tr.cells].map(td=>td.textContent))")}
-        def filter_objects(query,chapter):
+        def list_rows():
+            return {r[0]:r[1:] for r in js(cmd,"return [...document.querySelectorAll('#storyRecord tbody tr')].map(tr=>[...tr.cells].map(td=>td.textContent))")}
+        def filter_list(query,chapter):
             js(cmd,"""const q=document.querySelector('#storyRecord input[type=search]'),ch=document.querySelector('#storyRecord select');
               q.value=arguments[0];ch.value=arguments[1];q.dispatchEvent(new Event('input'))
             """,query,chapter)
@@ -61,7 +68,14 @@ def main():
             assert doc('entity:mira')['template']['sprite']['speaker']=='speaker:mira'
             assert json.loads((root/'_studio/story-names.json').read_text())['characters']['entity:mira']['personality']=='Geduldig'
 
-            ed.editor('dialogues');ed.click('#newStoryItem')
+            ed.editor('dialogues');check_list(dialogue_lists,'dialogue')
+            assert 'Mira' not in list_rows()
+            kind('speaker');check_list(dialogue_lists,'speaker')
+            ed.click('#newStoryItem')
+            fields(**{'roleName.de':'Stimme aus dem Off','roleName.en':'Voice off screen'});ed.save()
+            assert doc('speaker:stimme-aus-dem-off')['kind']=='speaker'
+            list_nav(dialogue_lists,'speaker')
+            kind('dialogue');ed.click('#newStoryItem')
             fields(**{'name':'Am Fenster','speaker':'speaker:mira','line.de':'Wer ist da?','line.en':'Who is there?'});ed.save()
             ed.button('Antwort hinzufügen')
             fields(**{'reply.de':'Nur ich.','reply.en':'Just me.','line.de':'Komm herein.','line.en':'Come in.'});ed.save()
@@ -75,16 +89,15 @@ def main():
             assert current()=='dialogues' and js(cmd,"return document.querySelector('[name=currentLine]').value")==d['entry']
             ed.click('#backContext');assert current()=='figures'
 
-            ed.editor('objects');object_list('item')
+            ed.editor('objects');check_list(object_lists,'item')
             rect=cmd('/window/rect');cmd('/window/rect',{'width':600,'height':rect['height']})
-            assert js(cmd,"""const [item,scene]=[...document.querySelectorAll('#storyKinds button')].map(b=>b.getBoundingClientRect());
-              return matchMedia('(max-width:41rem)').matches && item.x===scene.x && item.width===scene.width && scene.top>=item.bottom
-            """)
+            assert js(cmd,"return matchMedia('(max-width:41rem)').matches")
+            list_nav(object_lists,'item')
             cmd('/window/rect',{'width':rect['width'],'height':rect['height']})
             ed.click('#newStoryItem')
             fields(**{'name.de':'Schlüssel','name.en':'Key','description.de':'Aus Messing','description.en':'Made of brass','states':'alt\npoliert'})
             ed.save();item='item:schlussel';assert doc(item)['states']==['alt','poliert']
-            kind('entity');object_list('entity');assert 'Schlüssel' not in object_rows()
+            kind('entity');check_list(object_lists,'entity');assert 'Schlüssel' not in list_rows()
             ed.click('#newStoryItem')
             fields(**{'name':'Fundschlüssel','category':'collectible','label.de':'Aufheben','label.en':'Pick up',
                       'message.de':'Ein Schlüssel.','message.en':'A key.'});ed.save()
@@ -120,36 +133,48 @@ def main():
             ed.editor('texts')
             ed.click('.text-row .text-origin');assert current()=='dialogues'
             ed.click('#backContext');assert current()=='texts'
-            ed.editor('dialogues')
-            def dialogue_rows():
-                return js(cmd,"return [...document.querySelectorAll('.dialogue-table tbody tr')].map(tr=>[...tr.cells].map(td=>td.textContent))")
-            rows={r[0]:r[1:] for r in dialogue_rows()}
-            assert rows['Am Fenster'][1:]==rows['Mira'][1:] and '—' not in rows['Am Fenster'][1:]
+            ed.editor('dialogues');check_list(dialogue_lists,'dialogue')
+            rows=list_rows();usage=rows['Am Fenster']
+            assert '—' not in usage and {'Mira','Stimme aus dem Off'}.isdisjoint(rows)
+            filter_list('FENSTER','chapter:intro')
+            ed.click('.dialogue-table th:nth-child(2) button');dialogue_url=cmd('/url')
+            ed.click('.dialogue-table tbody button');list_nav(dialogue_lists,'dialogue')
+            ed.button('Sprechrolle öffnen');list_nav(dialogue_lists,'speaker')
+            assert parse_qs(urlsplit(cmd('/url')).query)['ref']==['speaker:mira']
+            ed.click('#backContext');list_nav(dialogue_lists,'dialogue');kind('dialogue')
+            assert cmd('/url')==dialogue_url and list(list_rows())==['Am Fenster']
+            kind('speaker');check_list(dialogue_lists,'speaker')
+            rows=list_rows()
+            assert rows['Mira']==usage and rows['Stimme aus dem Off']==['—','—'] and 'Am Fenster' not in rows
+            filter_list('OFF','-')
+            ed.click('.dialogue-table th:first-child button');role_url=cmd('/url')
+            kind('dialogue')
+            assert cmd('/url')==dialogue_url and list(list_rows())==['Am Fenster']
             kind('speaker')
-            js(cmd,"const q=document.querySelector('#storyRecord input[type=search]');q.value='MIRA';q.dispatchEvent(new Event('input'))")
-            ed.click('.dialogue-table th:first-child button');overview=cmd('/url')
-            ed.click('.dialogue-table tbody button');cmd('/refresh',{});ed.idle();ed.click('#toLibraryOverview')
-            assert cmd('/url')==overview and [r[0] for r in dialogue_rows()]==['Mira']
-            ed.editor('objects');object_list('item')
-            rows=object_rows();assigned=rows['Schlüssel']
+            assert cmd('/url')==role_url and list(list_rows())==['Stimme aus dem Off']
+            ed.click('.dialogue-table tbody button');cmd('/refresh',{});ed.idle();list_nav(dialogue_lists,'speaker')
+            kind('speaker')
+            assert cmd('/url')==role_url and list(list_rows())==['Stimme aus dem Off']
+            ed.editor('objects');check_list(object_lists,'item')
+            rows=list_rows();assigned=rows['Schlüssel']
             assert assigned!=['—'] and 'Fundschlüssel' not in rows
-            filter_objects('SCHLÜSSEL','chapter:intro')
+            filter_list('SCHLÜSSEL','chapter:intro')
             ed.click('.object-table th:last-child button');inventory_url=cmd('/url')
             params=parse_qs(urlsplit(inventory_url).query)
             assert [params[k][0] for k in ('query','filter','sort')]==['SCHLÜSSEL','chapter:intro','+1']
-            ed.click('.object-table tbody button');cmd('/refresh',{});ed.idle();object_nav('item')
+            ed.click('.object-table tbody button');cmd('/refresh',{});ed.idle();list_nav(object_lists,'item')
             kind('item')
-            assert cmd('/url')==inventory_url and list(object_rows())==['Schlüssel']
-            kind('entity');object_list('entity')
-            rows=object_rows()
+            assert cmd('/url')==inventory_url and list(list_rows())==['Schlüssel']
+            kind('entity');check_list(object_lists,'entity')
+            rows=list_rows()
             assert rows['Fundschlüssel'][0]!='—' and rows['Fundschlüssel'][1:]==assigned
             assert 'Schlüssel' not in rows and 'Mira' not in rows
-            filter_objects('FUND','chapter:intro')
+            filter_list('FUND','chapter:intro')
             ed.click('.object-table th:nth-child(2) button');scene_objects_url=cmd('/url')
-            ed.click('.object-table tbody button');object_nav('entity');kind('entity')
-            assert cmd('/url')==scene_objects_url and list(object_rows())==['Fundschlüssel']
+            ed.click('.object-table tbody button');list_nav(object_lists,'entity');kind('entity')
+            assert cmd('/url')==scene_objects_url and list(list_rows())==['Fundschlüssel']
             kind('item')
-            assert cmd('/url')==inventory_url and list(object_rows())==['Schlüssel']
+            assert cmd('/url')==inventory_url and list(list_rows())==['Schlüssel']
             ed.editor('game-settings')
             assert current()=='game-settings'
             report=js(cmd,"const w=await import('./workflow.js');return await w.exportSaved(await w.inspect(),'editors');")

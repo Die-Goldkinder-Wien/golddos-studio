@@ -27,7 +27,7 @@ export const sections={
   objects:{title:'editors.objects',draw:drawObject,groups:[
     collection('item','objects.inventoryItems','objects.addItem','item'),
     collection('entity','objects.sceneObjects','objects.addProp','prop',b=>b.objects())]},
-  dialogues:{title:'editors.dialogues',lead:'conversations.lead',draw:drawDialogue,groups:[
+  dialogues:{title:'editors.dialogues',draw:drawDialogue,groups:[
     collection('dialogue','editors.dialogues','conversations.create','dialogue'),
     collection('speaker','characters.roles','characters.createRole','speaker')]},
   interactions:{title:'editors.interactions',lead:'rules.lead',draw:(body,book,ref,ctl)=>
