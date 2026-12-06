@@ -24,12 +24,16 @@ def main():
         dialogue_lists={
             'dialogue':('Dialoge','Dialog anlegen'),
             'speaker':('Sprechrollen','Neue Sprechrolle anlegen')}
+        interaction_lists={
+            'event':('Ereignisse','Ereignis anlegen'),
+            'puzzle':('Rätsel','Rätsel anlegen'),
+            'view':('Detailansichten','Detailansicht anlegen')}
         def list_nav(lists,active):
             assert js(cmd,"""return [...document.querySelectorAll('#sideStory button')].filter(b=>b.checkVisibility()).map(b=>[
               b.dataset.kind,b.textContent,b.getAttribute('aria-current')
             ])""")==[[kind,title,'page' if active==kind else 'false'] for kind,(title,_) in lists.items()]
-            assert js(cmd,"""const [first,second]=[...document.querySelectorAll('#storyKinds button')].map(b=>b.getBoundingClientRect());
-              return first.x===second.x && first.width===second.width && second.top>=first.bottom
+            assert js(cmd,"""const boxes=[...document.querySelectorAll('#storyKinds button')].map(b=>b.getBoundingClientRect());
+              return boxes.every((b,i)=>!i || b.x===boxes[0].x && b.width===boxes[0].width && b.top>=boxes[i-1].bottom)
             """)
         def check_list(lists,active):
             list_nav(lists,active)
@@ -90,10 +94,6 @@ def main():
             ed.click('#backContext');assert current()=='figures'
 
             ed.editor('objects');check_list(object_lists,'item')
-            rect=cmd('/window/rect');cmd('/window/rect',{'width':600,'height':rect['height']})
-            assert js(cmd,"return matchMedia('(max-width:41rem)').matches")
-            list_nav(object_lists,'item')
-            cmd('/window/rect',{'width':rect['width'],'height':rect['height']})
             ed.click('#newStoryItem')
             fields(**{'name.de':'Schlüssel','name.en':'Key','description.de':'Aus Messing','description.en':'Made of brass','states':'alt\npoliert'})
             ed.save();item='item:schlussel';assert doc(item)['states']==['alt','poliert']
@@ -107,22 +107,45 @@ def main():
             pickup=doc(placed['action']['params']['event'])
             slot=pickup['effects'][0]['params']['slot']
             assert pickup['once'] and doc('chapter:intro')['inventory']['slots'][slot]==item
-            ed.click('#openEncounter');assert current()=='interactions';ed.click('#backContext')
+            ed.click('#openEncounter');assert current()=='interactions'
+            list_nav(interaction_lists,'event');ed.click('#backContext')
             assert js(cmd,"return document.querySelector('#sceneObjects [aria-pressed=true]').dataset.object")==placed['id']
 
             ed.click('#editHit');fields(shape='rect',width='48',height='40');ed.save()
             hit=next(o for o in doc('scene:morning')['objects'] if o['id']==placed['id'])['region']
             assert (hit['width'],hit['height'])==(48,40)
-            ed.editor('interactions');kind('view');ed.click('#newStoryItem')
+            ed.editor('interactions');check_list(interaction_lists,'event')
+            rect=cmd('/window/rect');cmd('/window/rect',{'width':600,'height':rect['height']})
+            assert js(cmd,"return matchMedia('(max-width:41rem)').matches")
+            list_nav(interaction_lists,'event')
+            cmd('/window/rect',{'width':rect['width'],'height':rect['height']})
+            ed.click('#newStoryItem')
+            fields(name='Klopfen',**{'message.de':'Es klopft.','message.en':'Someone knocks.'});ed.save()
+            assert doc('event:klopfen')['steps'][0]['type']=='core:feedback'
+            list_nav(interaction_lists,'event')
+            kind('view');check_list(interaction_lists,'view');assert 'Klopfen' not in list_rows()
+            ed.click('#newStoryItem')
             fields(**{'name.de':'Notiz','name.en':'Note','pageText.de':'Hinter dem Fenster.','pageText.en':'Behind the window.'});ed.save()
             ed.button('Seite hinzufügen');fields(**{'pageText.de':'Die Rückseite','pageText.en':'The reverse'});ed.save()
             assert len(doc('view:notiz')['pages'])==2
-            kind('puzzle');ed.click('#newStoryItem')
+            kind('puzzle');check_list(interaction_lists,'puzzle');assert 'Notiz' not in list_rows()
+            ed.click('#newStoryItem')
             fields(**{'name.de':'Tür öffnen','name.en':'Open door','key':'arrival-title','incomplete.de':'Noch nicht.',
                       'incomplete.en':'Not yet.','message.de':'Offen!','message.en':'Open!'});ed.save()
             p=doc('puzzle:tur-offnen')
             assert p['when']=={'type':'core:flag','params':{'key':'arrival-title','value':True}}
             assert 'puzzle:tur-offnen' in doc('chapter:intro')['puzzles']
+            kind('puzzle');filter_list('TÜR ÖFFNEN','chapter:intro')
+            ed.click('.interaction-table th:last-child button');puzzle_url=cmd('/url')
+            assert list(list_rows())==['Tür öffnen'] and list_rows()['Tür öffnen'][0]=='—'
+            kind('view');filter_list('NOTIZ','-')
+            ed.click('.interaction-table th:first-child button');details_url=cmd('/url')
+            kind('puzzle')
+            assert cmd('/url')==puzzle_url and list(list_rows())==['Tür öffnen']
+            ed.click('.interaction-table tbody button');list_nav(interaction_lists,'puzzle');kind('puzzle')
+            assert cmd('/url')==puzzle_url and list(list_rows())==['Tür öffnen']
+            kind('view')
+            assert cmd('/url')==details_url and list_rows()=={'Notiz':['—','—']}
             ed.editor('chapters');ed.chapter('chapter:intro');ed.section('goals');ed.button('Ziel anlegen')
             ed.detail_fields(**{'objective.de':'Brief finden','objective.en':'Find the letter','optional':'yes'});ed.click('#save')
             assert doc('chapter:intro')['objectives']['brief-finden']['optional']

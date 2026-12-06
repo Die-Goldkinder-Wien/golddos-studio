@@ -1,6 +1,8 @@
 {
-  "lead": "Gestalte, was nach einem Klick geschieht: einen Ablauf, ein Rätsel oder eine Ansicht zum Untersuchen.",
   "events": "Ereignisse", "puzzles": "Rätsel", "views": "Detailansichten",
+  "searchEvents": "Ereignis suchen", "noEvents": "Keine Ereignisse gefunden.",
+  "searchPuzzles": "Rätsel suchen", "noPuzzles": "Keine Rätsel gefunden.",
+  "searchViews": "Detailansicht suchen", "noViews": "Keine Detailansichten gefunden.",
   "addEvent": "Ereignis anlegen", "editEvent": "Ereignis bearbeiten",
   "addPuzzle": "Rätsel anlegen", "editPuzzle": "Rätsel bearbeiten",
   "addView": "Detailansicht anlegen", "editView": "Detailansicht bearbeiten",

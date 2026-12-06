@@ -30,7 +30,7 @@ export const sections={
   dialogues:{title:'editors.dialogues',draw:drawDialogue,groups:[
     collection('dialogue','editors.dialogues','conversations.create','dialogue'),
     collection('speaker','characters.roles','characters.createRole','speaker')]},
-  interactions:{title:'editors.interactions',lead:'rules.lead',draw:(body,book,ref,ctl)=>
+  interactions:{title:'editors.interactions',draw:(body,book,ref,ctl)=>
     (book.get(ref).kind==='view'?drawView:drawSequence)(body,book,ref,ctl),groups:[
     collection('event','rules.events','rules.addEvent','event'),collection('puzzle','rules.puzzles','rules.addPuzzle','puzzle'),
     collection('view','rules.views','rules.addView','view')]},

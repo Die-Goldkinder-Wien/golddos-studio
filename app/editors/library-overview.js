@@ -3,7 +3,7 @@ import {node} from '../display.js';
 import {table,renderRows} from '../data-table.js';
 import {action} from '../story/form.js';
 import {inventoryEntries} from '../story/inventory.js';
-import {matchingCalls,reachable,sceneCallRoots} from '../story/action-sources.js';
+import {invocationRefs,matchingCalls,reachable,sceneCallRoots} from '../story/action-sources.js';
 import {chapterOnlyRoots} from '../story/chapter-actions.js';
 
 function conversationRefs(book,roots){
@@ -34,6 +34,14 @@ export const overviews={
     lists:{
       dialogue:{title:'editors.dialogues',search:'conversations.searchDialogues',empty:'conversations.noDialogues'},
       speaker:{title:'characters.roles',search:'conversations.searchRoles',empty:'conversations.noRoles'}
+    }},
+  interactions:{style:'interaction-table',inScene:(_,book,scene)=>invocationRefs(book,sceneCallRoots(book,null,scene)),
+    // Registration belongs in the chapter column, but is not a puzzle trigger.
+    inChapter:(book,ch)=>[...invocationRefs(book,chapterOnlyRoots(book,ch)),...(book.get(ch).puzzles??[])],
+    lists:{
+      event:{title:'rules.events',search:'rules.searchEvents',empty:'rules.noEvents'},
+      puzzle:{title:'rules.puzzles',search:'rules.searchPuzzles',empty:'rules.noPuzzles'},
+      view:{title:'rules.views',search:'rules.searchViews',empty:'rules.noViews'}
     }}
 };
 

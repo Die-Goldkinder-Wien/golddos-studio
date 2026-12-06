@@ -1,6 +1,8 @@
 {
-  "lead": "Design what happens after a click: a sequence, a puzzle or a view to inspect.",
   "events": "Events", "puzzles": "Puzzles", "views": "Detail views",
+  "searchEvents": "Search events", "noEvents": "No events found.",
+  "searchPuzzles": "Search puzzles", "noPuzzles": "No puzzles found.",
+  "searchViews": "Search detail views", "noViews": "No detail views found.",
   "addEvent": "Create event", "editEvent": "Edit event",
   "addPuzzle": "Create puzzle", "editPuzzle": "Edit puzzle",
   "addView": "Create detail view", "editView": "Edit detail view",

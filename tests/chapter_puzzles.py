@@ -29,6 +29,9 @@ def project(root):
     put(mechanism,once=False,steps=[solve(lock)])
     put('event:lever',once=False,steps=[run(mechanism)])
     put('event:unused',once=False,steps=[solve(seen)])
+    put('view:instructions',title='instructions',entry='start',pages={'start':{'text':'sissi.first'}})
+    open_view=call('open-view',view='view:instructions')
+    put('event:arrival',once=False,steps=[open_view])
     put('speaker:guide',name='guide')
     put('dialogue:foreman',entry='start',nodes={
         'start':{'speaker':'speaker:guide','text':'question','choices':[{'id':'try','label':'reply','steps':[run(mechanism)]}]},
@@ -46,19 +49,19 @@ def project(root):
     put(yard,title='yard',scenes=['scene:yard'],entryScene='scene:yard',profiles=['profile:yard'],entryProfile='profile:yard',
         flags={'arrival-title':True},puzzles=[lock,seen],inventory={'player':'tester','owners':{'tester':{}},'slots':{'meter':'item:gauge'}})
     station=obj('console',feedback);station['verbs']={'test':{'label':'button','action':solve(lock)}}
-    put('scene:morning',title='control',location='location:morning',objects=[station])
+    put('scene:morning',title='control',location='location:morning',objects=[station],onEnter={'first':'event:arrival'})
     write(root/defs[intro],{**doc(intro),'puzzles':[spare,lock]})
     game=doc(m['entryGame']);game['chapters'].append(yard)
     game['hud'].update(shortcuts=['remote'],buttons={'remote':{'label':'remote','chapter':yard,'page':'controls'},
-        'check':{'label':'check','action':solve(lock)},'unused':{'label':'paint','chapter':yard,'action':solve(seen)}},
-        menu={'pages':{'controls':{'buttons':['check']}}})
+         'check':{'label':'check','action':solve(lock)},'unused':{'label':'paint','chapter':yard,'action':solve(seen)},
+         'guidebook':{'label':'instructions','action':open_view}},menu={'pages':{'controls':{'buttons':['check','guidebook']}}})
     write(root/defs[m['entryGame']],game)
     words={'lock':'Tor entriegeln','spare':'Siegel prüfen','seen':'Code notieren','guide':'Werkmeister','question':'Was soll ich tun?',
         'reply':'Das Schloss prüfen','door':'Werkstatttür','lever':'Hebel','paint':'Attrappe','foreman':'Werkmeister','gauge':'Messgerät',
         'control':'Leitstand','console':'Pult','button':'Prüftaste drücken','yard':'Werkstattbesuch','outside':'Vor der Werkstatt',
-        'remote':'Fernsteuerung','check':'Torprüfung','engine.next':'Weiter','engine.cancel':'Beenden'}
+         'remote':'Fernsteuerung','check':'Torprüfung','instructions':'Anleitung','engine.next':'Weiter','engine.cancel':'Beenden'}
     for path in m['locales']['files'].values():write(root/path,{**read(root/path),**words})
-    for cap in ('solve','solved','run-event','dialogue','not'):m['requires']['capabilities']['core:'+cap]=1
+    for cap in ('solve','solved','run-event','dialogue','not','open-view'):m['requires']['capabilities']['core:'+cap]=1
     write(root/'manifest.json',m)
     return doc
 
@@ -69,11 +72,23 @@ def main():
         row=lambda puzzle:f'#chapterDetail tr[data-puzzle="{puzzle}"]'
         def paths(puzzle):return js(cmd,"return [...document.querySelectorAll(arguments[0]+' li')].map(e=>e.textContent)",row(puzzle))
         def cell(puzzle):return js(cmd,"return document.querySelector(arguments[0]+' td:last-child').textContent",row(puzzle))
+        def overview_rows():
+            return {r[0]:r[1:] for r in js(cmd,"return [...document.querySelectorAll('.interaction-table tbody tr')].map(tr=>[...tr.cells].map(td=>td.textContent))")}
         def chapter(ref):
             ed.chapter(ref);ed.section('puzzles')
             assert js(cmd,"return document.querySelector('#chapterSections [aria-current=true]').dataset.section")=='puzzles'
         with workspace(root,tmp,logs) as url:
-            cmd('/url',{'url':url});ed.idle();ed.editor('chapters')
+            cmd('/url',{'url':url});ed.idle();ed.editor('interactions')
+            rows=overview_rows()
+            assert rows['Arrival']==['Leitstand','Hof'] and rows['Mechanism']==['Vor der Werkstatt','Werkstattbesuch']
+            assert rows['Unused']==['—','—']
+            ed.click('#storyKinds [data-kind=view]');scenes,chapters=overview_rows()['Anleitung']
+            assert scenes=='Leitstand' and set(chapters.split(', '))=={'Hof','Werkstattbesuch'}
+            ed.click('#storyKinds [data-kind=puzzle]');rows=overview_rows()
+            scenes,chapters=rows['Tor entriegeln']
+            assert set(scenes.split(', '))=={'Leitstand','Vor der Werkstatt'} and set(chapters.split(', '))=={'Hof','Werkstattbesuch'}
+            assert rows['Siegel prüfen']==['—','Hof'] and rows['Code notieren']==['—','Werkstattbesuch']
+            ed.editor('chapters')
             assert js(cmd,"return !document.querySelector('#chapterOverview').hidden"),js(cmd,"return document.querySelector('#validation').textContent")
             chapter(intro);other=paths(lock)
             assert other==['Leitstand → Pult → Prüftaste drücken'],other
@@ -93,6 +108,7 @@ def main():
             ed.click(row(spare)+' td:first-child button')
             route=parse_qs(urlsplit(cmd('/url')).query)
             assert [route[k][0] for k in ('workspace','ref','chapter')]==['interactions',spare,yard]
+            assert js(cmd,"return document.querySelector('#storyKinds [aria-current=page]').dataset.kind")=='puzzle'
             ed.click('#backContext');assert cmd('/url')==overview
 
             # Both origins of the shared event must move, but the independent

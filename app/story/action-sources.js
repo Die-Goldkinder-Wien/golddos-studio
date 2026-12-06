@@ -2,6 +2,7 @@ import {t} from '../i18n.js';
 import {pretty} from '../display.js';
 
 const invoked={'core:run-event':'event','core:dialogue':'dialogue','core:open-view':'view','core:solve':'puzzle'};
+const isInvocation=(call,role)=>role==='action'&&Object.hasOwn(invoked,call.type);
 const word=(book,key,fallback)=>typeof book.table()[key]==='string'?book.table()[key]:fallback;
 
 // Ignore disconnected conversation nodes/pages, but include conditional openings
@@ -27,7 +28,7 @@ export function* matchingCalls(book,chapter,roots,match,{once=false}={}) {
     const doc=book.get(owner),entries=[],name=book.name(owner);
     const visited=doc.nodes||doc.pages?reachable(doc):null;
     for(const [call,role,path] of book.calls(doc)){
-      if(!match(call,role)&&!(role==='action'&&Object.hasOwn(invoked,call.type)))continue;
+      if(!match(call,role)&&!isInvocation(call,role))continue;
       const [,section,id,part,index]=path.split('/');
       let labels=[name],detail;
       if(section==='nodes'||section==='pages'){
@@ -56,7 +57,7 @@ export function* matchingCalls(book,chapter,roots,match,{once=false}={}) {
   function* walk(site,root,via) {
     const {call,role}=site;
     if(call&&match(call,role))yield {root,site,via};
-    const next=site.target??(role==='action'&&Object.hasOwn(invoked,call.type)&&call.params[invoked[call.type]]);
+    const next=site.target??(isInvocation(call,role)&&call.params[invoked[call.type]]);
     if(!next||active.has(next))return;
     active.add(next);
     if(!cache.has(next))cache.set(next,linkedCalls(next));
@@ -64,6 +65,15 @@ export function* matchingCalls(book,chapter,roots,match,{once=false}={}) {
     if(!once)active.delete(next);
   }
   for(const root of roots)yield* walk(root,root,[]);
+}
+
+export function invocationRefs(book,roots){
+  const starts=[...roots];
+  // Scene hooks supply a direct target instead of a call.
+  const refs=new Set(starts.map(root=>root.target).filter(Boolean));
+  for(const {site:{call}} of matchingCalls(book,null,starts,isInvocation,{once:true}))
+    refs.add(call.params[invoked[call.type]]);
+  return refs;
 }
 
 export function* sceneCallRoots(book,chapter,scene) {

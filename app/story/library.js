@@ -13,7 +13,7 @@ export class StoryLibrary {
   constructor({run, context, changed, visit, clean, navigated}) {
     Object.assign(this, {run, context, changed, visit, clean, navigated});
     this.selected = {};this.kinds={};this.details={};
-    this.listState={places:{},figures:{},objects:{},dialogues:{}};
+    this.listState=Object.fromEntries(Object.keys(overviews).map(view=>[view,{}]));
     const dialog = $('storyDialog');
     $('storyForm').onsubmit = event => {
       event.preventDefault();
