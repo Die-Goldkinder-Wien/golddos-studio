@@ -41,16 +41,16 @@ export class SceneSettings {
   }
   mount(keepOpen){
     const {host,draft:{book},namePanel,locationPanel,translations}=this;
-    const wasOpen=(panel,fallback)=>keepOpen?(panel?.open??fallback):fallback;
+    const wasOpen=panel=>!!(keepOpen&&panel?.open);
     const label=t('chapters.sceneName');
     host.replaceChildren(node('h2',t('chapters.settings')));
     const name=this.namePanel=optional(host,label);
-    name.id='sceneNameSettings';name.open=wasOpen(namePanel,true);
+    name.id='sceneNameSettings';name.open=wasOpen(namePanel);
     this.fields=wordFields(name,book,'sceneName',label,{values:this.values.titles,separateCaption:true});
     this.translations=name.querySelector('details');
-    if(this.translations)this.translations.open=wasOpen(translations,false);
+    if(this.translations)this.translations.open=wasOpen(translations);
     const location=this.locationPanel=optional(host,t('chapters.location'));
-    location.id='sceneLocationSettings';location.open=wasOpen(locationPanel,true);
+    location.id='sceneLocationSettings';location.open=wasOpen(locationPanel);
     location.firstElementChild.id='sceneLocationLabel';
     this.picker=locationSelect(location,book,this.values.location,'');
     this.picker.id='sceneLocation';

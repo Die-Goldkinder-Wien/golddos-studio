@@ -63,7 +63,7 @@ def main():
         def layer(id):ed.click(f'{panel} [data-layer="{id}"] .chapter-link')
         def close_layer():ed.click(f'{panel} .chapter-return button')
         def size():ed.click(f'{panel} [data-section=size] summary')
-        def visible(selector):return js(cmd,"return !!document.querySelector(arguments[0])?.getClientRects().length",selector)
+        def visible(selector):return js(cmd,"return !!document.querySelector(arguments[0])?.checkVisibility()",selector)
         def place_choice():return js(cmd,"return document.querySelector('#sceneLocation').value")
         def canvas_size():return js(cmd,"return document.querySelector('#board').style.aspectRatio")
         def background():return js(cmd,"return document.querySelector('#board [data-scenery-layer=\"@background\"] img').src.split('/').pop()")
@@ -74,7 +74,7 @@ def main():
             assert js(cmd,"""const left=document.querySelector('.sidebar').getBoundingClientRect();
               const right=document.querySelector('#inspector').getBoundingClientRect();
               return Math.abs(left.top-right.top)<1 && Math.abs(left.bottom-right.bottom)<1;"""),'Inspector must fill its column even with a short layer list'
-            assert visible('#sceneLocation') and not visible(panel) and place_choice()==place
+            assert visible('#sceneLocationSettings > summary') and not visible('#sceneLocation') and not visible(panel) and place_choice()==place
             assert js(cmd,"return Array.from(document.querySelector('#sceneLocation').options,o=>[o.value,o.text])")==[
                 [place,'Morning'],[terrace,'Terrace']]
             assert canvas_order()==['@background','rear','front'] and canvas_size()=='1100 / 480'
@@ -86,6 +86,7 @@ def main():
             assert framing()==frame and visible('#board .walker-start') and visible('#board .entry-position')
             assert visible('#inspector #sceneSectionPage')
             tab('settings');assert framing()==frame and not visible('#board .path-marker')
+            ed.click('#sceneLocationSettings > summary')
             ed.click(f'#sceneLocation option[value="{terrace}"]')
             assert place_choice()==terrace and canvas_size()=='1240 / 520' and background()=='terrace.svg'
             assert doc(scene)==original_scene

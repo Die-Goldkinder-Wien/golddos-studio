@@ -75,11 +75,12 @@ def main():
             assert active()=='settings' and visible(settings) and not modal()
             assert js(cmd,"return document.querySelector('#sceneSections button').dataset.sceneTab==='settings' && !document.querySelector('[data-scene-tab=canvas],#editThisScene')")
             assert js(cmd,"return [...document.querySelectorAll('#sceneSettingsInspector input')].map(e=>[e.lang,e.checkVisibility()])")==[
-                ['de',True],['en',False]]
+                ['de',False],['en',False]]
             name_toggle='#sceneNameSettings > summary';place_toggle='#sceneLocationSettings > summary'
             assert text(f'{settings} h2')=='Einstellungen'
             assert [text(name_toggle),text(place_toggle)]==['Szenenname','Schauplatz']
-            ed.click(name_toggle)
+            assert not visible('#sceneLocation')
+            ed.click(place_toggle)
             assert not visible(f'{settings} input[lang=de]') and visible('#sceneLocation')
             ed.click(name_toggle);ed.click(place_toggle)
             assert visible(f'{settings} input[lang=de]') and not visible('#sceneLocation')

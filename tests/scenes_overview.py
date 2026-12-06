@@ -51,6 +51,7 @@ def main():
             assert tooltip()==reason
             assert media()==['asset:room']
             ed.click('[data-scene-tab=settings]')
+            ed.click('#sceneNameSettings > summary')
             js(cmd,"const f=document.querySelector('#sceneSettingsInspector [lang=de]');f.value='Hof bei Nacht';f.dispatchEvent(new Event('input'))")
             ed.click('#save')
             assert js(cmd,"return document.querySelector('#pageTitle').textContent")=='Hof bei Nacht',js(cmd,"return document.querySelector('#message').textContent")

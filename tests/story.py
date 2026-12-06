@@ -166,6 +166,7 @@ def main():
             assert doc('entity:kollegin')['template']['height']==125
             ed.editor('chapters');ed.chapter(chapter);ed.section('scenes')
             ed.click(f'tr[data-scene="{scene}"] .chapter-link')
+            ed.click('#sceneLocationSettings > summary')
             ed.click('#sceneLocation option[value="location:depot"]');ed.click('#save')
             assert doc(scene)['location']=='location:depot' and doc('scene:morning')['location']==intro['location']
             ed.click(f'#sceneLocation option[value="{intro["location"]}"]');ed.click('#save')
