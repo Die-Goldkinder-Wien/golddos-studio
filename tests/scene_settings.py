@@ -55,7 +55,7 @@ def main():
         settings='#sceneSettingsInspector';list_id='#sceneFlagsPage'
         original=doc(scene);foreign=doc(other);chapters=[doc(c) for c in ('chapter:intro','chapter:return')]
         def tab(id):ed.click(f'#sideScenes [data-scene-tab={id}]')
-        def visible(selector):return js(cmd,"return !!document.querySelector(arguments[0])?.getClientRects().length",selector)
+        def visible(selector):return js(cmd,"return !!document.querySelector(arguments[0])?.checkVisibility()",selector)
         def text(selector):return js(cmd,"return document.querySelector(arguments[0]).textContent",selector)
         def active():return js(cmd,"return document.querySelector('#sideScenes [aria-current=true]').dataset.sceneTab")
         def rows():return js(cmd,"return [...document.querySelectorAll('#sceneFlagsPage tr[data-value]')].map(tr=>[...tr.cells].map(td=>td.textContent))")
@@ -76,14 +76,25 @@ def main():
             assert js(cmd,"return document.querySelector('#sceneSections button').dataset.sceneTab==='settings' && !document.querySelector('[data-scene-tab=canvas],#editThisScene')")
             assert js(cmd,"return [...document.querySelectorAll('#sceneSettingsInspector input')].map(e=>[e.lang,e.checkVisibility()])")==[
                 ['de',True],['en',False]]
-            assert text(f'{settings} summary')=='Übersetzungen'
-            ed.click(f'{settings} summary')
+            name_toggle='#sceneNameSettings > summary';place_toggle='#sceneLocationSettings > summary'
+            assert text(f'{settings} h2')=='Einstellungen'
+            assert [text(name_toggle),text(place_toggle)]==['Szenenname','Schauplatz']
+            ed.click(name_toggle)
+            assert not visible(f'{settings} input[lang=de]') and visible('#sceneLocation')
+            ed.click(name_toggle);ed.click(place_toggle)
+            assert visible(f'{settings} input[lang=de]') and not visible('#sceneLocation')
+            ed.click(place_toggle)
+            translations='#sceneNameSettings details > summary'
+            assert text(translations)=='Übersetzungen'
+            ed.click(translations)
             js(cmd,"""for(const [tag,value] of Object.entries({de:'Ankunftshof',en:'Arrival courtyard'})){
                 const e=document.querySelector(`#sceneSettingsInspector input[lang=${tag}]`);e.value=value;e.dispatchEvent(new Event('input'));
             }""")
             ed.click('#sceneLocation option[value="location:terrace"]')
             assert visible('#board') and text('#boardSize')=='1240 × 560' and doc(scene)==original
+            ed.click(place_toggle)
             ed.click('#save')
+            assert not visible('#sceneLocation') and visible(f'{settings} input[lang=en]')
             new_scene=doc(scene);assert new_scene=={**original,'title':new_scene['title'],'location':'location:terrace'}
             assert doc(other)==foreign and text('#pageTitle')=='Ankunftshof'
             for tag,title in [('de','Ankunftshof'),('en','Arrival courtyard')]:

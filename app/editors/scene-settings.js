@@ -3,7 +3,7 @@ import {node} from '../display.js';
 import {Draft} from '../draft.js';
 import {ChangeSet} from '../story/change-set.js';
 import {editScene} from '../story/chapters.js';
-import {locationSelect,wordFields} from '../story/form.js';
+import {locationSelect,optional,wordFields} from '../story/form.js';
 
 class SceneSettingsDraft extends Draft {
   constructor(book,ref){
@@ -40,14 +40,21 @@ export class SceneSettings {
     this.edit(JSON.stringify(values),true,this.draft);
   }
   mount(keepOpen){
-    const {host,draft:{book}}=this,expanded=keepOpen&&host.querySelector('details')?.open;
+    const {host,draft:{book},namePanel,locationPanel,translations}=this;
+    const wasOpen=(panel,fallback)=>keepOpen?(panel?.open??fallback):fallback;
     const label=t('chapters.sceneName');
-    host.replaceChildren(node('h2',label));
-    this.fields=wordFields(host,book,'sceneName',label,{values:this.values.titles,separateCaption:true});
-    const translations=host.querySelector('details');
-    if(expanded&&translations)translations.open=true;
-    this.picker=locationSelect(host,book,this.values.location);
+    host.replaceChildren(node('h2',t('chapters.settings')));
+    const name=this.namePanel=optional(host,label);
+    name.id='sceneNameSettings';name.open=wasOpen(namePanel,true);
+    this.fields=wordFields(name,book,'sceneName',label,{values:this.values.titles,separateCaption:true});
+    this.translations=name.querySelector('details');
+    if(this.translations)this.translations.open=wasOpen(translations,false);
+    const location=this.locationPanel=optional(host,t('chapters.location'));
+    location.id='sceneLocationSettings';location.open=wasOpen(locationPanel,true);
+    location.firstElementChild.id='sceneLocationLabel';
+    this.picker=locationSelect(location,book,this.values.location,'');
     this.picker.id='sceneLocation';
+    this.picker.setAttribute('aria-labelledby','sceneLocationLabel');
     for(const [tag,field] of this.fields)field.oninput=()=>this.change(v=>{v.titles[tag]=field.value;});
     this.picker.onchange=()=>this.change(v=>{v.location=this.picker.value;});
     this.sync(this.locked);
